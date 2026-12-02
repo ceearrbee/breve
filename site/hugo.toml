@@ -1,0 +1,66 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Hugo builds only the News section. The hand-written pages, the stylesheet and the pictures
+# copy through unchanged, so the string tools keep reading site/*.html.
+baseURL = "https://breve.im/"
+locale = "en"
+title = "Breve"
+disableKinds = ["home", "taxonomy", "term", "sitemap", "robotsTXT", "404"]
+
+[outputs]
+section = ["html", "rss", "json"]
+
+[markup.goldmark.renderer]
+unsafe = false
+
+# Code blocks take the colors of style.css; Chroma adds class names only.
+[markup.highlight]
+noClasses = false
+
+[[module.mounts]]
+source = "content"
+target = "content"
+
+[[module.mounts]]
+source = "layouts"
+target = "layouts"
+
+# One mount for each hand-written file: a mount of the whole folder makes `hugo server` treat an
+# edit of a post or a layout as a static change and fail.
+[[module.mounts]]
+source = "index.html"
+target = "static/index.html"
+
+[[module.mounts]]
+source = "features.html"
+target = "static/features.html"
+
+[[module.mounts]]
+source = "install.html"
+target = "static/install.html"
+
+[[module.mounts]]
+source = "style.css"
+target = "static/style.css"
+
+[[module.mounts]]
+source = "site.js"
+target = "static/site.js"
+
+[[module.mounts]]
+source = "404.html"
+target = "static/404.html"
+
+# GitHub Pages serves the site on this domain.
+[[module.mounts]]
+source = "CNAME"
+target = "static/CNAME"
+
+[[module.mounts]]
+source = ".nojekyll"
+target = "static/.nojekyll"
+
+[[module.mounts]]
+source = "pictures"
+target = "static/pictures"

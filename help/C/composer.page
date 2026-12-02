@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="composer">
+  <info>
+    <link type="guide" xref="index" group="daily"/>
+    <title type="sort">08</title>
+    <desc>Format text, insert emoji, GIFs, and stickers, attach files, record
+    voice messages, and run polls.</desc>
+  </info>
+
+  <title>Write and send</title>
+
+  <section id="write">
+    <title>Writing messages</title>
+    <p>The message box at the bottom of a conversation supports Markdown and
+    includes attach, emoji, formatting, and send buttons. The formatting menu
+    applies bold, italic, strikethrough, underline, code, spoiler (hidden until
+    clicked), quote, and text color. The send button lights up as soon as you
+    type, and the line below the box shows who is currently typing.</p>
+
+    <media type="image" src="figures/composer.png">
+      <p>Two messages above the message box, with emoji and send buttons.</p>
+    </media>
+
+    <p>Breve checks your spelling as you type when a system dictionary is
+    installed; you can toggle this under <gui>Composer</gui> on the
+    <gui>Conversations</gui> page of Settings.</p>
+
+    <p>Two quick shortcuts act on your most recent message:
+    <code>s/old/new</code> replaces the first <em>old</em> with <em>new</em>,
+    and <code>+:thumbsup:</code> (or <code>+</code> followed by an emoji) adds
+    a reaction. If your last message can't be edited or doesn't contain that
+    text, Breve lets you send it as a normal message instead.</p>
+  </section>
+
+  <section id="complete">
+    <title>Mentions, rooms, emoji, and commands</title>
+    <list>
+      <item><p>Type <code>@</code> to mention someone (or <gui>@room</gui> to
+      notify everyone if your room permissions allow it).</p></item>
+      <item><p>Type <code>#</code> to link a room.</p></item>
+      <item><p>Type <code>:</code> followed by a word to search emoji and
+      emoticons.</p></item>
+      <item><p>Type <code>/</code> for slash commands, or <code>/help</code> to
+      list them all.</p></item>
+    </list>
+
+    <p>Use the arrow keys and <key>Tab</key> (or click) to accept a suggestion.
+    Mentioned people appear as a pill with their picture and name, which
+    <key>Backspace</key> deletes as a single unit.</p>
+  </section>
+
+  <section id="expression">
+    <title>Emoji, GIFs, and stickers</title>
+    <p>The expression button opens four tabs: Emoji, GIFs, Stickers, and
+    Search.</p>
+
+    <media type="image" src="figures/expression.png">
+      <p>The Emoji, GIFs, Stickers, and Search tabs above an emoji grid.</p>
+    </media>
+
+    <p>The Emoji tab starts with a <gui>Recent</gui> row synced to your account
+    (shared with Element). For emoji with skin tones, right-click, long-press,
+    or press <key>Menu</key> /
+    <keyseq><key>Shift</key><key>F10</key></keyseq> to pick a tone; your choice
+    is remembered in <gui>Recent</gui>.</p>
+
+    <p>GIFs you pick are downloaded by Breve and re-uploaded to your homeserver
+    so other members don't fetch them from the search provider. Stickers send
+    immediately (since they already live on your homeserver), while GIFs and web
+    images open in the <gui>Send File</gui> preview first.</p>
+
+    <p>The Stickers tab groups <gui>My Stickers</gui> first, followed by the
+    current room's packs and packs from other rooms marked <gui>In every
+    room</gui> (which follow your account across devices). Select <gui>Add
+    Sticker</gui> in <gui>My Stickers</gui> (or <gui>Add to Stickers</gui> on
+    any image in a chat, even in encrypted rooms) to add stickers, and click
+    <gui>×</gui> to remove one. Members with permission to edit the room can
+    also manage the room's pack. Breve reads both legacy packs and Matrix 1.19
+    packs, and writes the legacy format for broad compatibility.</p>
+
+    <p>Select <gui>Import Pack…</gui> in <gui>My Stickers</gui> and enter a
+    room address to copy its stickers into your pack (uncheck <gui>Leave the
+    room after the copy</gui> if you want to stay). Select <gui>Edit
+    Pack…</gui> to rename your pack, edit shortcodes, toggle whether each
+    image acts as a sticker, an emoticon, or both, or use <gui>Import
+    ZIP…</gui> (up to 200 PNG, GIF, WebP, or JPEG files) and <gui>Export
+    ZIP…</gui>.</p>
+  </section>
+
+  <section id="emoticons">
+    <title>Custom emoticons</title>
+    <p>Type <code>:</code> and two or more letters (such as <code>:wave:</code>)
+    to see custom emoticons from your packs and the room above standard emoji.
+    Press <key>Tab</key> or click to insert. Unlike emoji, custom emoticons send
+    as standalone image messages through the <gui>Send Sticker</gui> dialog
+    because Matrix text messages don't embed inline images.</p>
+  </section>
+
+  <section id="search">
+    <title>Web and image search</title>
+    <p>Use the Search tab or type <cmd>/search</cmd> followed by your query and
+    press <key>Enter</key>:</p>
+
+    <terms>
+      <item>
+        <title><gui>Web</gui></title>
+        <p>Searches DuckDuckGo or Wikipedia and inserts a Markdown link, with
+        options to <gui>Preview</gui>, <gui>Open in browser</gui>, or <gui>See
+        all results</gui>.</p>
+      </item>
+      <item>
+        <title><gui>Images</gui></title>
+        <p>Searches DuckDuckGo, Bing, Openverse, or Wikimedia Commons. Selecting
+        an image downloads and re-uploads it through your homeserver, so it
+        works in encrypted rooms too.</p>
+      </item>
+    </terms>
+
+    <p>Because queries go to an external service, Breve asks <gui>Search the
+    web?</gui> once before your first search. You can pick your default search
+    engines on the Privacy and Network page of Settings; none require an API
+    key.</p>
+  </section>
+
+  <section id="gif-key">
+    <title>Setting up GIF search</title>
+    <p>Breve uses KLIPY or GIPHY for GIF search (choose your <gui>GIF
+    provider</gui> under Privacy and Network in Settings). Both services require
+    a free per-app API key; some builds include one, and adding your own key
+    overrides it and saves securely in your system keyring:</p>
+
+    <steps>
+      <item><p>Open <gui>Settings</gui>, go to <gui>Privacy and Network</gui>,
+      and pick a <gui>GIF provider</gui>.</p></item>
+      <item><p>Select <gui>Get a free key</gui>. On KLIPY (partner.klipy.com),
+      add a platform, create a key, and leave ads off; on GIPHY
+      (developers.giphy.com), create an API app and copy its key.</p></item>
+      <item><p>Paste it into <gui>KLIPY API key</gui> or <gui>GIPHY API
+      key</gui> and click the check mark to save.</p></item>
+      <item><p>Select <gui>Test</gui> to verify the key without sending a search
+      query.</p></item>
+    </steps>
+
+    <p>Breve asks permission once per provider before sending your query,
+    language, and country, and keeps separate recent and favorite GIFs per
+    provider. GIPHY results display <gui>Powered by GIPHY</gui> and creator
+    credits as required by GIPHY's terms.</p>
+  </section>
+
+  <section id="attach">
+    <title>Attaching files</title>
+    <p>Click the paperclip button, paste an image from the clipboard, or drag
+    and drop files onto the conversation. Every method previews what you're
+    about to send so you can drop unwanted files before uploading. Files larger
+    than your homeserver's upload limit are skipped and named for you (see
+    <link xref="media#send"/>).</p>
+  </section>
+
+  <section id="voice">
+    <title>Voice messages</title>
+    <p>Select the microphone button (<gui>Record a voice message</gui>) to start
+    recording right away. A recording bar replaces the message box with a timer
+    and live sound level:</p>
+
+    <media type="image" src="figures/voice-bar.png">
+      <p>The voice recording bar with timer, level meter, delete, and stop
+      buttons.</p>
+    </media>
+
+    <list>
+      <item><p>Select <gui>Stop recording</gui> or press <key>Enter</key> to
+      finish recording without sending yet.</p></item>
+      <item><p>Select <gui>Play the recording</gui> (focused automatically after
+      stopping) to review it.</p></item>
+      <item><p>Select <gui>Send the voice message</gui> (or <key>Tab</key> then
+      <key>Enter</key>) to send.</p></item>
+      <item><p>Select <gui>Delete the recording</gui> to discard it immediately;
+      pressing <key>Escape</key> asks <gui>Delete the Recording?</gui> first.</p></item>
+    </list>
+
+    <p>Recordings stop automatically at 15 minutes, and clips under one second
+    aren't sent. Breve prompts before discarding an active recording if you
+    switch chats or close the window, and keeps stopped unsent recordings on
+    this device for up to seven days if your session expires (signing out clears
+    them). If no microphone is available, Breve lets you know.</p>
+  </section>
+
+  <section id="reply">
+    <title>Replying, editing, and deleting</title>
+    <p>Use any message's menu to reply, start a thread, react, forward, edit, or
+    delete. Editing loads your original Markdown so formatting stays intact, and
+    edited messages show an <gui>(Edited)</gui> label you can click to view the
+    edit history.</p>
+
+    <p>While replying, a bar above the message box previews the message you're
+    answering and highlights it in the timeline; click <gui>Cancel</gui> to
+    clear it. Text replies notify the author unless you turn off
+    <gui>Mention</gui> on the reply bar (files, voice messages, and locations
+    always notify).</p>
+  </section>
+
+  <section id="failed">
+    <title>When a message fails to send</title>
+    <p>Messages that can't reach your homeserver stay in the timeline with a
+    warning, a <gui>Retry</gui> button, and a <gui>Delete</gui> button. You can
+    enable a failure sound on the Notifications page of Settings.</p>
+  </section>
+
+  <section id="polls">
+    <title>Polls</title>
+    <p>Open the paperclip menu and choose <gui>Poll…</gui> (or type
+    <cmd>/poll question | answer | answer</cmd>). Enter a question and at least
+    two choices, then pick <gui>Results visible</gui> (live tallies) or
+    <gui>Results hidden until the end</gui>.</p>
+
+    <p>Click an option to vote; each option shows a progress bar, vote count,
+    and percentage, with a check mark on your choice. Polls can allow more than
+    one answer or be anonymous (hiding results until closed). Breve also reads
+    polls and votes from other Matrix clients across both older and newer poll
+    formats. The poll creator or a moderator can select <gui>End Poll</gui> to
+    close voting.</p>
+  </section>
+
+  <section id="location">
+    <title>Sharing a location</title>
+    <p>Choose <gui>Location…</gui> in the attach menu to share your current
+    location (your desktop asks permission first, and Breve asks <gui>Send Your
+    Location?</gui> before sending). To share another spot, type
+    <cmd>/location</cmd> with a <code>geo:</code> URI or coordinates such as
+    <cmd>/location 48.8584,2.2945</cmd>. Shared locations include a button to
+    open them in your map app.</p>
+  </section>
+
+  <section id="drafts">
+    <title>Drafts</title>
+    <p>Unsent text stays saved as a draft in the message box across room
+    switches and restarts (threads keep their own drafts). Leaving while editing
+    a message saves your new text as a draft without changing the sent message.
+    Drafts stay local to this device.</p>
+  </section>
+
+  <section id="later">
+    <title>Scheduling a message</title>
+    <p>Right-click or long-press <gui>Send</gui> (or press <key>Tab</key> to it
+    and press <key>Menu</key> / <keyseq><key>Shift</key><key>F10</key></keyseq>)
+    to schedule a message for 30 minutes, 1 hour, 3 hours, or tomorrow at 9:00.
+    Your homeserver delivers it at that time even if Breve is closed. A button
+    below the message box lists scheduled messages with <gui>Send Now</gui> and
+    <gui>Cancel</gui>. Encrypted rooms can't schedule messages because the
+    homeserver would have to store them unencrypted.</p>
+  </section>
+</page>

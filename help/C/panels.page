@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="panels">
+  <info>
+    <link type="guide" xref="index" group="daily"/>
+    <link type="seealso" xref="conversations"/>
+    <title type="sort">07</title>
+    <desc>The conversation bar, the side panel for members, threads, and pins,
+    and room files and widgets.</desc>
+  </info>
+
+  <title>The bar and the side panels</title>
+
+  <p>Each conversation has a header bar at the top and an optional side panel on
+  the right. Because the side panel sits beside the timeline, you can keep
+  reading and replying while it's open.</p>
+
+  <section id="bar">
+    <title>Bar buttons</title>
+    <media type="image" src="figures/panels.png">
+      <p>The header bar above Book Club showing search, the side panel button,
+      and the room menu.</p>
+    </media>
+
+    <terms>
+      <item>
+        <title>Picture and name</title>
+        <p>Click to open the person's profile or the room's details. Right-click
+        the name to copy the room name, address, ID, or invite link.</p>
+      </item>
+      <item>
+        <title><gui>Search this conversation</gui></title>
+        <p>Opens <gui>Search and History</gui>. See
+        <link xref="conversations#find"/>.</p>
+      </item>
+      <item>
+        <title><gui>Side panel</gui></title>
+        <p>Toggles the side panel on whichever tab you used last (shortcut:
+        <key>F9</key>).</p>
+      </item>
+      <item>
+        <title><gui>Room menu</gui></title>
+        <p>Opens room tools. See <link xref="panels#menu"/>.</p>
+      </item>
+    </terms>
+
+    <p>A lock icon next to the room name means end-to-end encryption is active.</p>
+  </section>
+
+  <section id="menu">
+    <title>The room menu</title>
+    <p>Zoom controls sit at the top of the menu, followed by:</p>
+    <list>
+      <item><p><gui>Search and History</gui> to search messages, browse cached
+      history, or jump to a date.</p></item>
+      <item><p><gui>Members, Threads, Pins</gui> to toggle the side panel.</p></item>
+      <item><p><gui>Files and Widgets</gui> to browse shared files, links, and
+      room widgets.</p></item>
+      <item><p><gui>Invite People…</gui> to invite someone to the room.</p></item>
+      <item><p><gui>Open Another View</gui> to open a second tab for the same
+      room.</p></item>
+      <item><p><gui>Room Settings</gui> (or
+      <keyseq><key>Alt</key><key>Enter</key></keyseq>) to configure the room.</p></item>
+      <item><p><gui>Leave…</gui> to leave the room.</p></item>
+    </list>
+
+    <p>To favorite a room or change its notifications, right-click its row in
+    the buddy list (see <link xref="buddy-list#rows"/>).</p>
+  </section>
+
+  <section id="members">
+    <title>Members</title>
+    <p>The <gui>Members</gui> tab lists everyone in the room with their picture,
+    name (colored to match the timeline), status line, and role. Administrators
+    and moderators can be grouped at the top, and bridged accounts are labeled
+    with a separate count for non-human members.</p>
+
+    <p>Use the dropdowns under the search field to sort (<gui>By Role</gui>,
+    <gui>By Name</gui>, or <gui>Newest First</gui>) or filter between joined,
+    invited, banned, and departed members. Pending join requests appear in a
+    banner at the top with each requester's reason.</p>
+
+    <p>Click any member to open their profile, where moderators can mute,
+    remove, ban, or change roles (see <link xref="moderation"/>). Click the
+    side panel button again to close it.</p>
+  </section>
+
+  <section id="threads">
+    <title>Threads</title>
+    <p>The <gui>Threads</gui> tab lists every thread in the room with its reply
+    count and unread badge. Click a thread to read and reply inside the panel,
+    or use the panel menu to open it via <gui>Open in New Window</gui> or
+    <gui>Open in Main View</gui>.</p>
+
+    <p>Select <gui>All threads</gui> at the top of the buddy list to browse
+    threads across all your rooms. On homeservers that support thread
+    subscriptions (MSC4306), click the bell icon (<gui>Follow thread</gui>) to
+    get notified of new replies.</p>
+  </section>
+
+  <section id="pinned">
+    <title>Pins</title>
+    <p>Pin important messages from any message menu (<gui>Pin</gui>). The
+    <gui>Pins</gui> tab shows the count and lists every pinned message with its
+    sender, timestamp, preview, and whether it lives in a thread or carries a
+    file. Click a pin to jump to it in the timeline, or right-click to open its
+    thread, reply, quote, copy, or unpin (with <gui>Undo</gui> if you change
+    your mind).</p>
+
+    <p>When a room has pinned messages, a pin button under the header bar lists
+    them newest first, with <gui>Show All Pins</gui> to open the panel. Pin,
+    name, topic, address, role, and join-rule changes also appear as compact
+    clickable lines in the timeline.</p>
+  </section>
+
+  <section id="return">
+    <title>Returning after a jump</title>
+    <p>After jumping to an older message from a pin, search result, or file,
+    Breve highlights that message briefly and offers two overlay buttons:</p>
+    <list>
+      <item><p><gui>Back to Where You Were</gui> returns to your previous scroll
+      position.</p></item>
+      <item><p><gui>Go to Newest</gui> jumps to the bottom of the timeline.</p></item>
+    </list>
+  </section>
+
+  <section id="files">
+    <title>Files and widgets</title>
+    <p>Select <gui>Files and Widgets</gui> in the room menu to open a dialog
+    with two tabs: <gui>Files</gui> and <gui>Widgets</gui>.</p>
+
+    <p>The <gui>Files</gui> tab collects every picture, video, and file shared
+    in the room. Search by name, sender, or type, filter by <gui>Images</gui>
+    or <gui>GIFs</gui>, or switch between gallery and list views. Click a file
+    to inspect its details, open it, or jump to its message, or right-click to
+    save or open in another app.</p>
+
+    <p>The <gui>Links</gui> filter lists unique web addresses shared in the room
+    and how many messages mentioned each one. Link previews are fetched from your
+    homeserver only when you select a link (and stay hidden if previews are off
+    for the room).</p>
+  </section>
+
+  <section id="widgets">
+    <title>Widgets</title>
+    <p>A widget is a web page attached to a room, such as a shared document or a
+    call. The <gui>Widgets</gui> tab lists them. Breve asks permission once per
+    website before loading or opening a widget, and lets members with enough
+    power add (<gui>Add Widget…</gui>), edit, pin (<gui>Pin to Top</gui>), or
+    remove widgets.</p>
+
+    <p>Choose <gui>Open Here</gui> or <gui>Show In</gui> from a widget's menu to
+    place it at the <gui>Top of the Conversation</gui> (up to three pinned
+    widgets, with a draggable divider whose height is remembered per room),
+    <gui>Beside the Messages</gui>, in the <gui>Side Panel</gui>, or in a
+    <gui>Separate Window</gui>. Use <gui>Show in a Separate Window</gui> to pop
+    a running widget out without reloading it, or <gui>Close Widget</gui> to
+    stop it (switching tabs or closing the side panel also stops inline widgets).</p>
+
+    <p>Before a widget reads or posts room events or learns your user ID, Breve
+    lists its requested permissions so you can uncheck anything you don't want
+    and choose <gui>Allow</gui> (saved on this device) or <gui>Allow Once</gui>.
+    Account-level sticker pickers appear under the <gui>Picker</gui> tab of
+    the expression button and ask permission before sending their first sticker
+    or talking to an integration manager. Use <gui>Forget Widget Answers</gui>
+    (or sign out) to clear saved permissions and web data. Call widgets open in
+    your browser.</p>
+
+    <p><gui>Your Widgets</gui> holds personal widgets (visible only to you
+    across <gui>This room</gui> or <gui>All your rooms</gui>). If your
+    homeserver provides an integration manager, <gui>Manage Integrations…</gui>
+    opens it in a private Breve window (or your browser in builds without a web
+    view, in which case don't share the URL because it holds an account
+    token).</p>
+  </section>
+
+  <section id="date">
+    <title>Jumping to a date and local history</title>
+    <p>In <gui>Search and History</gui>, select <gui>Go to Date</gui>, pick a
+    day (and optional HH:MM time), and Breve loads history back to that moment.
+    You can also type <cmd>/jumptodate 2026-01-31</cmd>.</p>
+
+    <p>The <gui>This device</gui> tab browses this device's archive of messages
+    by day, even offline. When connected, select <gui>Get Older
+    Messages</gui> to pull earlier history from your homeserver.</p>
+
+    <media type="image" src="figures/search-history.png">
+      <p>One day's locally cached messages with a search field above them.</p>
+    </media>
+  </section>
+</page>

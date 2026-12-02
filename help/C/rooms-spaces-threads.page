@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="rooms-spaces-threads">
+  <info>
+    <link type="guide" xref="index" group="daily"/>
+    <title type="sort">10</title>
+    <desc>Create and join rooms, organize spaces, and follow threads.</desc>
+  </info>
+
+  <title>Rooms, spaces and threads</title>
+
+  <section id="rooms">
+    <title>Rooms</title>
+    <p>Rooms are group conversations, while direct messages are private rooms
+    with one other person. To create a room, press <gui>+</gui> in the buddy
+    list and choose <gui>New Room…</gui>, then set a name (plus an optional
+    topic, <gui>Picture</gui>, and public <gui>Address</gui>). To browse public
+    rooms, press <gui>+</gui> and choose <gui>Join a Room…</gui>.</p>
+  </section>
+
+  <section id="join">
+    <title>Join a Room</title>
+    <p>Join a Room lists public rooms on the left and shows the selected room's
+    details on the right (on a separate page with <gui>Back</gui> in narrow
+    windows). Search by keyword, or enter a room address
+    (<code>#room:example.org</code>), room ID, <code>matrix:</code> URI, or
+    <code>matrix.to</code> link. If your clipboard already holds a room address
+    or link, Breve fills it in automatically once per copy.</p>
+
+    <p>When the search box is empty, the list shows unjoined rooms from your
+    spaces, rooms you recently previewed, and the largest public rooms on your
+    homeserver. Use the server dropdown to browse bridged networks, switch to
+    another homeserver (<gui>Add a Server…</gui> / <gui>Forget This
+    Server</gui>), or query public directories like Matrix.org and
+    MatrixRooms.info (which you can toggle under <gui>Room listings</gui> on
+    the <gui>Privacy and Network</gui> page of Settings).</p>
+
+    <p>Use <gui>All</gui>, <gui>Rooms</gui>, <gui>Spaces</gui>, <gui>Sort</gui>,
+    and <gui>Filters</gui> (for peekable rooms, guest access, or hiding
+    upgraded rooms; filters apply to rooms loaded so far). A dot on a menu
+    means a filter is active.</p>
+
+    <p>The details pane shows the room's picture, name, address, member count,
+    status tags (joined, space, knock-required, replaced, or listed on a ban
+    list), and sections below:</p>
+    <list>
+      <item><p><gui>Joining</gui> explains who can join, encryption, history
+      visibility, guest access, and which space grants access if any.</p></item>
+      <item><p><gui>Recent Messages</gui> stays covered until you click
+      <gui>Show Recent Messages</gui>, showing plain text without images or
+      links (click <gui>Cover Again</gui> or switch rooms to hide it).</p></item>
+      <item><p><gui>Where It Lives</gui> names the creating server, canonical
+      address server, aliases, directory, routing servers, and connected bridges
+      (such as IRC or Discord) in public rooms; you can disable bridge lookups
+      under <gui>Room listings</gui> on <gui>Privacy and Network</gui>.</p></item>
+      <item><p><gui>Contact</gui> loads on demand to list owners, admins, and
+      moderators of readable rooms plus the server's support contact, with
+      <gui>Message</gui> and <gui>Report Room</gui> actions.</p></item>
+    </list>
+
+    <p>You can also join directly with <cmd>/join #room:example.org</cmd>
+    (optionally followed by routing server names).</p>
+  </section>
+
+  <section id="spaces">
+    <title>Spaces</title>
+    <p>Spaces group related rooms together and appear in the icon column beside
+    the buddy list. Clicking a space filters the buddy list to its rooms and
+    opens the space page (in Classic layout, click the header above the room
+    list to open it in its own window). Sub-spaces nest underneath their parent
+    with breadcrumb links at the top.</p>
+
+    <p>The space page has up to three tabs:</p>
+    <terms>
+      <item>
+        <title><gui>Home</gui></title>
+        <p>Rooms you're in, rooms you can <gui>Join</gui> or <gui>Ask to
+        Join</gui>, invite-only rooms, and sub-spaces.</p>
+      </item>
+      <item>
+        <title><gui>People</gui></title>
+        <p>Space moderators and members.</p>
+      </item>
+      <item>
+        <title><gui>Manage</gui></title>
+        <p>Visible to moderators who can ban in at least one room of the space
+        (see <link xref="rooms-spaces-threads#space-manage"/>).</p>
+      </item>
+    </terms>
+
+    <p>Create a space with <gui>+</gui> and <gui>New Space…</gui>. When you
+    join a space, Breve lets you pick from its suggested rooms (or click
+    <gui>Not Now</gui>), and <gui>Join All…</gui> lets you join every available
+    room in the space with a <gui>Stop</gui> button. When leaving a space, you
+    can choose which of its rooms to leave too (rooms shared with another space
+    start unchecked). Cycle spaces with
+    <keyseq><key>Alt</key><key>Shift</key><key>Page Down</key></keyseq> /
+    <keyseq><key>Alt</key><key>Shift</key><key>Page Up</key></keyseq> or
+    <key>Up</key> / <key>Down</key> on the rail.</p>
+  </section>
+
+  <section id="space-admin">
+    <title>Managing rooms in a space</title>
+    <p>If you have permission to edit a space, its page adds extra controls:</p>
+
+    <terms>
+      <item>
+        <title>Room menu</title>
+        <p><gui>Move Up</gui> and <gui>Move Down</gui> reorder rooms for
+        everyone, <gui>Suggest to Members</gui> marks a room as recommended, and
+        <gui>Remove from Space…</gui> detaches it from the space without
+        deleting the room.</p>
+      </item>
+      <item>
+        <title><gui>New Room…</gui> and <gui>Add Existing Rooms…</gui></title>
+        <p>Create a new room inside the space or link existing ones.</p>
+      </item>
+      <item>
+        <title><gui>New Space…</gui> and <gui>Add Existing Space…</gui></title>
+        <p>Create or attach a sub-space.</p>
+      </item>
+    </terms>
+
+    <p>On the <gui>General</gui> page of <gui>Room Settings</gui>, the
+    <gui>Spaces</gui> section shows which spaces a room belongs to, lets you
+    <gui>Make Main Space</gui>, <gui>Remove from Space…</gui>, or <gui>Add to
+    Space…</gui>, and updates space links automatically when you upgrade a
+    room. Note that <gui>Mark All as Read</gui> and <gui>Notifications for Its
+    Rooms</gui> also cover sub-spaces (leaving direct messages alone), while
+    <gui>Leave Space…</gui> doesn't touch sub-spaces.</p>
+  </section>
+
+  <section id="space-manage">
+    <title>Manage a space</title>
+    <p>The <gui>Manage</gui> tab highlights moderation issues across the space
+    and switches between a <gui>List</gui>, <gui>Table</gui>, and
+    <gui>Grid</gui>:</p>
+    <terms>
+      <item>
+        <title><gui>To check</gui></title>
+        <p>People banned in one room of the space who are still in another, or
+        people matching a ban list you follow (across rooms you're in).</p>
+      </item>
+      <item>
+        <title><gui>Rooms</gui></title>
+        <p>Flags unencrypted or publicly joinable rooms.</p>
+      </item>
+      <item>
+        <title><gui>Bans</gui></title>
+        <p><gui>Show Bans</gui> lists active bans by room and reason.</p>
+      </item>
+    </terms>
+    <p>In the grid, icons mark ◆ power, ● member, ◐ muted, ○ invited, and ⊘
+    banned. Click any cell for details, or use <gui>Ban in All Rooms of the
+    Space…</gui> (with <gui>Try Again</gui> if any room fails).</p>
+  </section>
+
+  <section id="before-join">
+    <title>Before you join</title>
+    <p>Before joining a room, Breve summarizes what can happen to your
+    messages: encryption status, who can read history, connected bridges, and
+    homeserver retention, highlighting risks in orange and pausing if a ban list
+    flags the room. You can set a room-specific display name (applied right
+    after joining) and leave <gui>Show others that you read</gui> off for
+    private read receipts, or click <gui>Show All Facts</gui> to inspect full
+    room details. On first visit, a notice reminds you of any risks and where
+    to leave, block, or report.</p>
+  </section>
+
+  <section id="by-space">
+    <title>Viewing rooms by space</title>
+    <p>You can view your rooms grouped by space in two places:</p>
+
+    <list>
+      <item><p>In the Rooms section on Home.</p></item>
+      <item><p>Directly in the buddy list by setting <gui>Group by</gui> to
+      <gui>Space</gui> on the <gui>Layout</gui> page of Settings.</p></item>
+    </list>
+  </section>
+
+  <section id="upgrade">
+    <title>Upgraded rooms</title>
+    <p>Administrators can upgrade a room from <gui>Access and Moderation</gui>
+    in Room Settings using <gui>Upgrade to</gui>. The homeserver creates a new
+    room and closes the old one.</p>
+
+    <p>In the old room, a banner replaces the message box with <gui>This room
+    was replaced by a newer room</gui> and a <gui>Go to New Room</gui> button.
+    In the new room, <gui>Earlier room</gui> on the <gui>General</gui> page of
+    Room Settings opens the old room, or you can scroll past the top of the
+    timeline past <gui>The room was upgraded here</gui> (or click <gui>View
+    Older Messages</gui> if you weren't in the old room). Any unsent draft
+    moves with you when you switch to the new room.</p>
+  </section>
+
+  <section id="servers">
+    <title>Server access lists</title>
+    <p>To restrict which homeservers can participate in a room, open <gui>Access
+    and Moderation</gui> in Room Settings and use the <gui>Servers</gui>
+    section: add patterns (with <code>*</code> and <code>?</code>) under
+    <gui>Allowed</gui> or <gui>Refused</gui>, click <gui>Remove</gui> to drop a
+    rule, or toggle <gui>Servers named by an IP address</gui>. Breve prevents
+    you from blocking your own homeserver.</p>
+  </section>
+
+  <section id="threads">
+    <title>Threads</title>
+    <p>Threads keep replies to a specific message out of the main timeline. Open
+    the thread panel from any message to read or reply.</p>
+
+    <media type="image" src="figures/threads.png">
+      <p>A message showing four thread replies beneath it.</p>
+    </media>
+
+    <p>Reply counts and unread badges update from local data without extra
+    requests. Use <gui>All threads</gui> at the top of the buddy list to browse
+    threads across every room.</p>
+  </section>
+
+  <section id="requests">
+    <title>Invites and join requests</title>
+    <p>The Requests window tracks incoming invites, incoming join requests for
+    rooms you moderate, outgoing join requests, and people you've invited.
+    Expand any row to see homeserver details or shared rooms.</p>
+
+    <media type="image" src="figures/requests.png">
+      <p>Two pending invites in the Requests window with Join and Decline
+      buttons.</p>
+    </media>
+
+    <p>Matrix calls a request to join a <em>knock</em>. When someone knocks on a
+    room, moderators see a banner above the member list with <gui>Invite</gui>
+    and <gui>Decline</gui>. To knock on a room yourself, type <cmd>/knock</cmd>
+    followed by its address.</p>
+  </section>
+
+  <section id="spam">
+    <title>Possible Spam</title>
+    <p>Breve checks invite senders against rooms where you've seen them banned,
+    ban lists you follow (supporting <code>*</code> and <code>?</code>
+    wildcards like <code>@*:spam.example</code>), and common spam name
+    patterns. Flagged invites move into <gui>Possible Spam</gui> in the buddy
+    list (and to the bottom in Requests) with an expandable warning; expanding
+    or declining an invite checks up to 20 rooms and 10 ban lists on your
+    homeserver.</p>
+
+    <p>When a ban or rule matches, <gui>Decline and Block</gui> is highlighted
+    first, and <gui>Decline All…</gui> clears the whole <gui>Possible Spam</gui>
+    group at once. Breve never declines or blocks automatically; you always
+    decide.</p>
+  </section>
+</page>

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="account">
+  <info>
+    <link type="guide" xref="index" group="care"/>
+    <title type="sort">18</title>
+    <desc>Your profile, devices, password, multi-account profiles, and signing out.</desc>
+  </info>
+
+  <title>Your account</title>
+
+  <p>Open your account settings from <gui>Account</gui> in the main menu or by
+  clicking your name at the top of the buddy list. The first three pages in
+  Settings cover Account, Devices, and Encryption.</p>
+
+  <section id="profile">
+    <title>Account</title>
+    <p>Update your display name, picture, and time zone (<gui>Share my time
+    zone</gui>); Breve tells you where it will show before you save.
+    <gui>Your Profile in Rooms</gui> lists rooms where you use a per-room name
+    or picture, with <gui>Use Account Profile</gui> to revert. You can also
+    manage <gui>Blocked users</gui> (<gui>Block…</gui> by user ID, or
+    <gui>Unblock</gui>) and find <gui>Deactivate Account…</gui> at the bottom.</p>
+
+    <p>To add an email address, select <gui>Add…</gui>, enter the address,
+    click <gui>Send</gui>, open the confirmation link from your homeserver,
+    then click <gui>Continue</gui> and enter your password.</p>
+
+    <p>To add a phone number, select <gui>Add…</gui> above <gui>Phone
+    numbers</gui>, enter the number with a <code>+</code> country code, click
+    <gui>Send</gui>, enter the verification code from the text message (or
+    follow its link), click <gui>Continue</gui>, and confirm your password. If
+    your homeserver doesn't send text messages, Breve lets you know.</p>
+  </section>
+
+  <section id="devices">
+    <title>Devices</title>
+    <p>Lists every device signed in to your account (this device first, then by
+    most recent activity; devices inactive for 90+ days show <gui>Not seen in
+    90 days</gui>). You can <gui>Rename</gui>, verify, or sign out any device;
+    to verify this device, see <link xref="encryption#verify"/>.</p>
+
+    <p>When your homeserver uses browser sign-in and recovery is on, you can
+    link another device with <gui>Link a New Device…</gui>: scan the QR code on
+    the new device, enter the two digits it shows, and approve it in your
+    browser so it starts verified.</p>
+  </section>
+
+  <section id="password">
+    <title>Changing your password</title>
+    <p>Select <gui>Change…</gui> under <gui>Sign-in</gui> on the Account page
+    (or follow the link to your homeserver's web page if it manages passwords
+    there).</p>
+  </section>
+
+  <section id="security">
+    <title>Encryption</title>
+    <p>Under <gui>This device</gui>, <gui>Verification</gui> and
+    <gui>Recovery</gui> show whether this device is verified and able to read
+    encrypted history, alongside controls for your recovery key, device
+    verification, and key export/import (<link xref="encryption"/>).</p>
+  </section>
+
+  <section id="profiles">
+    <title>Profiles for multiple accounts</title>
+    <p>Each profile signs in to its own account with separate settings, drafts,
+    and files, and can run side by side with other profiles. Open <gui>Accounts
+    on This Device…</gui> in the main menu (or <gui>New Profile</gui> from the
+    app icon menu or Account page), name the profile, and select <gui>Make and
+    Open</gui> to create it and add its own app launcher (such as <gui>Breve
+    (Work)</gui>; Flatpak asks permission first).</p>
+
+    <p>Profiles share GIF API keys unless you choose <gui>Share Nothing</gui>
+    when creating them (that choice is permanent). You can rename a profile from
+    its row (open windows update on restart; Flatpak keeps its initial launcher
+    name), or close and delete a profile to sign it out and remove its local
+    files (confirming first if sign-out fails offline). From a terminal,
+    <cmd>breve --new-profile work</cmd> and <cmd>breve --profile work</cmd>
+    create and launch profiles using letters, digits, and <em>_</em>.</p>
+  </section>
+
+  <section id="profile-links">
+    <title>Opening Matrix links across profiles</title>
+    <p>When another app opens a <em>matrix:</em> address, Breve routes it to the
+    profile on the matching homeserver (or prompts <gui>Open in Which
+    Profile?</gui> with <gui>Open in This Profile</gui> if multiple profiles
+    match, falling back to the receiving profile for server-less room IDs).
+    Each profile stores only its user ID and homeserver in a small file (no
+    passwords or keys), removed on sign-out.</p>
+  </section>
+
+  <section id="sign-out">
+    <title>Signing out</title>
+    <p>Select <gui>Sign Out…</gui> in the main menu and confirm. If your key
+    backup is missing any keys from this device, Breve warns you before signing
+    out and offers to <gui>Turn On Recovery</gui>, <gui>Verify This
+    Device</gui>, <gui>Wait for the Backup</gui> (if an upload is in progress),
+    or <gui>Export Keys</gui>.</p>
+  </section>
+
+  <section id="deactivate">
+    <title>Deactivating your account</title>
+    <p><gui>Deactivate account</gui> permanently closes your account; you can't
+    sign back in, and nobody else can reuse your user ID.</p>
+  </section>
+</page>

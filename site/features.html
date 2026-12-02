@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!--
+  The features page: a plain walkthrough of Breve's layouts, Home, appearance, and built-in Matrix features.
+  Each phrase is one element with `data-s`, and the `alt` of each picture is text too:
+  `just strings` puts them in po/review.po, and the string editor writes them back. Keep a
+  phrase free of tags and the page well-formed, so the tools can read it.
+-->
+<html lang="en" data-context="web site">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title data-s="">Features · Breve</title>
+<meta name="description" content="Breve's buddy list, layouts, Home view, themes, encryption, and moderation tools." />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="style.css" />
+<link rel="alternate" type="application/rss+xml" href="news/index.xml" title="Breve News" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Breve" />
+<meta property="og:title" content="Features · Breve" />
+<meta property="og:description" content="Breve's buddy list, layouts, Home view, themes, encryption, and moderation tools." />
+<meta property="og:url" content="https://breve.im/features.html" />
+<meta property="og:image" content="https://breve.im/img/classic.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script>try{var k=localStorage.getItem("breve-style");if(k==="dark"||k==="light")document.documentElement.dataset.theme=k}catch(e){console.info("Breve: could not read saved theme:",e.message)}</script>
+</head>
+<body>
+<a class="skip" href="#main" data-s="">Skip to content</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Breve, home"><img src="icon.svg" alt="" width="30" height="30" /><span data-s="">Breve</span></a>
+    <nav aria-label="Pages">
+      <a href="features.html" aria-current="page" data-s="">Features</a>
+      <a href="news/" data-s="">News</a>
+      <a href="manual/index.html" data-s="">Manual</a>
+    </nav>
+    <button class="mode" type="button" id="mode" aria-pressed="false" aria-label="Toggle dark mode" hidden="hidden"><span class="sun" aria-hidden="true"></span></button>
+    <a class="btn suggested" href="install.html" data-s="">Get Breve</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-head" aria-labelledby="h-page">
+    <div class="wrap">
+      <h1 id="h-page" data-s="">Features</h1>
+      <p class="lede" data-s="">A Matrix client that feels like the messengers of yore.</p>
+    </div>
+  </section>
+  <div class="wrap features">
+    <section class="feature-band" id="buddy-list" aria-labelledby="h-buddy-list">
+      <h2 id="h-buddy-list" data-s="">Buddy list and layouts</h2>
+      <p data-s="">Your direct messages, rooms, and spaces live in a buddy list on the left. You can drag it narrow down to just avatars, collapse it out of the way, or split open chats into side-by-side panes and separate windows. Pick whichever layout suits how you work: Classic opens conversations in a second window like Pidgin or AIM, Tabs and No tabs keep everything in one window, and Home opens on a summary of what's unread.</p>
+      <div class="gallery two">
+        <figure><img class="shot l" src="img/classic.png" width="1200" height="760" loading="lazy" alt="Classic layout: conversations open as tabs in a second window." /><img class="shot d" src="img/dark/classic.png" width="1200" height="760" loading="lazy" alt="Classic layout in dark mode." /><figcaption data-s="">Classic</figcaption></figure>
+        <figure><img class="shot l" src="img/layouts/one-window.png" width="1200" height="760" loading="lazy" alt="Tabs layout: one window with a tab for each conversation." /><img class="shot d" src="img/layouts/dark/one-window.png" width="1200" height="760" loading="lazy" alt="Tabs layout in dark mode." /><figcaption data-s="">Tabs</figcaption></figure>
+        <figure><img class="shot l" src="img/layouts/list-switches.png" width="1200" height="760" loading="lazy" alt="No tabs layout: one window showing one conversation at a time." /><img class="shot d" src="img/layouts/dark/list-switches.png" width="1200" height="760" loading="lazy" alt="No tabs layout in dark mode." /><figcaption data-s="">No tabs</figcaption></figure>
+        <figure><img class="shot l" src="img/layouts/home.png" width="1200" height="760" loading="lazy" alt="Home layout: Home beside the buddy list." /><img class="shot d" src="img/layouts/dark/home.png" width="1200" height="760" loading="lazy" alt="Home layout in dark mode." /><figcaption data-s="">Home</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="feature-band" id="home" aria-labelledby="h-home">
+      <h2 id="h-home" data-s="">Home</h2>
+      <p data-s="">When you don't want to scan a long room list, Home gathers your pending room invites, unread direct messages, and active rooms on one screen. Muted rooms without mentions stay folded at the bottom.</p>
+      <div class="gallery">
+        <figure><img class="shot l" src="img/home.png" width="1200" height="760" loading="lazy" alt="Home view with requests, people, and rooms." /><img class="shot d" src="img/dark/home.png" width="1200" height="760" loading="lazy" alt="Home view in dark mode." /></figure>
+      </div>
+    </section>
+
+    <section class="feature-band" id="look" aria-labelledby="h-look">
+      <h2 id="h-look" data-s="">Appearance</h2>
+      <p data-s="">Breve follows your desktop's light or dark style and accent colour. You can choose from four message styles (from dense single-line rows to chat bubbles), set a separate text size or background per room, and swap terminology if you're used to Discord, Slack, or classic messenger names.</p>
+      <div class="gallery two">
+        <figure><img class="shot" src="img/conversation.png" width="1200" height="760" loading="lazy" alt="Conversation in light mode." /><figcaption data-s="">Light</figcaption></figure>
+        <figure><img class="shot" src="img/dark/conversation.png" width="1200" height="760" loading="lazy" alt="Conversation in dark mode." /><figcaption data-s="">Dark</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="feature-band" id="more" aria-labelledby="h-more">
+      <h2 id="h-more" data-s="">What else is built in</h2>
+      <dl class="spec-list">
+        <div>
+          <dt data-s="">Conversations</dt>
+          <dd data-s="">Threads, replies, reactions, edits with diff history, pinned messages, polls, message forwarding, room search, jump-to-date, and full conversation export as HTML, Markdown, plain text, or JSON.</dd>
+        </div>
+        <div>
+          <dt data-s="">Writing and media</dt>
+          <dd data-s="">Markdown formatting, spellcheck, mentions, emoji with skin tones, GIF search through KLIPY or GIPHY, personal and room sticker packs, voice messages, a room media gallery, and inline image and video playback.</dd>
+        </div>
+        <div>
+          <dt data-s="">People and spaces</dt>
+          <dd data-s="">Private notes and nicknames for contacts, room previews before you join, space browsing, and separate profiles for running multiple accounts at the same time.</dd>
+        </div>
+        <div>
+          <dt data-s="">Encryption</dt>
+          <dd data-s="">End-to-end encryption through matrix-rust-sdk, device verification by emoji or displayed QR code, recovery key backup, and encrypted key export and import.</dd>
+        </div>
+        <div>
+          <dt data-s="">Moderation</dt>
+          <dd data-s="">Remove, mute, or ban members with a reason, manage power levels, and connect to shared ban lists or moderation bots such as Draupnir and Mjolnir.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="feature-band" id="not-yet" aria-labelledby="h-not-yet">
+      <h2 id="h-not-yet" data-s="">Not in Breve yet</h2>
+      <p data-s="">Voice and video calls open in your browser rather than inside Breve. Camera QR scanning, UI translations, tables and math in messages, full widget support, bridge helpers, unified multi-account switching without separate profiles, and a smoother first-run setup are still in progress.</p>
+      <p class="feature-note"><a href="manual/index.html" data-s="">Read the manual for details on every feature.</a></p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-s="">Breve · Free software under the GNU AGPL 3.0</span>
+    <a href="news/index.xml" data-s="">RSS Feed</a>
+    <a href="https://github.com/ceearrbee/Breve/issues" data-s="">Report a Problem</a>
+    <a href="https://github.com/ceearrbee/Breve" data-s="">Source Code</a>
+  </div>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

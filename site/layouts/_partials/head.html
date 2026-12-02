@@ -1,0 +1,23 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/ -}}
+{{- $root := partial "root.html" . -}}
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>{{ if .IsSection }}News · Breve{{ else }}{{ .Title }} · Breve News{{ end }}</title>
+<meta name="description" content="{{ if .IsSection }}Breve releases and design notes.{{ else }}{{ .Summary | plainify }}{{ end }}" />
+<link rel="icon" href="{{ $root }}icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="{{ $root }}style.css" />
+<meta property="og:type" content="{{ if .IsSection }}website{{ else }}article{{ end }}" />
+<meta property="og:site_name" content="Breve" />
+<meta property="og:title" content="{{ if .IsSection }}News · Breve{{ else }}{{ .Title }} · Breve News{{ end }}" />
+<meta property="og:description" content="{{ if .IsSection }}Breve releases and design notes.{{ else }}{{ .Summary | plainify }}{{ end }}" />
+<meta property="og:url" content="{{ .Permalink }}" />
+<meta property="og:image" content="https://breve.im/img/classic.png" />
+<meta name="twitter:card" content="summary_large_image" />
+{{- with site.GetPage "/news" }}{{ with .OutputFormats.Get "rss" }}
+<link rel="alternate" type="application/rss+xml" href="{{ $root }}{{ partial "site-path.html" . }}" title="Breve News" />
+{{- end }}{{ end }}
+<script>try{var k=localStorage.getItem("breve-style");if(k==="dark"||k==="light")document.documentElement.dataset.theme=k}catch(e){console.info("Breve: could not read saved theme:",e.message)}</script>

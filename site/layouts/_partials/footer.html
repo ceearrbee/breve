@@ -1,0 +1,14 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/ -}}
+{{- $root := partial "root.html" . -}}
+<footer>
+  <div class="wrap">
+    <span>Breve · Free software under the GNU AGPL 3.0</span>
+    <a href="{{ $root }}news/index.xml">RSS Feed</a>
+    <a href="https://github.com/ceearrbee/Breve/issues">Report a Problem</a>
+    <a href="https://github.com/ceearrbee/Breve">Source Code</a>
+  </div>
+</footer>
+<script src="{{ $root }}site.js"></script>

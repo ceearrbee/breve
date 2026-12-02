@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="media">
+  <info>
+    <link type="guide" xref="index" group="daily"/>
+    <link type="seealso" xref="composer"/>
+    <title type="sort">09</title>
+    <desc>View pictures, play videos and voice messages, and attach files.</desc>
+  </info>
+
+  <title>Pictures, video and voice</title>
+
+  <section id="viewer">
+    <title>Viewing pictures</title>
+    <p>Click any picture in a conversation to open it in the viewer. It starts
+    fitted to the window using the timeline preview until the full picture
+    finishes downloading from your homeserver.</p>
+
+    <list>
+      <item><p>Zoom with the scroll wheel, a pinch gesture, <key>+</key> /
+      <key>-</key>, <key>0</key> (fit to window), or <key>1</key> (actual size;
+      double-click toggles between the two).</p></item>
+      <item><p>Standard shortcuts work too:
+      <keyseq><key>Ctrl</key><key>0</key></keyseq> for actual size,
+      <keyseq><key>Ctrl</key><key>C</key></keyseq> to copy, and
+      <keyseq><key>Ctrl</key><key>S</key></keyseq> to save.</p></item>
+      <item><p>Drag or use the scroll bars to pan around zoomed images.</p></item>
+    </list>
+
+    <p>The viewer bar provides <gui>Zoom out</gui>, <gui>Zoom in</gui>,
+    <gui>Fit to window</gui>, <gui>Open in another app</gui>, <gui>Save
+    image</gui>, and <gui>Copy image</gui> (also in the right-click menu), plus
+    a play/pause button for animated images. Step through the conversation's
+    other pictures and videos with <key>Left</key>, <key>Right</key>, or the
+    thumbnail strip at the bottom.</p>
+
+    <p>Click <gui>Details</gui> (or press <key>I</key>) to toggle the metadata
+    pane showing the file name, kind, MIME type, size, dimensions, duration,
+    sender, timestamp, room, and encryption status, along with copy buttons and
+    actions like <gui>Save As…</gui>, <gui>Open in Another App</gui>, <gui>Copy
+    Link to Message</gui>, and <gui>Show in Conversation</gui>. Press
+    <key>Escape</key> or <keyseq><key>Ctrl</key><key>W</key></keyseq> to close
+    the viewer.</p>
+  </section>
+
+  <section id="files">
+    <title>Opening and saving files</title>
+    <p>A file message's menu includes:</p>
+
+    <terms>
+      <item>
+        <title><gui>Save As…</gui></title>
+        <p>Saves a decrypted copy to a folder you pick.</p>
+      </item>
+      <item>
+        <title><gui>Open in Another App</gui></title>
+        <p>Opens the file in your default app for that file type.</p>
+      </item>
+      <item>
+        <title><gui>Add to Stickers</gui></title>
+        <p>Adds a picture to your personal sticker pack.</p>
+      </item>
+      <item>
+        <title><gui>Details</gui></title>
+        <p>Opens the file's details pane (inline in the viewer for pictures and
+        videos, in a dialog for audio and documents, or beside the selection in
+        <gui>Files and Widgets</gui>).</p>
+      </item>
+    </terms>
+
+    <p>Clicking a document's name directly in the timeline opens it in another
+    app after decrypting it into Breve's private cache.</p>
+  </section>
+
+  <section id="video">
+    <title>Video</title>
+    <p>Shared videos show a preview card with duration and file size, and only
+    download when you click play (the corner button opens them in the viewer).
+    Direct <code>https</code> links ending in <code>.mp4</code> or
+    <code>.webm</code> get a <gui>Play video</gui> button (up to 100 MB, when
+    link previews are enabled). Videos start muted; click <gui>Sound On</gui> or
+    press <key>M</key> to unmute. If a codec is missing, use <gui>Open in
+    Another App</gui>.</p>
+
+    <p>Links to YouTube or Vimeo show a card with <gui>Watch on YouTube</gui> or
+    <gui>Watch on Vimeo</gui> and only load the official embedded player once
+    clicked (with no cookies kept after quitting; links inside the player open
+    in your browser). In the AppImage, embedded players require
+    <code>bubblewrap</code> and <code>xdg-dbus-proxy</code>, otherwise they open
+    in your browser. Video thumbnails come from your homeserver unless you
+    enable <gui>Fetch video thumbnails from the video site</gui> (see
+    <link xref="privacy#third-party"/>).</p>
+  </section>
+
+  <section id="audio">
+    <title>Audio and voice messages</title>
+    <p>Voice messages show a <gui>Play</gui> button, waveform, and duration.
+    Click anywhere on the waveform to seek, or focus it to skip 5 seconds with
+    the arrow keys and play/pause with <key>Space</key>. The speed button cycles
+    1x, 1.5x, and 2x without changing pitch, resetting to 1x when you close the
+    room or scroll far away.</p>
+
+    <media type="image" src="figures/voice-message.png">
+      <p>A voice message showing play button, waveform, duration, and playback
+      speed.</p>
+    </media>
+
+    <p>Audio files (and voice messages without waveform data) load standard
+    play/stop, scrub, time, and volume controls when you click <gui>Play</gui>.
+    To record a voice message, see <link xref="composer#voice"/>. In the
+    Flatpak, codecs come from the GNOME runtime and its
+    <code>codecs-extra</code> extension.</p>
+  </section>
+
+  <section id="leave">
+    <title>Playback when leaving a conversation</title>
+    <p>Switching away from or closing a conversation stops any playing voice
+    messages, audio files, or videos until you start them again.</p>
+  </section>
+
+  <section id="send">
+    <title>Sending pictures and files</title>
+    <p>You can attach files in four ways:</p>
+
+    <list>
+      <item><p>The attach button (<gui>Photo or Video…</gui>,
+      <gui>Document…</gui>, <gui>Any File…</gui>, <gui>Poll…</gui>, or
+      <gui>Location…</gui>; see <link xref="composer"/>).</p></item>
+      <item><p>Pasting an image with
+      <keyseq><key>Ctrl</key><key>V</key></keyseq> (animated GIFs keep their
+      animation).</p></item>
+      <item><p>Dragging files onto a conversation (<gui>Drop to attach</gui>).</p></item>
+      <item><p>Dragging files onto a row in the buddy list to open it with those
+      files queued.</p></item>
+    </list>
+
+    <p>Every method opens <gui>Send File</gui> (or <gui>Send Files</gui> for a
+    batch) where you can check file sizes, add a caption for single files, or
+    click <gui>×</gui> to drop a file before anything leaves your device.</p>
+
+    <p>By default, Breve strips EXIF metadata (location, camera, timestamp) from
+    JPEG, PNG, and WebP images and applies camera rotation so photos appear
+    upright; turn off <gui>Remove picture details</gui> on the Privacy and
+    Network page of Settings to send originals untouched. Single audio or video
+    files can be previewed in the dialog.</p>
+
+    <p>Press <key>Enter</key> or click <gui>Send</gui> (or <gui>Send 3
+    files</gui> for a batch) to upload, or <key>Escape</key> to cancel. Breve
+    generates thumbnails for large images automatically, skips files over your
+    homeserver's upload limit while sending the rest, and lets you click
+    <gui>Cancel</gui> on an active upload to abort it.</p>
+  </section>
+</page>

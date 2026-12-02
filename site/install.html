@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!--
+  The page to get Breve: prebuilt releases, what you need, ways to build, and source links.
+  Each phrase is one element with `data-s`, and the `alt` of each picture is text too:
+  `just strings` puts them in po/review.po, and the string editor writes them back. Keep a
+  phrase free of tags and the page well-formed, so the tools can read it.
+-->
+<html lang="en" data-context="web site">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title data-s="">Get Breve</title>
+<meta name="description" content="Download Breve from GitHub Releases, build the Flatpak or AppImage, or compile from source." />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="style.css" />
+<link rel="alternate" type="application/rss+xml" href="news/index.xml" title="Breve News" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Breve" />
+<meta property="og:title" content="Get Breve" />
+<meta property="og:description" content="Download Breve from GitHub Releases, build the Flatpak or AppImage, or compile from source." />
+<meta property="og:url" content="https://breve.im/install.html" />
+<meta property="og:image" content="https://breve.im/img/classic.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script>try{var k=localStorage.getItem("breve-style");if(k==="dark"||k==="light")document.documentElement.dataset.theme=k}catch(e){console.info("Breve: could not read saved theme:",e.message)}</script>
+</head>
+<body>
+<a class="skip" href="#main" data-s="">Skip to content</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Breve, home"><img src="icon.svg" alt="" width="30" height="30" /><span data-s="">Breve</span></a>
+    <nav aria-label="Pages">
+      <a href="features.html" data-s="">Features</a>
+      <a href="news/" data-s="">News</a>
+      <a href="manual/index.html" data-s="">Manual</a>
+    </nav>
+    <button class="mode" type="button" id="mode" aria-pressed="false" aria-label="Toggle dark mode" hidden="hidden"><span class="sun" aria-hidden="true"></span></button>
+    <a class="btn suggested" href="install.html" aria-current="page" data-s="">Get Breve</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-head" aria-labelledby="h-page">
+    <div class="wrap">
+      <h1 id="h-page" data-s="">Get Breve</h1>
+      <p class="lede" data-s="">Breve is free software for Linux. Download a prebuilt release, build the Flatpak or AppImage, or compile from source.</p>
+      <div class="ctas">
+        <a class="btn suggested" href="https://github.com/ceearrbee/Breve/releases" data-s="">Download from GitHub Releases</a>
+        <a class="btn" href="https://github.com/ceearrbee/Breve" data-s="">Source code on GitHub</a>
+      </div>
+    </div>
+  </section>
+  <div class="wrap doc">
+    <section aria-labelledby="h-get">
+      <h2 id="h-get" data-s="">Download</h2>
+      <p data-s="">Prebuilt Flatpak and AppImage releases are published on GitHub:</p>
+      <p><a href="https://github.com/ceearrbee/Breve/releases" data-s="">GitHub Releases</a></p>
+    </section>
+
+    <section aria-labelledby="h-need">
+      <h2 id="h-need" data-s="">What you need</h2>
+      <ul>
+        <li data-s="">A Matrix account on a homeserver with simplified sliding sync, such as matrix.org or a current Synapse.</li>
+        <li data-s="">A Linux desktop (built for GNOME, works on other desktops too).</li>
+        <li data-s="">An optional KLIPY or GIPHY API key for GIF search (set up under Privacy and Network in Settings).</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="h-flatpak">
+      <h2 id="h-flatpak" data-s="">Build the Flatpak</h2>
+      <p data-s="">The Flatpak is the preferred way to run Breve.</p>
+      <ol class="steps">
+        <li><span data-s="">Install git, flatpak-builder, and just from your distribution.</span></li>
+        <li><span data-s="">Add Flathub for the GNOME runtime (Breve itself is not on Flathub):</span>
+<pre tabindex="0"><code>flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo</code></pre></li>
+        <li><span data-s="">Clone the repository:</span>
+<pre tabindex="0"><code>git clone https://github.com/ceearrbee/Breve.git
+cd Breve</code></pre></li>
+        <li><span data-s="">Build and install Breve:</span>
+<pre tabindex="0"><code>just flatpak</code></pre></li>
+        <li><span data-s="">Open Breve from your application menu.</span></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="h-appimage">
+      <h2 id="h-appimage" data-s="">Build an AppImage (for testing)</h2>
+      <p data-s="">The AppImage is a single file with its own libraries, so it runs on older distributions such as Ubuntu 22.04. Clone the repository, then run:</p>
+<pre tabindex="0"><code>just appimage</code></pre>
+      <p data-s="">This builds inside a Fedora 43 container (requires podman and network access) and writes to _appimage. Run with --appimage-extract-and-run if FUSE is unavailable.</p>
+    </section>
+
+    <section aria-labelledby="h-source">
+      <h2 id="h-source" data-s="">Build from source</h2>
+      <p data-s="">Requires GTK 4.20, libadwaita 1.8, GtkSourceView 5, libspelling, GStreamer, meson, blueprint-compiler, just, and a Rust toolchain.</p>
+<pre tabindex="0"><code>just build
+just run</code></pre>
+      <p data-s="">Start Breve with just run. GNOME Builder is also supported for editing and building.</p>
+    </section>
+
+    <section aria-labelledby="h-freebsd">
+      <h2 id="h-freebsd" data-s="">FreeBSD (experimental)</h2>
+      <p data-s="">Breve builds and runs on FreeBSD 15. There is no Flatpak or AppImage for FreeBSD, so build from source or make a package.</p>
+      <ul>
+        <li data-s="">Install the packages listed in build-aux/freebsd/packages.txt and gnome-keyring, then run just build.</li>
+        <li data-s="">On Linux, just freebsd-dist builds a .pkg in a FreeBSD virtual machine. Install it with pkg install.</li>
+        <li data-s="">Video links open in your browser, and the tray icon needs a desktop that shows StatusNotifier icons.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="h-wsl">
+      <h2 id="h-wsl" data-s="">Windows via WSL2 (experimental)</h2>
+      <p data-s="">There is no Windows version, but Breve runs inside WSL2 on Windows 11. Use the AppImage or the Flatpak in your Linux distribution.</p>
+      <ul>
+        <li data-s="">Install gnome-keyring. If it is missing, Breve shows the steps for your distribution when you sign in.</li>
+        <li data-s="">Links open in your Windows browser, and notifications show up as Windows notifications.</li>
+        <li data-s="">If menus open behind the window or stay on screen, run wsl --update. If that does not help, start Breve with GDK_BACKEND=x11.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="h-code">
+      <h2 id="h-code" data-s="">Source code and links</h2>
+      <p data-s="">Breve is written in Rust with GTK 4, libadwaita, and matrix-rust-sdk, licensed under the GNU AGPL 3.0.</p>
+      <ul>
+        <li><a href="https://github.com/ceearrbee/Breve" data-s="">Source code on GitHub</a></li>
+        <li><a href="https://github.com/ceearrbee/Breve/issues" data-s="">Report a problem</a></li>
+        <li><a href="https://github.com/ceearrbee/Breve/blob/main/CHANGELOG.md" data-s="">Changelog</a></li>
+        <li><a href="https://matrix.to/#/%23breve:mozilla.org" data-s="">Say hello in #breve:mozilla.org</a></li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-s="">Breve · Free software under the GNU AGPL 3.0</span>
+    <a href="news/index.xml" data-s="">RSS Feed</a>
+    <a href="https://github.com/ceearrbee/Breve/issues" data-s="">Report a Problem</a>
+    <a href="https://github.com/ceearrbee/Breve" data-s="">Source Code</a>
+  </div>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

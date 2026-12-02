@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!--
+  The front page: the name, the Classic layout, the latest news, and two ways on.
+  Each phrase is one element with `data-s`, and the `alt` of each picture is text too:
+  `just strings` puts them in po/review.po, and the string editor writes them back. Keep a
+  phrase free of tags and the page well-formed, so the tools can read it.
+-->
+<html lang="en" data-context="web site">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title data-s="">Breve</title>
+<meta name="description" content="A Matrix client for GNOME with a buddy list and a window or tab for each conversation." />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="style.css" />
+<link rel="alternate" type="application/rss+xml" href="news/index.xml" title="Breve News" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Breve" />
+<meta property="og:title" content="Breve" />
+<meta property="og:description" content="A Matrix client for GNOME with a buddy list and a window or tab for each conversation." />
+<meta property="og:url" content="https://breve.im/" />
+<meta property="og:image" content="https://breve.im/img/classic.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script>try{var k=localStorage.getItem("breve-style");if(k==="dark"||k==="light")document.documentElement.dataset.theme=k}catch(e){console.info("Breve: could not read saved theme:",e.message)}</script>
+</head>
+<body>
+<a class="skip" href="#main" data-s="">Skip to content</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Breve, home"><img src="icon.svg" alt="" width="30" height="30" /><span data-s="">Breve</span></a>
+    <nav aria-label="Pages">
+      <a href="features.html" data-s="">Features</a>
+      <a href="news/" data-s="">News</a>
+      <a href="manual/index.html" data-s="">Manual</a>
+    </nav>
+    <button class="mode" type="button" id="mode" aria-pressed="false" aria-label="Toggle dark mode" hidden="hidden"><span class="sun" aria-hidden="true"></span></button>
+    <a class="btn suggested" href="install.html" data-s="">Get Breve</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="h-hero">
+    <div class="wrap top">
+      <div>
+        <h1 id="h-hero" data-s="">Breve</h1>
+        <p class="lede" data-s="">A GTK Matrix client inspired by classic instant messengers.</p>
+        <div class="ctas">
+          <a class="btn suggested" href="install.html" data-s="">Get Breve</a>
+          <a class="btn" href="features.html" data-s="">See Features</a>
+        </div>
+        <small data-s="">Free software. In active development. Enjoooy!</small>
+        <a class="latest" id="latest" href="news/"><span data-s="">News</span> <b id="latest-title" data-s="">Releases and design notes</b></a>
+      </div>
+      <img class="shot l" src="img/classic.png" width="1200" height="760" alt="Classic layout showing the buddy list and a separate conversation window." />
+      <img class="shot d" src="img/dark/classic.png" width="1200" height="760" alt="Classic layout in dark mode." />
+    </div>
+  </section>
+
+  <div class="wrap two-up">
+    <section class="item" aria-labelledby="h-features"><a href="features.html">
+      <div class="thumb"><img class="l" src="img/home.png" width="1200" height="760" loading="lazy" alt="Home view with requests, people, and rooms." /><img class="d" src="img/dark/home.png" width="1200" height="760" loading="lazy" alt="Home view in dark mode." /></div>
+      <h2 id="h-features" data-s="">Features</h2>
+      <p data-s="">Buddy list, layouts, Home, themes, and Matrix features.</p>
+    </a></section>
+    <section class="item" aria-labelledby="h-manual"><a href="manual/index.html">
+      <div class="thumb"><img class="l" src="pictures/manual.png" width="990" height="690" loading="lazy" alt="Manual window open to the Learn Breve page." /><img class="d" src="pictures/dark/manual.png" width="990" height="690" loading="lazy" alt="Manual window in dark mode." /></div>
+      <h2 id="h-manual" data-s="">Manual</h2>
+      <p data-s="">A full guide to signing in, layouts, encryption, moderation, and shortcuts.</p>
+    </a></section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-s="">Breve · Free software under the GNU AGPL 3.0</span>
+    <a href="news/index.xml" data-s="">RSS Feed</a>
+    <a href="https://github.com/ceearrbee/Breve/issues" data-s="">Report a Problem</a>
+    <a href="https://github.com/ceearrbee/Breve" data-s="">Source Code</a>
+  </div>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

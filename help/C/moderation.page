@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="moderation">
+  <info>
+    <link type="guide" xref="index" group="daily"/>
+    <title type="sort">16</title>
+    <desc>Remove, ban, mute, and report members, adjust power levels, and use
+    moderation bots.</desc>
+  </info>
+
+  <title>Moderate a room</title>
+
+  <p>Room moderators and administrators see moderation actions wherever their
+  power level allows them.</p>
+
+  <section id="actions">
+    <title>Removing and banning members</title>
+    <p>Open a member's profile from the member list or read receipts and switch
+    to <gui>Moderation</gui>, or right-click them in the member list. Select
+    <gui>Remove from Room…</gui> to kick them or <gui>Ban…</gui> to keep them
+    out; both ask for a reason (shown in the room), optionally delete their
+    messages (<link xref="moderation#delete-messages"/>), and explain how they
+    could return based on the room's join rule (public, invite-only, or
+    knock-to-join, which also applies to <gui>Unban</gui>). Press the action
+    button directly since <key>Enter</key> won't submit a kick or ban.</p>
+  </section>
+
+  <section id="power">
+    <title>Changing power levels</title>
+    <p>Every member has a numeric power level (typically 100 for Admin, 50 for
+    Moderator, and 0 by default), and each room action requires a minimum level.
+    From <gui>Moderation</gui> on a profile (or a member row menu), choose
+    <gui>Admin</gui>, <gui>Moderator</gui>, <gui>Member</gui>, or enter a
+    <gui>Custom level</gui> and click <gui>Set</gui> (or <gui>Set a
+    Level…</gui>).</p>
+
+    <p>You can't raise someone above your own level or edit anyone at or above
+    your level (those rows appear disabled). Breve asks for confirmation before
+    irreversible changes (like promoting someone to your own level or lowering
+    yourself), refuses changes that would leave nobody able to edit permissions,
+    and fetches fresh permissions right before saving so concurrent admin edits
+    aren't overwritten. Room version 12+ creators are <gui>Owner</gui>s whose
+    full power cannot be changed.</p>
+  </section>
+
+  <section id="mute">
+    <title>Muting someone</title>
+    <p>Matrix has no dedicated mute flag, so Breve mutes someone by setting
+    their power level below the level needed to send messages, reactions, or
+    polls (they can still read, change their profile, and send typing notices
+    or read receipts).</p>
+
+    <p>Toggle <gui>Mute</gui> on their profile's <gui>Moderation</gui> page,
+    right-click them in the member list, choose <gui>Moderate</gui> then
+    <gui>Mute Sender</gui> on a message, or type <cmd>/mute</cmd>. Use
+    <gui>Unmute</gui> or <cmd>/unmute</cmd> to restore their ability to speak.</p>
+  </section>
+
+  <section id="delete-messages">
+    <title>Deleting a member's messages</title>
+    <p>Select <gui>Delete Recent Messages…</gui> on a member's
+    <gui>Moderation</gui> page to redact up to 50 of their messages cached on
+    this device. When kicking or banning with message deletion enabled, Breve
+    asks your homeserver to delete all of their messages (falling back to
+    locally cached messages if your homeserver doesn't support server-wide
+    redaction yet, and reporting which happened).</p>
+  </section>
+
+  <section id="bot-ban">
+    <title>Sending bans to a moderation bot</title>
+    <p>If your community uses a moderation bot like Draupnir or Mjolnir, Breve
+    can format and send bot commands for you. Members who can ban see the
+    <gui>Ban bot</gui> section under <gui>Access and Moderation</gui> in
+    <gui>Room Settings</gui>: turn on <gui>Use a ban bot in this room</gui>,
+    pick your bot, set the <gui>Bot room</gui> (or <gui>Another room</gui> ID),
+    and optionally configure a ban list, default reason, and <gui>Bot
+    account</gui> (so Breve warns before removing the bot's permissions). Use
+    <gui>Test</gui> to verify you can write in the bot room, or pick <gui>Custom
+    command</gui> with <code>{user}</code>, <code>{list}</code>,
+    <code>{reason}</code>, and <code>{room}</code> placeholders. Settings stay
+    on this device.</p>
+
+    <p>To act through the bot, open <gui>Moderate</gui> then <gui>Moderation
+    Bot</gui> on a message or member menu (<gui>Ban…</gui> or
+    <gui>Remove…</gui>), or select <gui>Send Bot Ban…</gui>, <gui>Send Bot
+    Remove…</gui>, or <gui>Send Bot Unban…</gui> on a profile or the banned
+    users list. Breve always previews the target room and exact message text so
+    you can edit the reason and confirm with <gui>Send Ban</gui>.</p>
+  </section>
+
+  <section id="ban-list-rules">
+    <title>Adding someone to a ban list</title>
+    <p>A ban list is a room of rules watched by bots like Draupnir and Mjolnir.
+    Set your <gui>Ban list room</gui> under <gui>Access and Moderation</gui> in
+    Room Settings (you'll need permission to edit that list room), then select
+    <gui>Add to Ban List…</gui> from a member's menu or profile, or
+    <gui>Remove from Ban List…</gui> from the banned users list (wildcard rules
+    and other lists remain untouched).</p>
+  </section>
+
+  <section id="delete">
+    <title>Deleting a single message</title>
+    <p>Open any message's menu and select <gui>Delete…</gui> to delete it for
+    everyone in the room.</p>
+  </section>
+
+  <section id="report">
+    <title>Reporting abuse</title>
+    <p>Choose <gui>Report…</gui> from a person's profile, a room, or a message's
+    <gui>Moderate</gui> submenu to report content to your homeserver's
+    administrators.</p>
+  </section>
+
+  <section id="ban-list">
+    <title>Banned people</title>
+    <p>The <gui>People and Permissions</gui> page in Room Settings lists
+    everyone who is banned along with their reason and an <gui>Unban</gui>
+    button (also available via <gui>Unban…</gui> on a banned row in the member
+    list).</p>
+  </section>
+</page>

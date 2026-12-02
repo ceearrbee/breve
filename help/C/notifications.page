@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="notifications">
+  <info>
+    <link type="guide" xref="index" group="daily"/>
+    <link type="seealso" xref="window-tour"/>
+    <title type="sort">12</title>
+    <desc>Notification rules, desktop actions, custom keywords, and sounds.</desc>
+  </info>
+
+  <title>Notifications and sounds</title>
+
+  <section id="which">
+    <title>Which messages notify you</title>
+    <p>Configure your account defaults on the <gui>Notifications</gui> page of
+    Settings (every message, or mentions only). These settings are stored on
+    your homeserver so they apply across all your devices.</p>
+
+    <media type="image" src="figures/notifications.png">
+      <p>Notification switches for direct messages, rooms, mention sound, and
+      notification keywords.</p>
+    </media>
+
+    <p>You can override the default for any room under <gui>Notify me about</gui>
+    on its <gui>Notifications</gui> page in Room Settings, or set every room in
+    a space at once via <gui>Notifications for Its Rooms</gui> in the space's
+    menu.</p>
+
+    <p>Below the main switches, individual toggles control invites, calls,
+    edits, and messages from bots (turning off <gui>Invites</gui> or
+    <gui>Calls</gui> also hides those notices in Breve). <gui>Server rules</gui>
+    exposes every push rule stored on your homeserver.</p>
+  </section>
+
+  <section id="buttons">
+    <title>Notification buttons</title>
+    <p>Message notifications offer two quick actions:</p>
+
+    <terms>
+      <item>
+        <title><gui>Mark as Read</gui></title>
+        <p>Clears the unread state without opening the chat, respecting your
+        <gui>Send read receipts</gui> setting.</p>
+      </item>
+      <item>
+        <title><gui>Reply</gui></title>
+        <p>Opens the conversation with focus in the message box.</p>
+      </item>
+    </terms>
+
+    <p>Desktops with inline notification replies, such as KDE Plasma, let you
+    type and send a reply straight from the notification banner (sending an
+    empty reply opens the conversation). Clicking the notification body opens
+    the conversation or invite.</p>
+  </section>
+
+  <section id="keywords">
+    <title>Notification keywords</title>
+    <p>Add words under <gui>Notification keywords</gui> in Settings to get
+    notified whenever they appear, just like a mention. For room-specific
+    keywords, use <gui>Keywords in this room</gui> on the room's
+    <gui>Notifications</gui> page (<gui>Mute</gui> silences them too).</p>
+  </section>
+
+  <section id="sounds">
+    <title>Sounds</title>
+    <p>The <gui>Sounds</gui> section lets you toggle desktop-theme sounds for
+    mentions (on by default), new messages, invites, direct message calls, sent
+    messages, and failed sends. You can also set a sound for one person on
+    their profile's <gui>Notes</gui> page, or a room <gui>Message sound</gui> in
+    Room Settings (person sounds take priority; both stay on this device).</p>
+
+    <p>When GNOME's <gui>Do Not Disturb</gui> is active, Breve silences incoming
+    sounds while keeping sent and failed-send sounds. (In the Flatpak, sandbox
+    rules prevent reading GNOME's Do Not Disturb state.)</p>
+  </section>
+
+  <section id="closed">
+    <title>Running in the background</title>
+    <p>Breve can stay running in the background after you close the buddy list
+    so you keep receiving messages and notifications.</p>
+  </section>
+
+  <section id="check">
+    <title>Troubleshooting missing notifications</title>
+    <p>Select <gui>Check</gui> next to <gui>Check notifications</gui> on the
+    Notifications page of Settings to test Breve's switch, your desktop
+    notification service, system permissions, Do Not Disturb, and background
+    settings, with hints for anything blocking alerts. Use <gui>Send Test
+    Notification</gui> to verify delivery.</p>
+  </section>
+
+  <section id="ring">
+    <title>Incoming call rings</title>
+    <p>When someone rings you in a direct message, Breve shows a notification
+    with <gui>Open</gui> and <gui>Decline</gui> (which lets the caller know you
+    won't answer). Breve never joins a call automatically, and ignores rings
+    older than two minutes.</p>
+  </section>
+</page>

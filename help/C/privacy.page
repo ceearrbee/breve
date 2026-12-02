@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="privacy">
+  <info>
+    <link type="guide" xref="index" group="care"/>
+    <title type="sort">19</title>
+    <desc>What stays on this device, what goes to your homeserver, and what
+    contacts third-party services.</desc>
+  </info>
+
+  <title>Your privacy</title>
+
+  <section id="secrets">
+    <title>Session credentials</title>
+    <p>Your session token and local message store passphrase live in your
+    desktop's keyring and are never written to plain files. Since version 0.1.93,
+    Breve uses the random passphrase directly as the store key for faster
+    startup (migrated stores can't be opened by older versions).</p>
+  </section>
+
+  <section id="log">
+    <title>Logs</title>
+    <p>Logs never include message content or credentials, so they're safe to
+    attach to bug reports. Setting <code>BREVE_LOG_UNSAFE=1</code> prints raw
+    Matrix SDK output (which can include media URLs and session IDs) for
+    debugging; review it before sharing anywhere.</p>
+  </section>
+
+  <section id="device-local">
+    <title>What stays local vs. synced</title>
+    <p>These never leave your computer:</p>
+    <list>
+      <item><p>Unsent message drafts.</p></item>
+      <item><p>Per-room color, skin, and background picture overrides.</p></item>
+      <item><p>Manual or automatic account links in the member list.</p></item>
+      <item><p>KLIPY and GIPHY API keys (stored in your keyring).</p></item>
+    </list>
+
+    <p>Private account data is hidden from other users, though your homeserver
+    stores it unencrypted so it syncs across your devices: contact nicknames
+    and notes, recent and favorite GIFs, saved message bookmarks (room/message
+    IDs only, never text), your personal sticker pack, space order, and (if
+    <gui>Sync settings</gui> is enabled) your appearance/behavior settings and
+    search/GIF provider choices.</p>
+  </section>
+
+  <section id="third-party">
+    <title>What leaves this device</title>
+    <p>GIF search (KLIPY or GIPHY), web search (DuckDuckGo or Wikipedia), and
+    picture search (DuckDuckGo, Bing, Openverse, or Wikimedia Commons) send your
+    search query to the chosen provider only after you grant permission once.
+    Breve downloads your chosen GIF or picture and re-uploads it to your
+    homeserver so other room members never contact those providers. GIF search
+    sends your query, language, and country with the API key (no user ID, though
+    the provider sees your IP address).</p>
+
+    <p>Other network requests to be aware of:</p>
+    <list>
+      <item><p>Link previews: your homeserver fetches linked pages (disabled in
+      encrypted rooms unless <gui>Show link previews in encrypted rooms</gui>
+      is on).</p></item>
+      <item><p>Video thumbnails: fetched from your homeserver by default, or from
+      the video site (exposing your IP address) if <gui>Fetch video thumbnails
+      from the video site</gui> is on.</p></item>
+      <item><p>Clipboard room links: when Join a Room opens, Breve checks if the
+      clipboard holds a Matrix room address and looks up only that room; all
+      other clipboard text stays local.</p></item>
+      <item><p>Problem reports: Breve copies the report and opens the issue
+      tracker in your browser; nothing is sent until you paste and submit.</p></item>
+      <item><p>Image reactions: sent unencrypted even in encrypted rooms (off
+      until you enable <gui>Send image reactions</gui>).</p></item>
+      <item><p>Update checks: AppImage, standalone Flatpak, and APK builds
+      perform an anonymous hourly version check for a small text file on Breve's
+      website (toggle <gui>Tell me about a new version</gui> under General in
+      Settings).</p></item>
+    </list>
+
+    <p>Message retention is controlled by your homeserver, shown next to the
+    encryption setting in Room Settings.</p>
+  </section>
+
+  <section id="room-events">
+    <title>Room events (joins, departures, and name changes)</title>
+    <p>By default, joins, departures, invites, bans, and profile changes are
+    hidden from timelines and excluded from unread counts. You can toggle them
+    globally on the Conversations page of Settings, override them per room under
+    Look and Reading in Room Settings, and optionally enable <gui>Count them as
+    unread</gui>.</p>
+  </section>
+</page>

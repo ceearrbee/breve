@@ -1,0 +1,19 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/ -}}
+{{- $root := partial "root.html" . -}}
+{{- /* The header bar of site/index.html, with News marked as the current page. */ -}}
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="{{ $root }}" aria-label="Breve, home"><img src="{{ $root }}icon.svg" alt="" width="30" height="30" /><span>Breve</span></a>
+    <nav aria-label="Pages">
+      <a href="{{ $root }}features.html">Features</a>
+      <a href="{{ $root }}news/"{{ if .IsSection }} aria-current="page"{{ end }}>News</a>
+      <a href="{{ $root }}manual/index.html">Manual</a>
+    </nav>
+    <button class="mode" type="button" id="mode" aria-pressed="false" aria-label="Toggle dark mode" hidden="hidden"><span class="sun" aria-hidden="true"></span></button>
+    <a class="btn suggested" href="{{ $root }}install.html">Get Breve</a>
+  </div>
+</header>

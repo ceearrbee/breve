@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-context="web site">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title data-s="">Page not found · Breve</title>
+<meta name="description" content="That page doesn't exist on Breve." />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="style.css" />
+<link rel="alternate" type="application/rss+xml" href="news/index.xml" title="Breve News" />
+<script>try{var k=localStorage.getItem("breve-style");if(k==="dark"||k==="light")document.documentElement.dataset.theme=k}catch(e){console.info("Breve: could not read saved theme:",e.message)}</script>
+</head>
+<body>
+<a class="skip" href="#main" data-s="">Skip to content</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Breve, home"><img src="icon.svg" alt="" width="30" height="30" /><span data-s="">Breve</span></a>
+    <nav aria-label="Pages">
+      <a href="features.html" data-s="">Features</a>
+      <a href="news/" data-s="">News</a>
+      <a href="manual/index.html" data-s="">Manual</a>
+    </nav>
+    <button class="mode" type="button" id="mode" aria-pressed="false" aria-label="Toggle dark mode" hidden="hidden"><span class="sun" aria-hidden="true"></span></button>
+    <a class="btn suggested" href="install.html" data-s="">Get Breve</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-head" aria-labelledby="h-page">
+    <div class="wrap">
+      <h1 id="h-page" data-s="">Page not found</h1>
+      <p class="lede" data-s="">That page doesn't exist or may have moved.</p>
+      <div class="ctas">
+        <a class="btn suggested" href="./" data-s="">Back to Breve</a>
+        <a class="btn" href="features.html" data-s="">Features</a>
+        <a class="btn" href="manual/index.html" data-s="">Manual</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-s="">Breve · Free software under the GNU AGPL 3.0</span>
+    <a href="news/index.xml" data-s="">RSS Feed</a>
+    <a href="https://github.com/ceearrbee/Breve/issues" data-s="">Report a Problem</a>
+    <a href="https://github.com/ceearrbee/Breve" data-s="">Source Code</a>
+  </div>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="encryption">
+  <info>
+    <link type="guide" xref="index" group="first"/>
+    <title type="sort">03</title>
+    <desc>Verify this device and unlock your encrypted message history.</desc>
+  </info>
+
+  <title>Encryption and verification</title>
+
+  <p>Breve encrypts messages end to end in every encrypted room. Your homeserver
+  stores and relays the messages, but only the people in the room can read
+  them.</p>
+
+  <media type="image" src="figures/encryption.png">
+    <p>An encrypted conversation with a lock notice above the messages.</p>
+  </media>
+
+  <section id="verify">
+    <title>Verify this device</title>
+    <p>Every time you sign in on a new app or computer, Matrix treats it as a new
+    device. Your other devices won't trust it until you verify it, so it won't
+    be able to read older encrypted messages yet.</p>
+
+    <p>Open <gui>Account</gui> from the main menu and switch to the
+    <gui>Encryption</gui> page. The banner at the top tells you whether this
+    device is verified, and gives you two ways to verify it:</p>
+
+    <list>
+      <item><p>From another verified device: under <gui>Verify this device</gui>,
+      select <gui>Verify with Another Device</gui>, then accept the prompt on
+      your other device.</p></item>
+      <item><p>With your recovery key: under <gui>Unlock with your recovery
+      key</gui>, enter the key and select <gui>Restore</gui>.</p></item>
+    </list>
+
+    <p>When verifying with another device, Breve shows either a QR code or a row
+    of emoji. See <link xref="encryption#qr"/> and
+    <link xref="encryption#emoji"/>.</p>
+  </section>
+
+  <section id="qr">
+    <title>Verify with a code</title>
+    <p>If your other device has a camera and can scan codes, Breve displays a QR
+    code with the prompt <gui>Scan this code with your other device</gui>.</p>
+
+    <steps>
+      <item><p>Scan the code using your other device's camera.</p></item>
+      <item><p>Breve asks <gui>Does the other device say the scan is
+      correct?</gui> Check the confirmation on the other device.</p></item>
+      <item><p>Select <gui>It's correct</gui> to finish, or <gui>It's not
+      correct</gui> to cancel.</p></item>
+    </steps>
+
+    <p>Prefer comparing emoji instead? Select <gui>Compare Emoji Instead</gui>.
+    If the other device can't scan codes, verification skips straight to emoji.
+    Breve can display a code, though it doesn't scan codes with a camera.</p>
+  </section>
+
+  <section id="emoji">
+    <title>Verify with emoji</title>
+    <p>Both devices display seven emoji in the same order. Check that both lists
+    match.</p>
+
+    <media type="image" src="figures/verification.png">
+      <p>Seven emoji to compare, with matching and mismatch buttons below.</p>
+    </media>
+
+    <p>If they match, select <gui>They match</gui> here and confirm on the other
+    device. If anything differs, select <gui>They don't match</gui> to cancel.
+    Once both sides confirm, Breve shows <gui>Device verified</gui>.</p>
+  </section>
+
+  <section id="verify-request">
+    <title>Verification requests</title>
+    <p>Someone else can send you a verification request (for instance, using
+    <gui>Verify User</gui> in Element), or a request can arrive from one of your
+    own devices. Breve opens the verification window right away, or posts a
+    notification with a <gui>Show</gui> button if the window is in the
+    background.</p>
+
+    <p>Select <gui>Verify</gui> to begin, or <gui>Decline</gui> to cancel on
+    both sides. To verify someone yourself, open their profile or right-click
+    them in the member list and select <gui>Verify</gui>, or type
+    <cmd>/verify</cmd> followed by their user ID.</p>
+  </section>
+
+  <section id="verify-state">
+    <title>Checking whether someone is verified</title>
+    <p>Open a person's profile and look under <gui>Encryption</gui> to see if
+    you've verified them. <gui>Devices</gui> lists their devices and whether each
+    one is verified.</p>
+
+    <p>If someone's encryption identity changes after you verified them, the
+    profile warns you so you can verify them again. The <gui>Verify</gui> button
+    only appears once you share an encrypted room with them and haven't verified
+    them yet.</p>
+  </section>
+
+  <section id="recovery">
+    <title>Your recovery key</title>
+    <p>If you lose access to all your other verified devices, your recovery key
+    is the only way to unlock your encrypted history. Save it somewhere safe
+    outside this computer; nobody can recover it for you.</p>
+
+    <p>The first time you sign in to an account without recovery set up, Breve
+    offers to turn it on. Select <gui>Turn On Recovery</gui>, or <gui>Not
+    Now</gui> to set it up later from the <gui>Keep access to your encrypted
+    messages</gui> banner above the buddy list (or on the <gui>Encryption</gui>
+    page of Settings).</p>
+
+    <media type="image" src="figures/recovery.png">
+      <p>The banner above the buddy list offering to create a recovery key.</p>
+    </media>
+
+    <p>Breve shows your new recovery key once. Select <gui>Copy Recovery
+    Key</gui> and store it somewhere safe. While recovery is unlocking your
+    history, seeing a notice that no backup key was found is normal; keys unlock
+    as each room loads.</p>
+  </section>
+
+  <section id="change-key">
+    <title>Changing or turning off recovery</title>
+    <p>Once recovery is active, the <gui>Encryption</gui> page in Settings shows
+    two extra options under <gui>Recovery</gui>:</p>
+
+    <terms>
+      <item>
+        <title><gui>Change recovery key</gui></title>
+        <p>Select <gui>Change…</gui>, then <gui>Change</gui> to generate a new
+        key. Breve shows it once, and the old key stops working.</p>
+      </item>
+      <item>
+        <title><gui>Turn off recovery</gui></title>
+        <p>Select <gui>Turn Off…</gui>, then <gui>Turn Off</gui> to delete the
+        key backup from your homeserver. Any device you sign in on later won't
+        be able to read older messages.</p>
+      </item>
+    </terms>
+  </section>
+
+  <section id="replace-backup">
+    <title>A backup this device can't open</title>
+    <p>If your homeserver holds a backup encrypted with a key your account no
+    longer has, a banner above the buddy list says <gui>Finish encryption
+    setup</gui>. Select <gui>Review</gui>, then choose <gui>Replace
+    Backup…</gui> and <gui>Replace</gui> on the <gui>Encryption</gui> page.
+    Breve creates a fresh backup and recovery key; messages stored only in the
+    old backup are lost.</p>
+  </section>
+
+  <section id="reset">
+    <title>Resetting a lost identity</title>
+    <p>If you lost your recovery key and have no other verified device, you can
+    start fresh. While this device can't open your backup, the
+    <gui>Encryption</gui> page shows <gui>Lost your recovery key?</gui>, and the
+    <gui>Unlock encrypted history</gui> window includes a <gui>Reset
+    Identity…</gui> button.</p>
+
+    <p>Closing the recovery banner above the buddy list hides it until your next
+    sign-in, while keeping the same options on the <gui>Encryption</gui>
+    page.</p>
+
+    <steps>
+      <item><p>Select <gui>Reset…</gui> on the <gui>Reset identity</gui>
+      row.</p></item>
+      <item><p>Read the warning and select <gui>Reset</gui>.</p></item>
+      <item><p>Enter your password and select <gui>Continue</gui>, or confirm
+      the reset in your browser if your homeserver uses browser sign-in.</p></item>
+    </steps>
+
+    <p>Breve deletes the old backup and generates new keys. Old encrypted
+    messages remain unreadable, and your contacts will see a new identity for
+    you. Be sure to verify your other devices again and save the new recovery
+    key.</p>
+  </section>
+
+  <section id="utd">
+    <title>Messages you can't read yet</title>
+    <p>When a message says <gui>This device can't read this message yet</gui>,
+    this device doesn't have the key for it. When Breve knows why, the line
+    under the lock explains:</p>
+
+    <list>
+      <item><p>The message was sent before you joined the room, so nothing on
+      this device can decrypt it.</p></item>
+      <item><p><gui>Verify this device to read this message</gui>: the key is in
+      your backup, or the sender only shares keys with verified devices.</p></item>
+      <item><p>The message is older than this device and your account has no key
+      backup.</p></item>
+      <item><p>The sender hasn't shared the key with this device or hasn't
+      verified the device they sent it from.</p></item>
+    </list>
+
+    <p>If this device can recover the key, a button under the message opens the
+    Encryption page: <gui>Unlock the Encrypted History…</gui> or <gui>Verify
+    This Device…</gui>. Breve retries automatically as soon as the key
+    arrives.</p>
+  </section>
+
+  <section id="trust">
+    <title>Trust warnings under messages</title>
+    <p>In encrypted rooms, Breve checks who sent each message. If something
+    looks wrong, a red line under the message tells you what happened:</p>
+
+    <list>
+      <item><p><gui>The sender hasn't verified the device that sent this
+      message</gui>. Ask them to verify their new device.</p></item>
+      <item><p><gui>This message came from an unknown or deleted
+      device</gui>.</p></item>
+      <item><p><gui>The sender reset their identity after you verified
+      them</gui>. Verify them again before trusting new messages.</p></item>
+      <item><p><gui>This message wasn't encrypted</gui>.</p></item>
+    </list>
+
+    <p>A gray shield next to the timestamp means the key came from your backup
+    or another device, so this device can't independently verify the sender. That
+    is normal right after signing in.</p>
+  </section>
+
+  <section id="identity-change">
+    <title>When someone's identity changes</title>
+    <p>If someone in an encrypted room gets a new encryption identity, a notice
+    above the message box names them. Either they reset their identity, or
+    someone is trying to impersonate them.</p>
+
+    <list>
+      <item><p>Confirm with them through another channel (such as a phone call)
+      that they reset their identity.</p></item>
+      <item><p>If they did, select <gui>Accept</gui>. If other people also
+      changed identities, the notice moves to the next one.</p></item>
+      <item><p>Select <gui>Open Profile</gui> to verify them again.</p></item>
+    </list>
+
+    <p>If you had verified them before, the button reads <gui>Remove
+    Verification</gui>; verify them again from their profile if you want them
+    marked as verified.</p>
+  </section>
+
+  <section id="keys-file">
+    <title>Exporting and importing keys</title>
+    <p>Under <gui>Encryption keys</gui> on the <gui>Encryption</gui> page,
+    <gui>Export keys</gui> saves your room keys to a passphrase-protected file,
+    and <gui>Import keys</gui> loads one back in. This is handy for moving
+    history to a device that can't reach your key backup.</p>
+  </section>
+
+  <section id="key-sharing">
+    <title>Sending keys only to verified devices</title>
+    <p>Under <gui>Key sharing</gui> on the <gui>Encryption</gui> page, turn on
+    <gui>Send keys only to verified devices</gui> so Breve only shares room keys
+    with verified devices. Unverified devices won't be able to read your new
+    messages. This is off by default and takes effect the next time Breve
+    starts.</p>
+  </section>
+
+  <section id="signed-out">
+    <title>Receiving keys while signed out</title>
+    <p>Normally, none of your devices can receive message keys while you're
+    signed out. A dehydrated device solves this by letting your homeserver hold
+    a fallback device that collects keys until you sign back in.</p>
+
+    <p>When recovery is on and your homeserver supports it, open
+    <gui>Encryption</gui> in Settings, turn on <gui>Receive messages while
+    signed out</gui>, and enter your recovery key. Breve uses the key once and
+    doesn't store it.</p>
+
+    <p>Breve renews the dehydrated device once a week while running. If it has
+    been longer, select <gui>Renew…</gui> and enter your recovery key again so
+    Breve can read any keys collected in the meantime. On a new device, turning
+    this switch on pulls in the keys waiting for you. Turning it off deletes the
+    device from your homeserver, discarding any unread keys.</p>
+  </section>
+</page>

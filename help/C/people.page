@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="people">
+  <info>
+    <link type="guide" xref="index" group="daily"/>
+    <link type="seealso" xref="window-tour"/>
+    <title type="sort">11</title>
+    <desc>Profiles, private nicknames and notes, calls, and invites.</desc>
+  </info>
+
+  <title>People</title>
+
+  <section id="profile">
+    <title>Profiles</title>
+    <p>Click anyone's name or picture to open their profile, showing their
+    status, shared rooms, and available actions (including moderator tools). When
+    someone uses a room-specific name or picture, the profile shows that first
+    and lists their account profile under <gui>On the homeserver</gui>, along
+    with their role and join date.</p>
+
+    <p>From a profile, you can <gui>Mention</gui> them, start a <gui>Direct
+    Message</gui>, <gui>Verify</gui> them, share their user ID as a link or QR
+    code, or (on your own profile) click <gui>Edit My Room Profile…</gui> to
+    customize your name and picture for that room.</p>
+
+    <p>Clicking a sender's name or picture above a message opens a quick card
+    with their user ID (plus a copy button), role, status, local time, and
+    <gui>Message</gui>, <gui>Mention</gui>, and <gui>Full Profile</gui>
+    buttons. From the keyboard, focus the name and press <key>Enter</key>, or
+    hold <key>Shift</key> and click to mention them right away.</p>
+
+    <media type="image" src="figures/profile.png">
+      <p>Priya Shah's profile showing status, nickname, note, and shared rooms.</p>
+    </media>
+  </section>
+
+  <section id="messages">
+    <title>A person's messages in a room</title>
+    <p>Open someone's profile from a room and select <gui>Messages in this
+    room</gui> to see everything they've sent there, newest first. Breve queries
+    your homeserver (so it works beyond local cache and in encrypted rooms),
+    with <gui>Get Older Messages</gui> and a text filter. Click any message to
+    jump to it in the room.</p>
+  </section>
+
+  <section id="card">
+    <title>Private nicknames and notes</title>
+    <p>On a profile's <gui>Notes</gui> page, you can set a private nickname
+    (shown in the buddy list, tabs, and member list) and keep notes about that
+    person. Only you can see them, and they sync across your devices.</p>
+  </section>
+
+  <section id="about">
+    <title>What people share about themselves</title>
+    <p>The <gui>What they say about themselves</gui> section displays a person's
+    <gui>About</gui> bio, <gui>Status</gui> line, pronouns, and other fields
+    published by their client. If they share a time zone, <gui>Time zone</gui>
+    shows their local time. You can share your own time zone from your account
+    settings (<link xref="account#profile"/>); Breve doesn't set a bio because
+    Matrix has no standard field for one.</p>
+  </section>
+
+  <section id="call">
+    <title>Calls</title>
+    <p>Breve doesn't join voice or video calls directly yet, but it shows when
+    people are in one. Active room calls show <gui>In a call</gui> with the
+    participant count in the header bar, a headset icon in the buddy list, and
+    <gui>In the call</gui> in the member list; if the room has a call widget,
+    <gui>Open Call</gui> launches it in your browser.</p>
+
+    <p>When a direct message contact is in a call, you'll see a phone icon,
+    duration on their card, and one notification when a direct message call
+    starts (toggle <gui>Calls in direct messages</gui> under
+    <link xref="settings#notifications"/> to silence these).</p>
+  </section>
+
+  <section id="same-person">
+    <title>Linking multiple accounts for one person</title>
+    <p>If someone uses more than one Matrix account, open <gui>Same Person</gui>
+    on their profile (or right-click them in the member list) and select
+    <gui>Link another account</gui>. Linked accounts share one row and one name
+    color in the member list, with a badge showing each account's ID when
+    expanded. Timeline messages still show which account sent them (hover to see
+    the full user ID). Links stay local to this device.</p>
+  </section>
+
+  <section id="same-name">
+    <title>Accounts with the same display name</title>
+    <p>On the <gui>Layout</gui> page of Settings, you can turn on <gui>Show
+    accounts with the same name as one person</gui> to group exact matching
+    display names automatically (off by default, since anyone can pick any
+    name), and <gui>Show the account beside the name</gui> to label each
+    message with the sender's account.</p>
+
+    <p>To split a group, right-click the member row and choose <gui>Keep These
+    Accounts Apart</gui>, or separate one account with <gui>Not the Same
+    Person</gui> / <gui>Keep this account apart</gui> (reversible with <gui>Let
+    This Account Group Again</gui>).</p>
+  </section>
+
+  <section id="requests">
+    <title>Invites and join requests</title>
+    <p>Open <gui>Requests</gui> from the buddy list header or the main menu to
+    manage incoming invites, incoming join requests for your rooms, outgoing
+    join requests, and invites you've sent. Expand a person's row to copy their
+    user ID or jump to shared rooms.</p>
+
+    <p>Matrix calls a request to join a <em>knock</em>. When someone knocks on a
+    room, moderators see a banner above the member list with <gui>Invite</gui>
+    and <gui>Decline</gui>. To knock on a room yourself, type <cmd>/knock</cmd>
+    followed by its address, or select <gui>Ask to Join</gui> in the directory
+    and include a <gui>Message to the room's members</gui>.</p>
+  </section>
+
+  <section id="invite">
+    <title>Inviting people</title>
+    <p>Select <gui>Invite People…</gui> from the room menu, member list, Room
+    Settings, or a space page (or type <cmd>/invite</cmd>). Search by name or
+    user ID, pick who you want, and click <gui>Invite …</gui>; if any invite
+    fails, those people stay selected with the reason shown so you can retry.
+    You can also type <cmd>/invite</cmd> followed by a user ID or exact name,
+    or choose <gui>Invite to a Room…</gui> from someone's profile or direct
+    message menu.</p>
+
+    <p>At the bottom of <gui>Invite People</gui>, <gui>Copy Link</gui> copies
+    the room's invite link (also under <gui>Copy</gui> in the buddy list row
+    menu). Invite-only rooms still require an invite to join.</p>
+  </section>
+
+  <section id="safety">
+    <title>Blocking and reporting</title>
+    <p>Open a person's profile and select <gui>More</gui> to <gui>Block…</gui>
+    or <gui>Report…</gui> them. You can also report individual messages under
+    <gui>Moderate</gui>, or remove, ban, and delete recent messages if you're a
+    moderator.</p>
+  </section>
+</page>

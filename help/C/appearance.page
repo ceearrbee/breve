@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="appearance">
+  <info>
+    <link type="guide" xref="index" group="daily"/>
+    <title type="sort">13</title>
+    <desc>Skins, density, window layouts, terminology sets, and text sizing.</desc>
+  </info>
+
+  <title>How Breve looks</title>
+
+  <section id="skins">
+    <title>Skins and density</title>
+    <p>On the <gui>Appearance</gui> page of Settings, you can pick a skin,
+    message style, and spacing density while watching a live preview update in
+    real time.</p>
+
+    <p>Breve includes three skins:</p>
+
+    <list>
+      <item><p><gui>Breve</gui> (default): follows your desktop colors and adds
+      Breve's own shapes, activity bars, and subtle motion.</p></item>
+      <item><p><gui>GNOME</gui>: a clean, standard libadwaita look that keeps
+      color only where it carries meaning, like sender names and unread
+      badges.</p></item>
+      <item><p><gui>Aero</gui>: a Windows 7-inspired glass look with its own
+      light and dark palettes, header-bar background blending, and a bundled
+      font when using the default font. Switches automatically to GNOME high
+      contrast when high contrast is active.</p></item>
+    </list>
+
+    <p>Breve follows your system light/dark, accent color, and contrast
+    preferences.</p>
+  </section>
+
+  <section id="layout">
+    <title>Windows and tabs</title>
+    <p>Breve offers four window layouts: single-window with tabs, single-window
+    without tabs, Home (which opens on the Home view), and Classic (a separate
+    window for conversations). You can preview and switch between them on the
+    <gui>Layout</gui> page of Settings (see <link xref="settings#layout"/>).</p>
+
+    <media type="image" src="figures/appearance.png">
+      <p>The four window layouts with previews, and the three skins underneath.</p>
+    </media>
+  </section>
+
+  <section id="words">
+    <title>Terminology sets</title>
+    <p>If you're more used to another chat app's terms, choose a word set under
+    <gui>Words</gui> on the Appearance page (requires a restart, English only;
+    this manual keeps Matrix terms):</p>
+
+    <list>
+      <item><p><gui>Matrix</gui>: room, space, direct message, homeserver.</p></item>
+      <item><p><gui>Discord</gui>: channel, server, DM, provider.</p></item>
+      <item><p><gui>Slack</gui>: channel, workspace, DM, provider.</p></item>
+      <item><p><gui>Classic messenger</gui>: chat room, group, private message,
+      homeserver.</p></item>
+    </list>
+  </section>
+
+  <section id="zoom">
+    <title>Text size and zoom</title>
+    <p>Inside a conversation, press
+    <keyseq><key>Ctrl</key><key>+</key></keyseq>,
+    <keyseq><key>Ctrl</key><key>-</key></keyseq>, or
+    <keyseq><key>Ctrl</key><key>0</key></keyseq> (or use the zoom controls in
+    the room menu, or <gui>Text size in this room</gui> in Room Settings) to
+    scale text per conversation. Outside a conversation, the same keys scale the
+    overall <gui>Interface size</gui>.</p>
+  </section>
+
+  <section id="room-look">
+    <title>Per-room appearance</title>
+    <p>The <gui>Look and Reading</gui> page of Room Settings lets you set a
+    custom accent color, skin, and background picture for a single room. Breve
+    keeps a local copy of the background picture, and these overrides stay on
+    this device.</p>
+  </section>
+
+  <section id="moving-pictures">
+    <title>Animated pictures</title>
+    <p>Animated GIF or WebP avatars and room pictures play in the buddy list,
+    member list, timeline, and profiles, unless your desktop has reduced motion
+    enabled, low performance mode is active, or <gui>Autoplay animated
+    media</gui> is turned off on the Appearance page. Off-screen and oversized
+    animations stay paused on their first frame.</p>
+  </section>
+
+  <section id="performance">
+    <title>Low performance mode</title>
+    <p>Low performance mode keeps Breve responsive on older or low-memory
+    hardware by switching to the GNOME skin, disabling motion and room
+    backgrounds, opening YouTube/Vimeo links in your browser, trimming image
+    memory, and unloading off-screen room history sooner.</p>
+
+    <p>Under <gui>Low performance mode</gui> on the Appearance page,
+    <gui>Automatic</gui> (default) enables it on machines with two or fewer CPU
+    cores, under 3.5 GiB of RAM, or no hardware graphics acceleration; you can
+    also force it <gui>On</gui> or <gui>Off</gui>.</p>
+  </section>
+</page>

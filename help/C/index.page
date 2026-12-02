@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="guide" id="index">
+  <info>
+    <title type="link" role="trail">Breve</title>
+    <desc>Chat on Matrix with the feel of a classic desktop messenger.</desc>
+  </info>
+
+  <title>Breve</title>
+
+  <p>Breve is a GNOME app for Matrix with a buddy list, end-to-end encryption,
+  and a separate tab or window for each conversation.</p>
+
+  <p>This manual covers every part of Breve. If you're new here, start with
+  <link xref="window-tour"/> to learn your way around, or type a word in the
+  search field to jump straight to a topic.</p>
+
+  <section id="start">
+    <title>Start here</title>
+    <links type="topic" groups="first" style="linklist"/>
+  </section>
+
+  <section id="use">
+    <title>Use Breve</title>
+    <links type="topic" groups="daily" style="linklist"/>
+  </section>
+
+  <section id="care">
+    <title>Your account and this device</title>
+    <links type="topic" groups="care" style="linklist"/>
+  </section>
+</page>

@@ -1,0 +1,6 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/ -}}
+{{- /* A page's path from the site root, as "news/<post>/". */ -}}
+{{- return strings.TrimPrefix (urls.Parse site.BaseURL).Path .RelPermalink -}}

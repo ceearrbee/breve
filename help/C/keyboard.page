@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="keyboard">
+  <info>
+    <link type="guide" xref="index" group="daily"/>
+    <title type="sort">17</title>
+    <desc>Keyboard shortcuts across Breve and how to customize them.</desc>
+  </info>
+
+  <title>Keyboard shortcuts</title>
+
+  <p>Every control in Breve is keyboard-accessible. Press
+  <keyseq><key>Ctrl</key><key>?</key></keyseq> anytime to view this list in
+  the app.</p>
+
+  <p>To customize a shortcut, open Settings, go to <gui>General</gui>, and
+  select <gui>Keyboard shortcuts</gui>. Click an action and press a new key
+  combination (requiring <key>Ctrl</key>, <key>Alt</key>, or <key>Super</key>
+  unless it's a function key; <keyseq><key>Alt</key><key>Enter</key></keyseq>
+  is fixed because the buddy list shares it). Breve warns you if a key is
+  already assigned. Press <key>Backspace</key> to clear a shortcut, <gui>Default
+  Key</gui> to restore one, or <gui>Reset All</gui> to reset the entire list.</p>
+
+  <section id="general">
+    <title>General</title>
+    <terms>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>K</key></keyseq></title>
+        <p>Quick switcher: jump to a conversation or search all messages.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>L</key></keyseq></title>
+        <p>Focus the buddy list search box.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>Shift</key><key>J</key></keyseq></title>
+        <p>Open the next unread conversation (mentions first).</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>,</key></keyseq></title>
+        <p>Open Settings.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>/</key></keyseq></title>
+        <p>Show slash commands.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Shift</key><key>F9</key></keyseq></title>
+        <p>Show the buddy list.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>Shift</key><key>B</key></keyseq></title>
+        <p>Collapse or expand the buddy list.</p>
+      </item>
+      <item>
+        <title><key>F1</key></title>
+        <p>Open the manual.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>?</key></keyseq> or <keyseq><key>Ctrl</key><key>F1</key></keyseq></title>
+        <p>Show keyboard shortcuts.</p>
+      </item>
+      <item>
+        <title><key>F10</key></title>
+        <p>Open the main menu.</p>
+      </item>
+      <item>
+        <title><key>F6</key> and <keyseq><key>Shift</key><key>F6</key></keyseq></title>
+        <p>Cycle focus between window regions.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>Q</key></keyseq></title>
+        <p>Quit Breve.</p>
+      </item>
+    </terms>
+  </section>
+
+  <section id="conversations">
+    <title>Conversation shortcuts</title>
+    <terms>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>N</key></keyseq></title>
+        <p>Start a direct message.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>Shift</key><key>N</key></keyseq></title>
+        <p>Create a room.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>Shift</key><key>S</key></keyseq></title>
+        <p>Create a space.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>J</key></keyseq></title>
+        <p>Join a room.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>L</key></keyseq></title>
+        <p>In Join a Room, focus the search field.</p>
+      </item>
+      <item>
+        <title><key>Enter</key></title>
+        <p>In Join a Room, activate the selected room's main button.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Shift</key><key>Enter</key></keyseq></title>
+        <p>In Join a Room, copy the selected room's link.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>T</key></keyseq></title>
+        <p>Open All Threads.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>Shift</key><key>F</key></keyseq></title>
+        <p>Search messages across all rooms.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Alt</key><key>M</key></keyseq></title>
+        <p>Open Recent Mentions.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Alt</key><key>Down</key></keyseq> / <keyseq><key>Alt</key><key>Up</key></keyseq></title>
+        <p>Move to the next or previous conversation in the buddy list.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Alt</key><key>Shift</key><key>Down</key></keyseq> / <keyseq><key>Alt</key><key>Shift</key><key>Up</key></keyseq></title>
+        <p>Move to the next or previous unread conversation.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Alt</key><key>Shift</key><key>Page Down</key></keyseq> / <keyseq><key>Alt</key><key>Shift</key><key>Page Up</key></keyseq></title>
+        <p>Switch to the next or previous space on the rail.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>F</key></keyseq></title>
+        <p>Open <gui>Search and History</gui> for the current conversation.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>G</key></keyseq> / <keyseq><key>Ctrl</key><key>Shift</key><key>G</key></keyseq></title>
+        <p>Jump to the next or previous search result.</p>
+      </item>
+      <item>
+        <title><key>F9</key></title>
+        <p>Toggle the room's side panel.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Alt</key><key>Enter</key></keyseq></title>
+        <p>Open settings for the current room, or the selected room/space in
+        the buddy list.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Shift</key><key>F10</key></keyseq></title>
+        <p>Open the context menu for the selected buddy list row.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Alt</key><key>Up</key></keyseq> and <keyseq><key>Alt</key><key>Down</key></keyseq> on a space</title>
+        <p>Reorder the selected space on the rail.</p>
+      </item>
+    </terms>
+  </section>
+
+  <section id="messages">
+    <title>Selected message</title>
+    <p>Press <keyseq><key>Ctrl</key><key>Up</key></keyseq> in the message box
+    to select the newest message, then use <key>Up</key> and <key>Down</key> to
+    move between messages:</p>
+    <terms>
+      <item>
+        <title><key>Menu</key> or <keyseq><key>Shift</key><key>F10</key></keyseq></title>
+        <p>Open the message menu.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>R</key></keyseq> or <key>R</key></title>
+        <p>Reply.</p>
+      </item>
+      <item>
+        <title><key>E</key></title>
+        <p>Edit your message.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>E</key></keyseq> or <key>+</key></title>
+        <p>Add a reaction.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>C</key></keyseq></title>
+        <p>Copy message text.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>S</key></keyseq></title>
+        <p>Save the message's file.</p>
+      </item>
+      <item>
+        <title><key>Delete</key></title>
+        <p>Delete the message.</p>
+      </item>
+    </terms>
+  </section>
+
+  <section id="composer">
+    <title>The message box</title>
+    <terms>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>Shift</key><key>M</key></keyseq></title>
+        <p>Focus the message box (typing a character or pressing
+        <key>Escape</key> in the timeline also returns focus there).</p>
+      </item>
+      <item>
+        <title><key>Tab</key></title>
+        <p>Accept a mention, emoji, or slash command completion.</p>
+      </item>
+      <item>
+        <title><key>Up</key></title>
+        <p>Edit your last message.</p>
+      </item>
+      <item>
+        <title><key>Escape</key></title>
+        <p>Cancel a reply or edit.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>B</key></keyseq> / <keyseq><key>Ctrl</key><key>I</key></keyseq> / <keyseq><key>Ctrl</key><key>U</key></keyseq></title>
+        <p>Bold, italic, or underline.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>E</key></keyseq></title>
+        <p>Inline code.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>Shift</key><key>X</key></keyseq> / <keyseq><key>Ctrl</key><key>Shift</key><key>.</key></keyseq></title>
+        <p>Strikethrough or quote.</p>
+      </item>
+    </terms>
+  </section>
+
+  <section id="tabs">
+    <title>Tabs</title>
+    <terms>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>Page Down</key></keyseq> or <keyseq><key>Ctrl</key><key>Tab</key></keyseq></title>
+        <p>Next tab (or next conversation in the buddy list when no tab strip
+        with multiple tabs is visible).</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>Page Up</key></keyseq> or <keyseq><key>Ctrl</key><key>Shift</key><key>Tab</key></keyseq></title>
+        <p>Previous tab (or previous conversation in the buddy list).</p>
+      </item>
+      <item>
+        <title><keyseq><key>Alt</key><key>1</key></keyseq> to <keyseq><key>Alt</key><key>9</key></keyseq></title>
+        <p>Jump to tab 1–9.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Alt</key><key>Home</key></keyseq></title>
+        <p>Show Home (in the Home layout).</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>W</key></keyseq></title>
+        <p>Close the current tab or window.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>Shift</key><key>T</key></keyseq></title>
+        <p>Reopen the last closed tab.</p>
+      </item>
+    </terms>
+  </section>
+
+  <section id="panes">
+    <title>Panes</title>
+    <terms>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>Alt</key><key>R</key></keyseq> / <keyseq><key>Ctrl</key><key>Alt</key><key>D</key></keyseq></title>
+        <p>Move the active tab into a new pane to the right or below.</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>Alt</key><key>W</key></keyseq></title>
+        <p>Close the active pane (its tabs move to the next pane).</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>Alt</key><key>Page Down</key></keyseq> / <keyseq><key>Ctrl</key><key>Alt</key><key>Page Up</key></keyseq></title>
+        <p>Switch to the next or previous pane.</p>
+      </item>
+    </terms>
+  </section>
+
+  <section id="reading">
+    <title>Reading zoom</title>
+    <terms>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>+</key></keyseq> / <keyseq><key>Ctrl</key><key>-</key></keyseq> / <keyseq><key>Ctrl</key><key>0</key></keyseq></title>
+        <p>Increase, decrease, or reset this room's text size.</p>
+      </item>
+    </terms>
+  </section>
+
+  <section id="viewer">
+    <title>Picture viewer</title>
+    <p>These viewer shortcuts are fixed and don't appear in Settings:</p>
+    <terms>
+      <item>
+        <title><key>+</key>, <key>=</key>, and <key>-</key></title>
+        <p>Zoom in and out (works with or without <key>Ctrl</key>).</p>
+      </item>
+      <item>
+        <title><key>0</key> and <key>1</key> (or <keyseq><key>Ctrl</key><key>0</key></keyseq>)</title>
+        <p>Fit to window (<key>0</key>) or show actual size (<key>1</key>).</p>
+      </item>
+      <item>
+        <title><keyseq><key>Ctrl</key><key>C</key></keyseq> / <keyseq><key>Ctrl</key><key>S</key></keyseq></title>
+        <p>Copy or save the picture.</p>
+      </item>
+      <item>
+        <title><key>Left</key> and <key>Right</key></title>
+        <p>Step to the older or newer picture or video in the room.</p>
+      </item>
+      <item>
+        <title><key>I</key></title>
+        <p>Toggle the details pane.</p>
+      </item>
+      <item>
+        <title><key>Escape</key></title>
+        <p>Close the viewer.</p>
+      </item>
+    </terms>
+  </section>
+
+  <section id="dialogs">
+    <title>Dialogs</title>
+    <p>Press <key>Escape</key> or <keyseq><key>Ctrl</key><key>W</key></keyseq>
+    to close dialogs; Settings, Requests, and profile windows also close with
+    <keyseq><key>Ctrl</key><key>W</key></keyseq> and focus their existing
+    window if opened again.</p>
+  </section>
+</page>

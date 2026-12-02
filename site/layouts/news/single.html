@@ -1,0 +1,31 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/ -}}
+{{- $root := partial "root.html" . -}}
+{{- if or (not .Title) .Date.IsZero }}{{ errorf "%s: a post needs a title and a date" .File.Path }}{{ end -}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{ partial "head.html" . }}
+</head>
+<body>
+{{ partial "bar.html" . }}
+<main id="main">
+  <article class="wrap post" aria-labelledby="h-post">
+    <header>
+      <p class="post-meta"><a href="{{ $root }}news/">News</a> · <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>{{ with .Params.author }} · {{ . }}{{ end }}</p>
+      <h1 id="h-post">{{ .Title }}</h1>
+    </header>
+    {{ .Content }}
+    {{- if or .PrevInSection .NextInSection }}
+    <nav class="post-nav" aria-label="More posts">
+      {{- with .NextInSection }}<a href="{{ $root }}{{ partial "site-path.html" . }}">Newer: {{ .Title }}</a>{{ end }}
+      {{- with .PrevInSection }}<a href="{{ $root }}{{ partial "site-path.html" . }}">Older: {{ .Title }}</a>{{ end }}
+    </nav>
+    {{- end }}
+  </article>
+</main>
+{{ partial "footer.html" . }}
+</body>
+</html>

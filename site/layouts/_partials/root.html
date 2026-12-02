@@ -1,0 +1,7 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/ -}}
+{{- /* The way up to the site root from this page (news/ or news/<post>/), so links work on any
+       host and path; the feed keeps absolute links. */ -}}
+{{- return cond .IsSection "../" "../../" -}}

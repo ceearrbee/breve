@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="buddy-list">
+  <info>
+    <link type="guide" xref="index" group="daily"/>
+    <link type="seealso" xref="window-tour"/>
+    <title type="sort">04</title>
+    <desc>Your conversation list, the icon column, and your own status.</desc>
+  </info>
+
+  <title>The buddy list</title>
+
+  <section id="rows">
+    <title>Rows and indicators</title>
+    <p>Each row represents a person or a room, showing their picture, name, last
+    message, and timestamp. Unread conversations appear in bold with an unread
+    count.</p>
+
+    <media type="image" src="figures/buddy-list.png">
+      <p>Three buddy list rows, two with bold names and unread counts.</p>
+    </media>
+
+    <p>Section headings show the total unread count for that section even when
+    collapsed (muted rooms only count mentions). In a separate conversation
+    window, the <gui>Show Buddy List</gui> button shows the overall unread
+    total, and Plasma or Dash to Dock display it on Breve's dock icon.</p>
+
+    <p>When sorted by activity, a subtle recency tint in your accent color
+    highlights conversations active in the last six hours, fading out as they
+    age. The conversation you currently have open isn't tinted. Messages from
+    the last five minutes also show a thin accent line along the edge that
+    pulses three times when a message arrives. Conversations open in their own
+    window keep a wider, pale accent bar along the edge while that window stays
+    open.</p>
+
+    <p>A thread icon before the preview means the latest message is inside a
+    thread rather than the main timeline; rooms with threads show an arrow you
+    can click to expand them. Timestamps sit on the first line, with mute icons
+    and unread counts below them (or on the single line when there are no new
+    messages).</p>
+
+    <p>Three dots after the name mean someone is typing (or small dots over the
+    picture when collapsed to pictures only; animation stops if reduced motion
+    is enabled). Rooms use rounded squares and people use round pictures. Direct
+    messages show the person's status line, a phone icon if they're in a call, or
+    a headset icon for active room calls. Your own latest messages start with
+    <gui>You</gui>, and <gui>Draft</gui> marks unsent text (see
+    <link xref="composer#drafts"/>).</p>
+
+    <p>Click a row to open it, or hover over a direct message to peek at the
+    person's status and your private note about them. Right-click a row (or
+    middle-click to pop out a window) for its menu: <gui>Open in New
+    Window</gui>, <gui>Open Another View</gui> (a second tab with its own scroll
+    position), <gui>Mark as Unread</gui> or <gui>Mark as Read</gui>,
+    <gui>Favorite</gui>, <gui>Low Priority</gui>, <gui>Notifications</gui>,
+    <gui>Copy</gui> (name, address, ID, or invite link), space membership,
+    <gui>Room Settings</gui>, or leaving the conversation. To export history,
+    see <link xref="conversations#export"/>.</p>
+  </section>
+
+  <section id="sort">
+    <title>Sorting and filtering</title>
+    <p>Type in the search box at the top of the list to filter by name, or click
+    the sort button next to it to order by <gui>Activity</gui> or
+    <gui>Name</gui>. While searching, choose <gui>Find People</gui> to search
+    your homeserver's directory.</p>
+
+    <p>Whenever you have unread messages, <gui>Open Next Unread</gui> appears
+    under the list and jumps straight to the next unread conversation, putting
+    mentions first. To clear everything at once, choose <gui>Mark All as
+    Read</gui> in the main menu and confirm.</p>
+
+    <p>You can group conversations by type, show one flat list, or view them as
+    a space tree on the <gui>Layout</gui> page of Settings.</p>
+  </section>
+
+  <section id="rail">
+    <title>The icon column</title>
+    <p>The narrow strip along the left edge filters what the buddy list
+    shows:</p>
+
+    <terms>
+      <item>
+        <title><gui>Home</gui></title>
+        <p>Opens Home. See <link xref="home"/>.</p>
+      </item>
+      <item>
+        <title><gui>All</gui></title>
+        <p>Shows every conversation.</p>
+      </item>
+      <item>
+        <title><gui>People</gui></title>
+        <p>Shows direct messages only.</p>
+      </item>
+      <item>
+        <title><gui>Favorites</gui></title>
+        <p>Shows your favorites only.</p>
+      </item>
+      <item>
+        <title><gui>Unread</gui></title>
+        <p>Shows conversations with unread messages only.</p>
+      </item>
+    </terms>
+
+    <p>Below those filters, each space has its own icon. Selecting a space shows
+    only its rooms, with a header displaying its room and member counts; click
+    that header to open the space's page (see
+    <link xref="rooms-spaces-threads#spaces"/>). Rooms inside a space also show
+    the space name at the end of their row.</p>
+
+    <p>Your spaces act as a single <key>Tab</key> stop; use <key>Up</key>,
+    <key>Down</key>, <key>Home</key>, and <key>End</key> to move between them.
+    Right-click any space icon for <gui>Space Settings</gui>, <gui>Mark All as
+    Read</gui> (for rooms and sub-spaces, leaving direct messages untouched),
+    <gui>Pin to Top</gui>, <gui>Move Up</gui>, <gui>Move Down</gui> (which turns
+    on <gui>Edit Spaces</gui> so you can drag them too), <gui>Notifications for
+    Its Rooms</gui> (<gui>Account Default</gui>, <gui>All Messages</gui>,
+    <gui>Mentions and Keywords</gui>, or <gui>Mute</gui>), or <gui>Leave
+    Space…</gui>.</p>
+  </section>
+
+  <section id="fold">
+    <title>Collapsing the list</title>
+    <p>Drag the divider at the side of the buddy list to narrow it. One drag can
+    pass through several steps, and the list collapses to each step the pointer
+    passes:</p>
+
+    <list>
+      <item><p>The full list (header buttons wrap under your name as it narrows).</p></item>
+      <item><p>Names only.</p></item>
+      <item><p>Pictures only, with unread badges.</p></item>
+      <item><p>Hidden completely, leaving a <gui>Show Buddy List</gui> button.</p></item>
+    </list>
+
+    <p>The icon column stays visible until the final step. Drag the divider back
+    out to restore the list, or use the <gui>Collapse list</gui> button in the
+    icon column.</p>
+
+    <media type="image" src="figures/fold.png">
+      <p>The three collapsed stages: names only, pictures only, and icons only.</p>
+    </media>
+  </section>
+
+  <section id="you">
+    <title>Your name, picture, and state</title>
+    <p>Your picture and name sit at the top of the buddy list; click them to
+    update what others see.</p>
+
+    <p>The <gui>Available</gui> button switches your state between available,
+    away, and hidden. When <gui>Hidden</gui>, your homeserver shows you as
+    offline, Breve sends no typing notices, and read receipts stay private to
+    your own devices. Beside that button, you can set a short status line and
+    emoji that appear on your profile and direct message cards.</p>
+
+    <p>The action buttons here open <gui>Search messages</gui>
+    (<keyseq><key>Ctrl</key><key>Shift</key><key>F</key></keyseq> across all
+    rooms), <gui>All threads</gui>, <gui>Recent mentions</gui>
+    (<keyseq><key>Alt</key><key>M</key></keyseq>, grouped by day), and the
+    button to start a new conversation.</p>
+  </section>
+
+  <section id="switch">
+    <title>Quick switcher</title>
+    <p>Press <keyseq><key>Ctrl</key><key>K</key></keyseq> and start typing a
+    name, then press <key>Enter</key> to jump to a conversation. Recent
+    conversations appear first, followed by other rooms, invites, and spaces,
+    with a <gui>Search messages</gui> option at the bottom.</p>
+
+    <p>You can also enter a full room address like <em>#room:example.org</em> or
+    a user ID like <em>@name:example.org</em> to open, join, or start a direct
+    message right away.</p>
+  </section>
+</page>

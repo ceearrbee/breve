@@ -1,0 +1,7 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/ -}}
+{{- /* The News section page, so /news/ exists before the first post. Posts are index.md files
+       in a folder of their own under content/news/. */ -}}
+{{- .AddPage (dict "path" "news" "kind" "section" "title" "News") -}}

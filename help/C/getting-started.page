@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="getting-started">
+  <info>
+    <link type="guide" xref="index" group="first"/>
+    <title type="sort">01</title>
+    <desc>Sign in and open your first conversation.</desc>
+  </info>
+
+  <title>Get started</title>
+
+  <section id="sign-in">
+    <title>Sign in</title>
+    <p>You can sign in to any Matrix homeserver. The homeserver field starts
+    empty: enter its address, such as <code>matrix.org</code>, or enter your
+    full user ID (like <code>@you:example.org</code>) in either field and Breve
+    will pick up the homeserver from the part after the colon. After you sign
+    in once, Breve remembers your homeserver for next time.</p>
+
+    <p>Depending on what your homeserver supports, Breve offers two ways to
+    sign in:</p>
+
+    <list>
+      <item><p>Your username and password.</p></item>
+      <item><p>Your web browser, using single sign-on or OAuth.</p></item>
+    </list>
+
+    <p>If you forget your password, select <gui>Forgot Password?</gui> below the
+    password field, then enter your account's email address and a new password.
+    Your homeserver will email you a confirmation link; open it, then select
+    <gui>Change Password</gui> in Breve. Changing your password signs out your
+    other devices. Email resets only work if your homeserver supports them and
+    your account has an email address on file; otherwise, ask your homeserver's
+    administrators.</p>
+
+    <p>To register a new account, select <gui>Create Account</gui> (shown when
+    your homeserver supports registration on its web page). If you don't have an
+    account or homeserver yet, select <gui>New to Matrix? Find a
+    homeserver</gui>.</p>
+
+    <p>The sign-in window's menu gives you quick access to <gui>Accounts on
+    This Device…</gui>, <gui>Settings</gui>, <gui>Help</gui>, <gui>Report a
+    Problem…</gui>, <gui>About Breve</gui>, and <gui>Quit</gui>.</p>
+
+    <p>Breve keeps your session token in your desktop's keyring and never
+    writes credentials to a plain text file.</p>
+  </section>
+
+  <section id="roster">
+    <title>The buddy list</title>
+    <p>Your conversations live in the buddy list, grouped into favorites, direct
+    messages, rooms, and low-priority rooms. Type in the search box at the top
+    to filter by name.</p>
+
+    <p>Click any row to open it. You can drag the divider beside the list to
+    shrink it down to names only, then pictures only, or collapse it completely
+    and bring it back whenever you need it.</p>
+  </section>
+
+  <section id="first-message">
+    <title>Send your first message</title>
+    <p>Type in the message box at the bottom of a conversation and press
+    <key>Enter</key> to send, or <keyseq><key>Shift</key><key>Enter</key></keyseq>
+    for a new line. You can swap what <key>Enter</key> does under the
+    <gui>Composer</gui> section on the <gui>Conversations</gui> page of
+    Settings.</p>
+
+    <media type="image" src="figures/composer.png">
+      <p>Two messages above the message box, with an emoji button and a send button.</p>
+    </media>
+  </section>
+
+  <section id="start-chat">
+    <title>Start a conversation</title>
+    <p>Press <gui>+</gui> in the buddy list and choose <gui>New Direct
+    Message…</gui>. Search by name or enter the person's full user ID (for
+    example <code>@friend:example.org</code>), which always finds them even if
+    your homeserver's directory doesn't list them.</p>
+
+    <p>To join a room, press <gui>+</gui> and choose <gui>Join a Room…</gui>.
+    You can search by topic, enter a room address like
+    <code>#room:example.org</code>, or paste a <code>matrix.to</code> link.
+    Select a room to preview its details, then select <gui>Join</gui>.</p>
+  </section>
+
+  <section id="keys">
+    <title>The keyboard</title>
+    <p>Press <keyseq><key>Ctrl</key><key>?</key></keyseq> to see all keyboard
+    shortcuts. Every control in Breve works from the keyboard.</p>
+  </section>
+</page>

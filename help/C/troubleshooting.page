@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="troubleshooting">
+  <info>
+    <link type="guide" xref="index" group="care"/>
+    <title type="sort">20</title>
+    <desc>Connection issues, bug reports, Windows (WSL), and known limits.</desc>
+  </info>
+
+  <title>Get help</title>
+
+  <section id="ask">
+    <title>Ask a question</title>
+    <p>Join <code>#breve:mozilla.org</code> (or click <gui>Breve room</gui> on
+    the Advanced page of Settings) to ask questions and talk with other users.</p>
+  </section>
+
+  <section id="report">
+    <title>Reporting a problem</title>
+    <p>Choose <gui>Report a Problem…</gui> from the main menu (or the sign-in
+    menu) and describe what you did, what you expected, and what happened. Leave
+    <gui>Add the diagnostics</gui> on to include your app version, system info,
+    and recent log lines (no messages or secrets), then use <gui>Copy the
+    Report</gui> or <gui>Copy and Open the Issues Page</gui> to paste it into
+    GitHub. On the Advanced page of Settings, <gui>Log file</gui> (<gui>Open
+    Folder</gui>) and <gui>Copy diagnostics</gui> give quick access to your
+    logs.</p>
+  </section>
+
+  <section id="connection">
+    <title>Connection problems</title>
+    <p>If Breve can't reach your homeserver for more than a few seconds, a
+    status badge appears in the header bar (hover for details) with a <gui>Try
+    Now</gui> / <gui>Try Again</gui> button:</p>
+
+    <list>
+      <item><p><gui>Offline</gui>: no network; reconnects automatically when back
+      online.</p></item>
+      <item><p><gui>No Connection</gui>: dropped connection; Breve retries
+      automatically.</p></item>
+      <item><p><gui>Not Syncing</gui>: sync failed to start.</p></item>
+      <item><p><gui>Account Locked</gui>: locked by a homeserver admin; Breve
+      backs off up to five minutes between retries while you contact your
+      admin.</p></item>
+    </list>
+  </section>
+
+  <section id="offline">
+    <title>Starting offline</title>
+    <p>Breve can open your saved session without a network so you can read
+    cached conversations, then starts syncing automatically once you're back
+    online.</p>
+  </section>
+
+  <section id="saved-session">
+    <title>When a saved session won't open</title>
+    <p>If Breve can't unlock your saved session (for example, a locked keyring),
+    it shows <gui>Couldn't Open Your Saved Session</gui> with the reason. Unlock
+    your keyring and click <gui>Try Again</gui>, or click <gui>Sign In
+    Again</gui> (which prompts <gui>Delete the saved session?</gui> because
+    signing in fresh deletes old device keys; select <gui>Delete and Sign
+    In</gui> or <gui>Cancel</gui>).</p>
+  </section>
+
+  <section id="crash">
+    <title>After a crash</title>
+    <p>If Breve closed unexpectedly, the next launch shows <gui>Breve stopped
+    because of an error</gui> with the log path. Use <gui>Copy Diagnostics</gui>
+    to attach the sanitized log to a bug report.</p>
+  </section>
+
+  <section id="update-notice">
+    <title>Update notices</title>
+    <p>AppImage, standalone Flatpak, and APK builds check hourly for new
+    releases and show a dot on the main menu with <gui>Download Breve</gui> (and
+    a desktop notification with <gui>Download AppImage</gui>, <gui>Download
+    Flatpak</gui>, or <gui>Download APK</gui>) that opens the download in your
+    browser (<link xref="settings#updates"/>). Repository Flatpaks and source
+    builds update through their own package manager or git.</p>
+  </section>
+
+  <section id="changes">
+    <title>Release notes and About</title>
+    <p>Choose <gui>About Breve</gui> in the main menu and open <gui>Changes</gui>
+    to browse release notes by version, jump to sections via <gui>Contents</gui>
+    (including collapsed <gui>Fixed</gui> lists), or search for a change. Home
+    also highlights what's new after an update with a <gui>Show All
+    Changes</gui> button.</p>
+  </section>
+
+  <section id="wsl">
+    <title>Breve on Windows (WSL)</title>
+    <p>Breve runs on Windows 11 under WSL 2 (tested with the AppImage; Flatpak
+    steps are experimental). If no keyring is found, Breve offers <gui>Show
+    Steps</gui> / <gui>Keyring Steps</gui> with copyable commands and <gui>Check
+    Again</gui>.</p>
+
+    <p>To set up a keyring for the AppImage:</p>
+    <steps>
+      <item><p>Enable systemd in WSL by adding <code>systemd=true</code> under
+      <code>[boot]</code> in <code>/etc/wsl.conf</code>.</p></item>
+      <item><p>Install GNOME Keyring (<code>sudo apt install dbus-user-session
+      gnome-keyring</code> on Debian/Ubuntu, or <code>sudo dnf install
+      gnome-keyring</code> on Fedora).</p></item>
+      <item><p>Run <code>wsl --shutdown</code> in Windows, then relaunch WSL and
+      Breve (WSL prompts for a keyring password on each cold start).</p></item>
+    </steps>
+
+    <p>For the Flatpak, also install <code>xdg-desktop-portal</code> and
+    <code>xdg-desktop-portal-gtk</code>, add
+    <code>org.freedesktop.impl.portal.Secret=gnome-keyring</code> under
+    <code>[preferred]</code> (with <code>default=*</code>) in
+    <code>~/.config/xdg-desktop-portal/portals.conf</code>, and run
+    <code>wsl --shutdown</code>.</p>
+
+    <list>
+      <item><p>Sign-in opens your Windows browser via <code>rundll32.exe</code>
+      (enable mirrored networking in WSL if browser sign-in fails to hand back
+      to Breve).</p></item>
+      <item><p>Notifications use Windows toast banners without action buttons,
+      and hide message text by default (<gui>Show message text in Windows
+      notifications</gui> in Settings).</p></item>
+      <item><p>Background tray mode isn't available on WSL; closing the window
+      quits Breve. Override WSL detection with <code>BREVE_WSL=1</code> or
+      <code>BREVE_WSL=0</code>.</p></item>
+      <item><p>The AppImage needs <code>libfuse2</code> on Debian/Ubuntu;
+      install <code>fonts-noto-color-emoji</code> for color emoji.</p></item>
+      <item><p>If menus misbehave, run <code>wsl --update</code> or launch with
+      <code>GDK_BACKEND=x11</code> (disables edge resizing).</p></item>
+    </list>
+
+    <p>You can reopen the WSL limits notice anytime from <gui>What Breve can't
+    do here</gui> on the <gui>Advanced</gui> page of <gui>Settings</gui>.</p>
+  </section>
+
+  <section id="packages">
+    <title>Flatpak and AppImage limits</title>
+    <p>Review package-specific limits anytime under <gui>What Breve can't do
+    here</gui> on the <gui>Advanced</gui> page of <gui>Settings</gui>:</p>
+
+    <list>
+      <item><p>Flatpak: can't read GNOME's <gui>Do Not Disturb</gui> state due
+      to sandbox limits, so notification sounds still play.</p></item>
+      <item><p>AppImage: needs system <code>bubblewrap</code> and
+      <code>xdg-dbus-proxy</code> for inline YouTube/Vimeo players (otherwise
+      they open in your browser), and <code>/usr/share/hunspell</code> for
+      spellcheck.</p></item>
+    </list>
+  </section>
+
+  <section id="known">
+    <title>Known limitations</title>
+    <p>These features aren't implemented yet:</p>
+
+    <list>
+      <item><p>Voice and video calls (Breve shows active calls and opens call
+      widgets in your browser, but doesn't join calls natively).</p></item>
+      <item><p>Presence (Breve doesn't fetch other users' online status, though
+      custom status lines still show).</p></item>
+      <item><p>Editing notification rule conditions (you can toggle each
+      notification rule, set actions, and configure account/room defaults and
+      keywords).</p></item>
+      <item><p>Scanning QR codes with a camera (Breve displays codes for other
+      devices to scan).</p></item>
+      <item><p>Translations (Breve is currently English-only).</p></item>
+    </list>
+  </section>
+
+  <section id="stuck">
+    <title>When every room looks empty</title>
+    <p>If all rooms show no messages, the local store and its index are out of
+    sync. Breve repairs this automatically on restart; if a room is still empty
+    after restarting, please report it.</p>
+  </section>
+</page>

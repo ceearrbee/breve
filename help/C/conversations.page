@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="conversations">
+  <info>
+    <link type="guide" xref="index" group="daily"/>
+    <link type="seealso" xref="window-tour"/>
+    <title type="sort">06</title>
+    <desc>Tabs, split panes, reactions, replies, search, and exporting history.</desc>
+  </info>
+
+  <title>Conversations</title>
+
+  <section id="tabs">
+    <title>Tabs and windows</title>
+    <p>Each conversation opens in a tab. Click a tab to switch back, or drag a
+    tab out of the window to give it its own window like a classic messenger. A
+    separate conversation window puts a <gui>Show Buddy List</gui> button at the
+    start of its header bar (or press <keyseq><key>Shift</key><key>F9</key></keyseq>)
+    to bring the buddy list back to the front.</p>
+
+    <media type="image" src="figures/tabs.png">
+      <p>Three open tabs above the Family conversation.</p>
+    </media>
+
+    <p>Each tab shows the room's picture (or its initial letter if it doesn't
+    have one); you can turn off <gui>Room pictures on tabs</gui> on the
+    <gui>Layout</gui> page of Settings. When only one tab is open, the header
+    shows the room name, with its picture, space, topic, pinned messages, and
+    active call status underneath. The <gui>All tabs</gui> button at the end of
+    the tab bar shows how many tabs are open and lets you jump between them.</p>
+
+    <p>Every conversation remembers your scroll position: if you're at the
+    bottom, it follows new messages; if you're reading older messages or step
+    into a thread, it returns right where you left off. Opening a conversation
+    that is already open focuses its existing tab (threads opened in their own
+    tab stay separate from the room's main tab).</p>
+
+    <p>To read two parts of the same room side by side, choose <gui>Open Another
+    View</gui> from a tab's menu, the room menu, or the buddy list row menu.
+    The second tab keeps its own scroll position, and Breve restores open views
+    on restart.</p>
+
+    <p>By default, the buddy list and conversations share one window. Choose the
+    Classic layout on the <gui>Layout</gui> page of Settings to open
+    conversations in a second window. Press
+    <keyseq><key>Ctrl</key><key>W</key></keyseq> to close a tab, and
+    <keyseq><key>Ctrl</key><key>Shift</key><key>T</key></keyseq> to reopen the
+    last one you closed.</p>
+  </section>
+
+  <section id="split">
+    <title>Split panes</title>
+    <p>You can view multiple conversations side by side in split panes, each
+    with its own tab bar. Any pane with two or more tabs can be split:</p>
+
+    <steps>
+      <item><p>Right-click a tab.</p></item>
+      <item><p>Select <gui>Split Right</gui> or <gui>Split Below</gui> to move
+      that tab into a new pane.</p></item>
+    </steps>
+
+    <p>You can also drag a tab near the edge of a pane to create a split on that
+    side, or drop it in the center to move it into an existing pane. The tab
+    menu also moves tabs left, right, up, or down between panes. A pane closes
+    automatically when its last tab closes or moves; <gui>Close Pane</gui>
+    merges its tabs into the neighboring pane without closing any
+    conversations, and the last remaining pane falls back to Home.</p>
+
+    <p>A line under the header bar marks the active pane, where tab shortcuts
+    like <keyseq><key>Ctrl</key><key>W</key></keyseq> apply. Press
+    <keyseq><key>Ctrl</key><key>Alt</key><key>Page Down</key></keyseq> to cycle
+    panes. Breve restores your pane layout on restart. (Classic layout uses
+    separate windows instead of split panes.)</p>
+  </section>
+
+  <section id="header">
+    <title>The top of a conversation</title>
+    <p>The bar at the top of a conversation shows its name and picture alongside
+    three buttons: <gui>Search this conversation</gui>, <gui>Side panel</gui>
+    (for members, threads, and pins), and the <gui>Room menu</gui>
+    (<gui>Search and History</gui>, the side panel, <gui>Files and
+    Widgets</gui>, <gui>Invite People…</gui>, <gui>Open Another View</gui>,
+    <gui>Room Settings</gui>, and <gui>Leave…</gui>; see
+    <link xref="panels#menu"/>).</p>
+
+    <p>Right-click a row in the buddy list to mark it as <gui>Favorite</gui> or
+    <gui>Low Priority</gui>. Each conversation can carry one tag at a time. A
+    lock icon next to the room name indicates end-to-end encryption.</p>
+  </section>
+
+  <section id="answer">
+    <title>Reactions, replies, and message actions</title>
+    <p>Hover over any message for quick action buttons, or open its menu:</p>
+
+    <list>
+      <item><p>Reactions add an emoji under the message. Hover over a reaction
+      to see who sent it, or right-click it (or choose <gui>More</gui>, then
+      <gui>Who Reacted…</gui>) to see everyone who reacted. Moderators can
+      remove other people's reactions there.</p></item>
+      <item><p>Replies quote the original message above yours, while threads
+      keep follow-ups separate from the main timeline (see
+      <link xref="rooms-spaces-threads#threads"/>).</p></item>
+      <item><p>The message menu starts with six quick reactions and an all-emoji
+      button, followed by <gui>Reply</gui>, <gui>Reply in Thread</gui>,
+      <gui>Edit</gui>, <gui>Copy Text</gui>, <gui>Forward…</gui>,
+      <gui>Pin</gui>, and <gui>Delete…</gui>.</p></item>
+      <item><p><gui>More</gui> holds <gui>Quote</gui>, <gui>Copy Link to
+      Message</gui>, <gui>Mark Unread from Here</gui>, <gui>Save Message</gui>,
+      <gui>Save As…</gui>, <gui>Open in Another App</gui>, <gui>Add to
+      Stickers</gui>, <gui>Who Reacted…</gui>, <gui>Edit History</gui>,
+      <gui>Details</gui>, and <gui>View Source</gui> (when enabled under
+      <gui>Developer</gui> on the <gui>Advanced</gui> page of
+      <gui>Settings</gui>). File and picture messages show the actions that
+      fit them.</p></item>
+      <item><p><gui>Moderate</gui> holds <gui>Mute Sender</gui>,
+      <gui>Report…</gui>, and <gui>Moderation Bot</gui> if configured (see
+      <link xref="moderation"/>).</p></item>
+      <item><p><gui>Forward…</gui> lets you forward a message to one or more
+      conversations (excluding spaces and replaced rooms). Duplicate names show
+      their address or user ID underneath. Search, check the rooms you want, and
+      click <gui>Forward to …</gui>. If any destination fails, those rows stay
+      checked so you can retry; closing the dialog continues the send in the
+      background.</p></item>
+      <item><p>From the message box, press
+      <keyseq><key>Ctrl</key><key>Up</key></keyseq> to select a message with the
+      keyboard, then press <key>R</key> to reply, <key>E</key> to edit,
+      <key>+</key> to react, or <key>Delete</key> to delete it (see
+      <link xref="keyboard#messages"/>).</p></item>
+    </list>
+
+    <p>Edited messages show <gui>(Edited)</gui>; click it to open the edit
+    history, where added words or lines appear bold and underlined and removed
+    text is struck through. Messages from bots or the homeserver (type
+    <code>m.notice</code>) show a side stripe, dimmer text, and a
+    <gui>Notice</gui> label. Small profile pictures next to a message show who
+    read it; click one to open that person's profile.</p>
+
+    <p>Web links, email addresses, and <code>matrix:</code> links in messages,
+    captions, and reply quotes are clickable. If the sender attached a link
+    preview, Breve displays it directly without your homeserver fetching the
+    page.</p>
+
+    <p>To bookmark a message, choose <gui>More</gui>, then <gui>Save
+    Message</gui>. <gui>Saved Messages</gui> in the main menu keeps your 500
+    most recent bookmarks (dropping the oldest when full) in your account data
+    without storing message text; click any entry to jump to it. To reread from
+    a specific point, choose <gui>More</gui>, then <gui>Mark Unread from
+    Here</gui>, which marks the room unread and places the new-messages line
+    above that message.</p>
+  </section>
+
+  <section id="find">
+    <title>Search and History</title>
+    <p>Click <gui>Search this conversation</gui> or press
+    <keyseq><key>Ctrl</key><key>F</key></keyseq> to open <gui>Search and
+    History</gui> (also in the room menu):</p>
+
+    <list>
+      <item><p><gui>All history</gui> searches through your homeserver, or browses
+      the room's history if the search field is empty.</p></item>
+      <item><p><gui>This device</gui> searches messages cached locally, even
+      offline. In encrypted rooms, use <gui>Search This Device</gui> since the
+      homeserver can't read encrypted messages.</p></item>
+      <item><p>Filter by date range, sender, or type (messages, pictures and
+      videos, files, links, or room events), or use <gui>Go to Date</gui> (see
+      <link xref="panels#date"/>).</p></item>
+    </list>
+
+    <p>Results are grouped by day and can be sorted by <gui>Newest first</gui>,
+    <gui>Oldest first</gui>, or <gui>Best match</gui>. Click any result to jump
+    to it (Breve loads older history if needed, unless it is a hidden room
+    event), or right-click for <gui>Reply</gui>, <gui>Quote</gui>, <gui>Copy
+    Text</gui>, and <gui>Copy Link to Message</gui>. After closing the dialog,
+    use <keyseq><key>Ctrl</key><key>G</key></keyseq> and
+    <keyseq><key>Ctrl</key><key>Shift</key><key>G</key></keyseq> to step
+    through matches, or jump back with <link xref="panels#return"/>.</p>
+
+    <p>To search across every conversation at once, click <gui>Search
+    messages</gui> in the buddy list or press
+    <keyseq><key>Ctrl</key><key>Shift</key><key>F</key></keyseq>.</p>
+  </section>
+
+  <section id="export">
+    <title>Export a conversation</title>
+    <p>Open Room Settings and select <gui>Export Conversation…</gui> on the
+    <gui>General</gui> page, or select <gui>Export Results…</gui> inside
+    <gui>Search and History</gui>. Choose a format: web page, Markdown, plain
+    text, or JSON. Breve walks back to the first message (and notes in the file
+    if history stopped early).</p>
+
+    <p>Web page exports can bundle all files, pictures only, or no media,
+    decrypting files locally up to your <gui>Largest file</gui> limit (larger
+    files stay links). Under <gui>Save as</gui>, choose an HTML page with a
+    companion folder, a self-contained single page (embedding files up to 100
+    MB), or a ZIP file. You can close the progress dialog while it runs;
+    <gui>Stop Export</gui> cancels and removes partial files.</p>
+  </section>
+</page>

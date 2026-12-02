@@ -1,0 +1,27 @@
+The "Powered by GIPHY" marks in src/brand/giphy/ are trademarks of GIPHY, Inc.
+They come unchanged from https://media.giphy.com/giphy-attribution-marks.zip
+(Static Logos/Small: Light Backgrounds/PoweredBy_200px-White_HorizLogo.png and
+Dark Backgrounds/PoweredBy_200px-Black_HorizLogo.png).
+
+They are not under the license of Breve. Breve shows them because the GIPHY API
+Terms of Service require them, and uses them only with the GIPHY API. Section 4
+of those terms (https://support.giphy.com/hc/en-us/articles/360028134111,
+effective May 23, 2018) reads:
+
+4. Giphy's Trademarks.
+
+Subject to these API Terms, we grant to you a non-exclusive, non-transferable,
+non-assignable, non-sublicensable, revocable, worldwide, limited, right and
+license to use, reproduce, display and distribute Giphy's trademarks solely in
+connection with your authorized use of the API. You may not use Giphy's
+trademarks in the titles or logos of Applications or other products or
+services, or in any way that implies our endorsement or sponsorship, or false
+association with such Applications. You shall (i) conspicuously label any
+Application with the words "Powered by Giphy," and the Giphy logo, and (ii)
+comply with the branding requirements that we may provide to you from time to
+time. For example, you agree not to use the name or logo "Jiffy," "Giffy," or
+"Gifee", or any similar names or logos, in your Application. You acknowledge
+and agree that any and all goodwill accruing from the use of Giphy's trademarks
+shall inure solely to our benefit and that, other than the limited license
+granted herein, you have no right, title, or interest in any of Giphy's
+trademarks.

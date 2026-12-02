@@ -1,0 +1,473 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="settings">
+  <info>
+    <link type="guide" xref="index" group="daily"/>
+    <title type="sort">14</title>
+    <desc>A reference to every page in Breve's Settings window.</desc>
+  </info>
+
+  <title>Settings</title>
+
+  <p>Open Settings from the main menu or press
+  <keyseq><key>Ctrl</key><key>,</key></keyseq>. Changes apply live in a separate
+  window across seven pages: General, Appearance, Layout, Notifications,
+  Conversations, Privacy and Network, and Advanced. For Account, Devices, and
+  Encryption settings, choose <gui>Account</gui> in the main menu (see
+  <link xref="account"/>).</p>
+
+  <media type="image" src="figures/settings.png">
+    <p>The Settings window showing the sidebar pages and the Appearance page with
+    a live preview conversation.</p>
+  </media>
+
+  <section id="search">
+    <title>Searching settings</title>
+    <p>Type in the search field at the top of the sidebar to filter settings
+    across every page (synonyms work too: <em>dark</em> finds Color scheme, and
+    <em>gps</em> finds Remove picture details). Click a result to jump straight
+    to it.</p>
+  </section>
+
+  <section id="general">
+    <title>General</title>
+    <p>Startup, closing, keyboard shortcuts, and updates:</p>
+
+    <terms>
+      <item>
+        <title><gui>Open your conversations again</gui></title>
+        <p>Reopens the tabs and windows from your previous session on launch.</p>
+      </item>
+      <item>
+        <title><gui>Open Home</gui></title>
+        <p>Starts on Home when using the Home layout (otherwise opens your last
+        active conversation).</p>
+      </item>
+      <item>
+        <title><gui>After you close the buddy list</gui></title>
+        <p>Choose <gui>Ask</gui>, <gui>Run in the background</gui> (keeps
+        syncing and notifying), or <gui>Quit</gui>.</p>
+      </item>
+      <item>
+        <title><gui>Open at login</gui></title>
+        <p>Launches Breve in the background when you sign in to your desktop.</p>
+      </item>
+      <item>
+        <title><gui>Keyboard shortcuts</gui></title>
+        <p>Customize individual shortcuts or select <gui>View All</gui> to open
+        the full shortcut list (see <link xref="keyboard"/>).</p>
+      </item>
+    </terms>
+
+    <section id="updates">
+      <title>Updates</title>
+      <p>Shown on the AppImage, standalone Flatpak, and APK builds:</p>
+
+    <terms>
+      <item>
+        <title><gui>Tell me about a new version</gui></title>
+        <p>Checks hourly for new releases (on by default) and adds a menu item
+        and notification with a download link (see
+        <link xref="troubleshooting#update-notice"/>).</p>
+      </item>
+      <item>
+        <title><gui>Check now</gui></title>
+        <p>Checks for updates immediately.</p>
+      </item>
+    </terms>
+    </section>
+  </section>
+
+  <section id="appearance">
+    <title>Appearance</title>
+    <p>A live conversation preview at the top reflects every change immediately:</p>
+
+    <terms>
+      <item>
+        <title><gui>Skin</gui></title>
+        <p>Choose between Breve, GNOME, and Aero (see
+        <link xref="appearance#skins"/>).</p>
+      </item>
+      <item>
+        <title><gui>Accent color</gui></title>
+        <p>Pick <gui>Follow system</gui> or choose blue, teal, green, orange,
+        pink, or purple.</p>
+      </item>
+      <item>
+        <title><gui>Font</gui></title>
+        <p>Defaults to your desktop font, with <gui>Atkinson Hyperlegible</gui>
+        bundled and any system font selectable.</p>
+      </item>
+      <item>
+        <title><gui>Emoji font</gui></title>
+        <p>Choose among installed system emoji fonts (hidden if only one is
+        installed).</p>
+      </item>
+      <item>
+        <title><gui>Interface motion</gui></title>
+        <p>Controls UI animations (on by default; system reduced motion always
+        overrides).</p>
+      </item>
+      <item>
+        <title><gui>Autoplay animated media</gui></title>
+        <p>Plays animated GIF/WebP pictures automatically (on by default;
+        paused by reduced motion or low performance mode; see
+        <link xref="appearance#moving-pictures">Pictures that move</link>).</p>
+      </item>
+      <item>
+        <title><gui>Low performance mode</gui></title>
+        <p><gui>Automatic</gui> (default), <gui>On</gui>, or <gui>Off</gui>
+        (see <link xref="appearance#performance">Low performance mode</link>).</p>
+      </item>
+      <item>
+        <title><gui>Color scheme</gui></title>
+        <p>Follow system, Light, or Dark.</p>
+      </item>
+      <item>
+        <title><gui>Interface size</gui></title>
+        <p>Scales the entire interface in five sizes from 75% to 300%.</p>
+      </item>
+      <item>
+        <title><gui>Density</gui></title>
+        <p>Dense, compact, or comfortable spacing.</p>
+      </item>
+      <item>
+        <title><gui>Display pictures</gui></title>
+        <p>Small, medium, or large (default) for your own picture and room
+        header pictures.</p>
+      </item>
+      <item>
+        <title><gui>Line width</gui></title>
+        <p>Wraps message lines at 66 characters, 90 characters, or <gui>Full
+        window</gui> (default).</p>
+      </item>
+      <item>
+        <title><gui>Message style</gui></title>
+        <p>Compact rows, messenger rows (default, with timestamps on the left
+        and sender pictures), chat bubbles, or single-line messages.</p>
+      </item>
+      <item>
+        <title><gui>My messages on the right</gui></title>
+        <p>Aligns your own chat bubbles on the right (on by default).</p>
+      </item>
+      <item>
+        <title><gui>Name colours</gui></title>
+        <p>Adds a colored ring matching each sender's name color around buddy
+        list pictures (off by default).</p>
+      </item>
+    </terms>
+  </section>
+
+  <section id="layout">
+    <title>Layout</title>
+    <p>Choose one of the four layouts at the top, each shown with a picture of
+    the window it creates. Tab options appear only in tabbed layouts, and Home
+    options appear only in the Home layout.</p>
+
+    <terms>
+      <item>
+        <title><gui>Classic</gui></title>
+        <p>A separate buddy list window, with conversations opening in a tabbed
+        second window.</p>
+      </item>
+      <item>
+        <title><gui>Tabs</gui></title>
+        <p>A single window with the buddy list beside tabbed conversations.</p>
+      </item>
+      <item>
+        <title><gui>No tabs</gui></title>
+        <p>A single window showing one conversation at a time from the buddy
+        list.</p>
+      </item>
+      <item>
+        <title><gui>Home</gui></title>
+        <p>Default layout: a single tabbed window opening on Home (see
+        <link xref="home"/>).</p>
+      </item>
+      <item>
+        <title><gui>Group by</gui></title>
+        <p>Group the buddy list by <gui>Type</gui>, <gui>None</gui>, or
+        <gui>Space</gui>.</p>
+      </item>
+      <item>
+        <title><gui>Edit Spaces</gui></title>
+        <p>Drag spaces on the icon rail, pin favorites, and mute others.</p>
+      </item>
+      <item>
+        <title><gui>Show only the names in a narrow window</gui></title>
+        <p>Compacts the buddy list to names only when the window is narrow.</p>
+      </item>
+      <item>
+        <title><gui>Tab position</gui></title>
+        <p>Place conversation tabs at the top bar or bottom under the composer.</p>
+      </item>
+      <item>
+        <title><gui>Tab Number</gui></title>
+        <p>How many tabs show full titles before shrinking to fit more tabs (0
+        keeps full titles).</p>
+      </item>
+      <item>
+        <title><gui>Room pictures on tabs</gui></title>
+        <p>Shows room pictures on tabs (on by default).</p>
+      </item>
+      <item>
+        <title><gui>Tab Search</gui></title>
+        <p>Filter open tabs by typing a name.</p>
+      </item>
+      <item>
+        <title><gui>Open new conversations</gui></title>
+        <p>In Classic layout: open all in one window, one window per space, or
+        one window per conversation.</p>
+      </item>
+      <item>
+        <title><gui>Group by role</gui></title>
+        <p>Separates admins and moderators at the top of the member list (on by
+        default).</p>
+      </item>
+      <item>
+        <title><gui>Show accounts with the same name as one person</gui></title>
+        <p>Combines exact matching display names in the member list (off by
+        default; see <link xref="people#same-name"/>).</p>
+      </item>
+      <item>
+        <title><gui>Show the account beside the name</gui></title>
+        <p>Shows the sending account beside the name when someone has multiple
+        linked accounts.</p>
+      </item>
+    </terms>
+  </section>
+
+  <section id="notifications">
+    <title>Notifications</title>
+    <p>Includes a live preview banner at the top (see
+    <link xref="notifications"/>):</p>
+
+    <terms>
+      <item>
+        <title><gui>Show notifications</gui></title>
+        <p>Notifies for messages in unfocused conversations.</p>
+      </item>
+      <item>
+        <title><gui>Calls in direct messages</gui></title>
+        <p>Notifies when someone starts a call in a direct message (on by
+        default).</p>
+      </item>
+      <item>
+        <title><gui>Sounds</gui></title>
+        <p>Individual toggles for mentions (on by default), messages, invites,
+        calls, sent messages, and send failures.</p>
+      </item>
+      <item>
+        <title><gui>Show message content</gui></title>
+        <p>Displays message text in notifications instead of a generic alert.</p>
+      </item>
+      <item>
+        <title><gui>Show pictures</gui></title>
+        <p>Shows sent pictures in notifications when message content is enabled
+        (on by default).</p>
+      </item>
+      <item>
+        <title><gui>Show pictures of senders</gui></title>
+        <p>Includes the sender's picture on notifications (on by default).</p>
+      </item>
+      <item>
+        <title><gui>Show room names</gui></title>
+        <p>Uses the room name as the notification title (on by default).</p>
+      </item>
+      <item>
+        <title><gui>Show space names</gui></title>
+        <p>Appends the space name, such as <em>Design · Studio</em> (on by
+        default).</p>
+      </item>
+      <item>
+        <title><gui>Count mentions in muted rooms</gui></title>
+        <p>Keeps unread mention badges for muted rooms (on by default).</p>
+      </item>
+      <item>
+        <title><gui>Show message text in Windows notifications</gui></title>
+        <p>WSL only (off by default, because Windows may log notification text;
+        see <link xref="troubleshooting"/>).</p>
+      </item>
+      <item>
+        <title><gui>Direct messages</gui> and <gui>Rooms</gui></title>
+        <p>Under <gui>Account defaults</gui>: notify on all messages or only
+        mentions/keywords (synced to your homeserver).</p>
+      </item>
+      <item>
+        <title><gui>Mentions of you</gui> and <gui>Mentions of the whole
+        room</gui></title>
+        <p>Notify on direct mentions or <code>@room</code>.</p>
+      </item>
+      <item>
+        <title><gui>Notification keywords</gui></title>
+        <p>Custom words that trigger a mention-style notification.</p>
+      </item>
+      <item>
+        <title><gui>Server rules</gui></title>
+        <p>Inspect and toggle individual push rules on your homeserver,
+        including <gui>Send a notification</gui>, <gui>Play a sound</gui>, and
+        <gui>Highlight the message</gui>.</p>
+      </item>
+    </terms>
+  </section>
+
+  <section id="conversations">
+    <title>Conversations</title>
+    <p>Timeline behavior, room events, and composer options:</p>
+
+    <terms>
+      <item>
+        <title><gui>Stay at the newest message</gui></title>
+        <p>Auto-scrolls when at the bottom of a chat (on by default; pauses
+        when you scroll up, and moves the <gui>New messages</gui> line when you
+        switch away).</p>
+      </item>
+      <item>
+        <title><gui>Start at the first unread message</gui></title>
+        <p>Opens unread rooms at the <gui>New messages</gui> line (on by
+        default).</p>
+      </item>
+      <item>
+        <title><gui>Get images automatically</gui></title>
+        <p>Loads images inline instead of requiring a click.</p>
+      </item>
+      <item>
+        <title><gui>Play animated images automatically</gui></title>
+        <p>Auto-plays GIFs in the timeline.</p>
+      </item>
+      <item>
+        <title><gui>Play an animated image under the pointer</gui></title>
+        <p>Plays GIFs on hover when autoplay is off.</p>
+      </item>
+      <item>
+        <title><gui>Show room names in links</gui> and <gui>Show people's names
+        in links</gui></title>
+        <p>Renders friendly names for room and user links (hover to see the raw
+        address).</p>
+      </item>
+      <item>
+        <title><gui>Room events</gui></title>
+        <p>Toggle which joins, departures, invites, bans, and profile changes
+        appear, and whether <gui>Count them as unread</gui> applies (see
+        <link xref="privacy#room-events"/>).</p>
+      </item>
+      <item>
+        <title><gui>Send messages with Enter</gui></title>
+        <p>When off, <key>Enter</key> inserts a newline and
+        <keyseq><key>Ctrl</key><key>Enter</key></keyseq> sends.</p>
+      </item>
+      <item>
+        <title><gui>Check spelling</gui></title>
+        <p>Highlights misspelled words as you type.</p>
+      </item>
+      <item>
+        <title><gui>Show formatting as you type</gui></title>
+        <p>Previews bold, italic, and links live in the Markdown composer (off
+        by default).</p>
+      </item>
+    </terms>
+  </section>
+
+  <section id="privacy">
+    <title>Privacy and Network</title>
+    <p>Shows a live summary of what leaves this device (see
+    <link xref="privacy"/>):</p>
+
+    <terms>
+      <item>
+        <title><gui>Send read receipts</gui></title>
+        <p>Lets others see when you've read their messages.</p>
+      </item>
+      <item>
+        <title><gui>Send typing notices</gui></title>
+        <p>Lets others see when you're typing.</p>
+      </item>
+      <item>
+        <title><gui>Sync settings</gui></title>
+        <p>Syncs the appearance and behavior settings covered by <gui>Export
+        settings</gui> (plus search/GIF provider choices, excluding fonts,
+        window mode/width, low performance mode, close behavior, privacy
+        toggles, and secrets) through your homeserver using per-key timestamps
+        (off by default; keep device clocks accurate).</p>
+      </item>
+      <item>
+        <title><gui>Send image reactions</gui></title>
+        <p>Allows reacting with stickers, GIFs, or web images (sent unencrypted;
+        off by default).</p>
+      </item>
+      <item>
+        <title><gui>Show media</gui></title>
+        <p>Auto-show other people's media always, in private rooms only, or
+        never (account-wide setting).</p>
+      </item>
+      <item>
+        <title><gui>Show pictures of invites</gui></title>
+        <p>Shows room avatars on pending invites (account-wide setting).</p>
+      </item>
+      <item>
+        <title><gui>Show link previews</gui></title>
+        <p>Asks your homeserver for link preview cards.</p>
+      </item>
+      <item>
+        <title><gui>Show link previews in encrypted rooms</gui></title>
+        <p>Off by default, because your homeserver sees the linked URLs.</p>
+      </item>
+      <item>
+        <title><gui>Read your domain's settings file</gui></title>
+        <p>Reads your domain's well-known configuration for map and call link
+        defaults.</p>
+      </item>
+      <item>
+        <title><gui>Web search provider</gui> and <gui>Image search
+        provider</gui></title>
+        <p>Choose which engine handles <cmd>/search</cmd> queries.</p>
+      </item>
+      <item>
+        <title><gui>Fetch video thumbnails from the video site</gui></title>
+        <p>Off by default; turning it on fetches thumbnails directly from
+        YouTube/Vimeo instead of your homeserver.</p>
+      </item>
+      <item>
+        <title><gui>Open a widget in your browser</gui> and <gui>Forget allowed
+        websites</gui></title>
+        <p>Manage per-site widget permissions (see <link xref="panels#widgets"/>).</p>
+      </item>
+      <item>
+        <title><gui>GIF provider</gui>, API key, <gui>Test the key</gui>, and
+        <gui>Get a free key</gui></title>
+        <p>Configure KLIPY or GIPHY (see <link xref="composer#gif-key"/>).</p>
+      </item>
+      <item>
+        <title><gui>Proxy</gui></title>
+        <p><gui>System proxy</gui>, <gui>No proxy</gui>, or <gui>This
+        proxy</gui> (for example <code>http://proxy.example:3128</code>,
+        applied on restart).</p>
+      </item>
+    </terms>
+  </section>
+
+  <section id="diagnostics">
+    <title>Advanced</title>
+    <p>Includes <gui>Breve room</gui> for community help, device logs and
+    <gui>Copy diagnostics</gui> for bug reports, <gui>Pictures that didn't
+    load</gui> to retry failed media, and <gui>View Source</gui> under
+    <gui>Developer</gui> (see <link xref="troubleshooting"/>). Guided tours and
+    first steps live under <gui>Learn Breve</gui> in Help
+    (<link xref="window-tour"/>).</p>
+
+    <p><gui>Homeserver</gui> displays your server's supported Matrix versions,
+    capabilities, and any endpoints it didn't serve during this session.</p>
+
+    <p><gui>Export settings</gui> and <gui>Import settings</gui> back up or
+    transfer your appearance, behavior, and search/GIF provider choices (without
+    privacy toggles, consents, or bot settings).</p>
+
+    <p><gui>Reset to Defaults</gui> restores those same settings and your
+    keyboard shortcuts without touching your account, conversations, privacy
+    settings, or per-room overrides. When <gui>Sync settings</gui> is on, you
+    can reset <gui>This Device</gui> or <gui>All Devices</gui>.</p>
+  </section>
+
+</page>

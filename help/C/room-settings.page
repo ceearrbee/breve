@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="room-settings">
+  <info>
+    <link type="guide" xref="index" group="daily"/>
+    <link type="seealso" xref="panels"/>
+    <title type="sort">15</title>
+    <desc>Room details, your room profile, access rules, notifications,
+    appearance, and permissions.</desc>
+  </info>
+
+  <title>Room settings</title>
+
+  <p>Open <gui>Room Settings</gui> from the room menu (or press
+  <keyseq><key>Alt</key><key>Enter</key></keyseq>). Each room gets one settings
+  window with five pages: General, Access and Moderation, Notifications, Look
+  and Reading, and People and Permissions. Use <gui>Search Room Settings</gui>
+  above the sidebar to filter settings.</p>
+
+  <p>Settings you don't have permission to edit appear as read-only text with
+  <gui>A moderator can change these settings.</gui> (or <gui>Try Again</gui>
+  if loading failed).</p>
+
+  <media type="image" src="figures/room-settings.png">
+    <p>Room Settings showing the five sidebar pages and General settings.</p>
+  </media>
+
+  <section id="general">
+    <title>General</title>
+    <p>Edit the room's name, topic, address, and picture (Breve asks you to
+    confirm before changing or removing a room picture, then updates the buddy
+    list, tabs, and Home right away). <gui>About this room</gui> shows member
+    count, encryption status, connected <gui>Bridges</gui>, and <gui>Room
+    ID</gui> with a copy button (you can also right-click or long-press the room
+    in the buddy list or header bar to copy its name, address, or ID).</p>
+
+    <p>When your homeserver sets a retention policy, <gui>Messages on the
+    homeserver</gui> shows how long the homeserver keeps messages. Upgraded
+    rooms show <gui>Earlier room</gui> to open the previous room
+    (<link xref="rooms-spaces-threads#upgrade"/>). Under <gui>Export, leave or
+    report</gui>, you can <gui>Export Conversation…</gui>, <gui>Report
+    Room…</gui>, <gui>Leave Room…</gui>, or <gui>Forget Room…</gui> (labeled
+    for spaces or direct messages where appropriate).</p>
+  </section>
+
+  <section id="profile">
+    <title>Your room profile</title>
+    <p>On the <gui>General</gui> page, <gui>Your name in this room</gui> and
+    <gui>Your picture in this room</gui> override how you appear in this room
+    without changing your global account profile. <gui>Your power level</gui>
+    shows what your role allows here.</p>
+  </section>
+
+  <section id="access">
+    <title>Access and Moderation</title>
+    <p>Control who can join (invite-only, ask to join, space members, or
+    anyone), who can read history, directory listing, room encryption, and room
+    upgrades. Turning on encryption or upgrading a room cannot be undone, so
+    Breve asks you to confirm first.</p>
+
+    <p><gui>Addresses</gui> lists the main address and aliases with copy, share,
+    promote, and remove actions (showing availability as you type), plus
+    <gui>Names on</gui> your homeserver. Press <gui>+</gui> in the buddy list
+    and choose <gui>Manage Your Rooms…</gui> to toggle directory visibility
+    across all your rooms at once.</p>
+
+    <p>When inviting someone to an encrypted room whose history is readable by
+    members or everyone, Breve shares history keys with the invite (noted under
+    <gui>Readers</gui>). The <gui>Servers</gui> section sets server access
+    lists (<link xref="rooms-spaces-threads#servers"/>).</p>
+  </section>
+
+  <section id="notifications">
+    <title>Notifications</title>
+    <p><gui>Notify me about</gui> overrides your account default for this room:</p>
+    <terms>
+      <item>
+        <title><gui>Account default</gui></title>
+        <p>Uses your global choice from Settings.</p>
+      </item>
+      <item>
+        <title><gui>All messages</gui></title>
+        <p>Notifies for every message.</p>
+      </item>
+      <item>
+        <title><gui>Mentions and keywords</gui></title>
+        <p>Notifies only on mentions and matching keywords.</p>
+      </item>
+      <item>
+        <title><gui>Mute</gui></title>
+        <p>Silences all notifications for this room.</p>
+      </item>
+    </terms>
+    <p><gui>Keywords in this room</gui> adds room-only trigger words (stored on
+    your homeserver; silenced while muted), and <gui>Sound</gui> sets a
+    per-room alert sound.</p>
+  </section>
+
+  <section id="appearance">
+    <title>Look and Reading</title>
+    <p>Customize this room's text size (in 10% steps), accent color, skin, and
+    background picture. All visual overrides stay local to this device.</p>
+  </section>
+
+  <section id="room-events">
+    <title>Room events</title>
+    <p>Under <gui>Room events in this room</gui> on <gui>Look and Reading</gui>,
+    <gui>Show each room event in full</gui> reveals every membership and state
+    change in this room (with an arrow in the timeline to collapse them again).
+    Otherwise, set <gui>Default</gui>, <gui>Show</gui>, or <gui>Hide</gui>
+    individually for <gui>Joins</gui>, <gui>Departures</gui>,
+    <gui>Invites</gui>, <gui>Bans</gui>, <gui>Name and picture changes</gui>,
+    and <gui>Other room events</gui>. Consecutive events fold into a single
+    expandable summary line; <gui>Recent room events</gui> lists hidden events
+    below (<link xref="privacy#room-events"/>).</p>
+
+    <p><gui>Link previews</gui> lets you disable <gui>Show link previews</gui>
+    for this room across your account (compatible with Element; your global
+    Settings switch still takes priority).</p>
+  </section>
+
+  <section id="permissions">
+    <title>People and Permissions</title>
+    <p><gui>People with power</gui> lists owners and anyone with an elevated
+    power level, with role menus and <gui>Give a Role…</gui>. <gui>Muted
+    people</gui> and <gui>Banned people</gui> provide <gui>Unmute</gui> and
+    <gui>Unban</gui> actions, and <gui>What members can do</gui> sets the
+    default member power level.</p>
+  </section>
+
+  <section id="permission-table">
+    <title>Who can change each setting</title>
+    <p>The <gui>Who can change each setting</gui> table maps each action to the
+    minimum role required (or <gui>Custom</gui> with its numeric level). Changes
+    apply immediately, with confirmation before lowering your own or the room's
+    administrative power (<link xref="moderation#power"/>).</p>
+  </section>
+
+  <section id="moderation-page">
+    <title>Moderation</title>
+    <p>Visible to members who can ban, the moderation section on <gui>Access
+    and Moderation</gui> configures <gui>Use a ban bot in this room</gui>, the
+    bot room, ban list room, bot account, and default reason on this device
+    (<link xref="moderation#bot-ban"/> and
+    <link xref="moderation#ban-list-rules"/>).</p>
+  </section>
+
+  <section id="leave">
+    <title>Leaving or forgetting a room</title>
+    <p>Use <gui>Leave Room…</gui> on the <gui>General</gui> page to leave, and
+    <gui>Forget Room…</gui> afterward to clear it from your list.</p>
+  </section>
+</page>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="home">
+  <info>
+    <link type="guide" xref="index" group="daily"/>
+    <link type="seealso" xref="window-tour"/>
+    <title type="sort">05</title>
+    <desc>See pending requests, unread people, and active rooms in one place.</desc>
+  </info>
+
+  <title>Home</title>
+
+  <p>Home sits beside the buddy list and puts everything waiting for you in
+  priority order. It appears automatically when no conversation is open, or you
+  can bring it to the front anytime by clicking <gui>Home</gui> at the top of
+  the icon column or pressing <keyseq><key>Alt</key><key>Home</key></keyseq>.
+  Your open conversations stay underneath. Home is part of the Home layout; in
+  other layouts, the shortcut lets you know.</p>
+
+  <section id="waits">
+    <title>What is waiting for you</title>
+    <media type="image" src="figures/home.png">
+      <p>Home view showing space chips, one person, and two unread rooms.</p>
+    </media>
+
+    <terms>
+      <item>
+        <title>The count</title>
+        <p>The top bar shows how many conversations need attention. Select
+        <gui>Open Next Unread</gui> to jump to the highest-priority one, or
+        change the sort order between <gui>Attention First</gui>, <gui>Recent
+        Activity</gui>, and <gui>Name</gui>.</p>
+      </item>
+      <item>
+        <title>Spaces</title>
+        <p>Spaces with unread messages show up as chips with unread counts.
+        Click one to filter Home to that space, or <gui>All</gui> to show
+        everything again.</p>
+      </item>
+      <item>
+        <title>Requests</title>
+        <p>Lists room invites and pending requests to join rooms you moderate,
+        with action buttons right on each row. Select <gui>All Requests</gui>
+        to open the full Requests window.</p>
+      </item>
+      <item>
+        <title>People</title>
+        <p>Direct messages with unread replies, showing each person's status
+        line in italics and a call indicator if they're in a call.</p>
+      </item>
+      <item>
+        <title>Rooms</title>
+        <p>Rooms with unread messages, showing their space name, the latest
+        mention, and how many people are in a call.</p>
+      </item>
+    </terms>
+
+    <p>Muted conversations without mentions are tucked into a single collapsed
+    row at the bottom so they don't clutter the view. When nothing is waiting,
+    Home lets you start a conversation or join a room, and ends with what is new
+    in this version and the first steps card.</p>
+  </section>
+</page>

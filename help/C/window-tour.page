@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" id="window-tour">
+  <info>
+    <link type="guide" xref="index" group="first"/>
+    <title type="sort">02</title>
+    <desc>What each part of the window does and where to read more.</desc>
+  </info>
+
+  <title>A tour of the window</title>
+
+  <p>Breve is laid out like a classic desktop messenger: your people and rooms
+  sit in a list on the left, while each conversation opens in its own tab or
+  window. Here is how the pieces fit together.</p>
+
+  <p>The first time you sign in, a welcome setup opens over the window (see
+  <link xref="window-tour#setup"/>). Afterward, a card of first steps appears on
+  Home, or above the buddy list if your layout doesn't use Home:</p>
+
+  <list>
+    <item><p>Send a message.</p></item>
+    <item><p>Make a recovery key.</p></item>
+    <item><p>Verify this device.</p></item>
+    <item><p>Start or join a conversation.</p></item>
+    <item><p>Choose a layout.</p></item>
+    <item><p>Add your picture.</p></item>
+  </list>
+
+  <p>Each item checks itself off as you complete it. Click any item to jump right
+  to it, or select <gui>Close</gui> to hide the card.</p>
+
+  <media type="image" src="figures/first-steps.png">
+    <p>The first steps card with two items completed.</p>
+  </media>
+
+  <section id="setup">
+    <title>The welcome setup</title>
+    <p>The setup lists its steps down the left and marks finished ones with a
+    green check. Use <gui>Next</gui> and <gui>Back</gui> to move through them,
+    or select <gui>Skip Setup</gui> (or close the dialog) to keep your current
+    settings.</p>
+
+    <list>
+      <item><p><gui>Words</gui> picks the vocabulary used for rooms, spaces,
+      direct messages, and homeservers. Changing it restarts Breve and resumes at
+      <gui>Layout</gui>. See <link xref="appearance#words"/>.</p></item>
+      <item><p><gui>Layout</gui> chooses between Home and Classic, where each
+      conversation opens in its own window.</p></item>
+      <item><p><gui>Appearance</gui> selects your message style.</p></item>
+      <item><p><gui>Encryption</gui> appears only if this device isn't verified
+      yet; select <gui>Skip</gui> if you want to handle it later.</p></item>
+      <item><p><gui>Tour</gui> labels the main parts of the window.</p></item>
+      <item><p><gui>Features</gui> summarizes what Breve can do.</p></item>
+      <item><p><gui>Start a Conversation</gui> appears when you have pending
+      invites.</p></item>
+    </list>
+
+    <p>You can reopen this anytime from <gui>Help</gui> in the main menu by
+    selecting <gui>Run Setup Again</gui> on <gui>Learn Breve</gui>.</p>
+  </section>
+
+  <section id="walks">
+    <title>Guided walkthroughs</title>
+    <p>The first time you open Home, a conversation, Room Settings, Settings, or
+    Requests, a card offers a quick walkthrough. Select <gui>Show Me</gui> to
+    take it or <gui>Not Now</gui> to dismiss it.</p>
+
+    <p>To replay any walkthrough later, open <gui>Help</gui> in the main menu,
+    which lands on <gui>Learn Breve</gui>. From there you can launch the
+    walkthrough for the buddy list (pointing out four parts of the window),
+    start the full tour through the buddy list, Home, and a conversation, or
+    bring back the tips and first steps card. Settings, Room Settings, and
+    Requests also have a question mark button at the top of the sidebar
+    (<gui>Show me around</gui>) to replay their walkthrough.</p>
+  </section>
+
+  <section id="parts">
+    <title>The parts of the window</title>
+    <media type="image" src="figures/window.png">
+      <p>The buddy list on the left with three conversations, and an open
+      conversation with Priya Shah on the right.</p>
+    </media>
+
+    <terms>
+      <item>
+        <title>The buddy list</title>
+        <p>Your conversations, one row per person or room. See
+        <link xref="buddy-list"/>.</p>
+      </item>
+      <item>
+        <title>The icon column</title>
+        <p>The narrow strip on the far left that filters the list and holds your
+        spaces. See <link xref="buddy-list#rail"/>.</p>
+      </item>
+      <item>
+        <title>Your name and picture</title>
+        <p>At the top of the buddy list, next to your availability state and
+        status line. See <link xref="buddy-list#you"/>.</p>
+      </item>
+      <item>
+        <title>Home</title>
+        <p>Your landing view showing spaces, unread conversations, and requests.
+        See <link xref="home"/>.</p>
+      </item>
+      <item>
+        <title>Tabs and windows</title>
+        <p>Each open conversation gets a tab or its own window. See
+        <link xref="conversations#tabs"/>.</p>
+      </item>
+      <item>
+        <title>The message box</title>
+        <p>Where you write messages and attach files, emoji, GIFs, or stickers.
+        See <link xref="composer"/>.</p>
+      </item>
+      <item>
+        <title>The main menu</title>
+        <p>The three-line menu button sits at the top of the buddy list when a
+        conversation is open beside it, or at the top right of the window (and
+        at the right end of a separate conversation window's header bar).</p>
+        <p>It is grouped into three sections: account actions
+        (<gui>Account</gui>, <gui>Accounts on This Device…</gui>,
+        <gui>Requests</gui>, <gui>Saved Messages</gui>, <gui>Mark All as
+        Read</gui>), app options (<gui>Settings</gui>, <gui>Keyboard
+        Shortcuts</gui>, <gui>Help</gui>, <gui>Report a Problem…</gui>,
+        <gui>About Breve</gui>), and <gui>Sign Out…</gui> / <gui>Quit</gui>.
+        To start the tour, open <gui>Learn Breve</gui> in Help.</p>
+      </item>
+    </terms>
+  </section>
+
+  <section id="words">
+    <title>Words you will see</title>
+    <p>Breve uses standard Matrix terms:</p>
+
+    <terms>
+      <item>
+        <title>Room</title>
+        <p>A group conversation.</p>
+      </item>
+      <item>
+        <title>Space</title>
+        <p>A collection of related rooms, like a team or community.</p>
+      </item>
+      <item>
+        <title>Direct message</title>
+        <p>A one-on-one conversation with another person.</p>
+      </item>
+      <item>
+        <title>Homeserver</title>
+        <p>The server hosting your account, such as matrix.org.</p>
+      </item>
+      <item>
+        <title>Thread</title>
+        <p>Replies grouped under a single message, separate from the main
+        timeline.</p>
+      </item>
+      <item>
+        <title>Recovery key</title>
+        <p>A long key that unlocks your encrypted message history on a new
+        device.</p>
+      </item>
+      <item>
+        <title>Verify</title>
+        <p>Confirm that a device really belongs to you or to someone you
+        know.</p>
+      </item>
+    </terms>
+  </section>
+</page>

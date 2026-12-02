@@ -1,0 +1,10 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/ -}}
+{{- /* The newest post, for the News line of the front page (site.js). */ -}}
+{{- $posts := slice -}}
+{{- range first 1 .Pages -}}
+{{- $posts = $posts | append (dict "title" .Title "date" (.Date.Format "Jan 2") "path" (partial "site-path.html" .)) -}}
+{{- end -}}
+{{- dict "posts" $posts | jsonify -}}

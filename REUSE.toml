@@ -1,0 +1,103 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Bulk SPDX annotations for files that cannot carry a header comment.
+
+version = 1
+
+[[annotations]]
+# Files whose format has no comment syntax for an inline SPDX header.
+path = [
+    "po/LINGUAS",
+    "po/POTFILES.in",
+    "data/io.github.ceearrbee.Breve.desktop.in",
+    "build-aux/flatpak/io.github.ceearrbee.Breve.json",
+    "build-aux/flatpak/release/io.github.ceearrbee.Breve.json",
+    "build-aux/flatpak/cargo-sources.json",
+    "build-aux/appimage/probes/no-userns.seccomp.json",
+    "Cargo.lock",
+    "tools/strings/Cargo.lock",
+    "crates/ste/Cargo.lock",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 ceearrbee <hello@breve.im>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+# The screenshots of the store page. The application draws them from its own
+# window with sample content (`just screenshots`).
+path = ["data/screenshots/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 ceearrbee <hello@breve.im>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+# The pictures of the four layouts. The application draws them from its own
+# windows with sample content (`just layout-pictures`).
+path = ["src/pictures/**", "site/pictures/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 ceearrbee <hello@breve.im>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+# The pictures of the manual. The application draws them from its own widgets
+# with sample content (`just help-figures`).
+path = ["help/C/figures/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 ceearrbee <hello@breve.im>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+# The posts of News, and the domain file of GitHub Pages: neither has a place for a header.
+path = ["site/content/news/**", "site/CNAME"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 ceearrbee <hello@breve.im>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+# Design/implementation docs written during development.
+path = ["docs/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 ceearrbee <hello@breve.im>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+# Bundled Adwaita symbolic icons (GNOME Project) - shipped in the app resource
+# path so named icons render regardless of the host icon theme. Adwaita is
+# LGPL-3.0-only OR CC-BY-SA-3.0; we take the CC-BY-SA-3.0 option.
+path = ["src/icons/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "GNOME Project https://gitlab.gnome.org/GNOME/adwaita-icon-theme"
+SPDX-License-Identifier = "CC-BY-SA-3.0"
+
+[[annotations]]
+# Breve's own symbolic icons (send, all threads, requests, crop). Adwaita has none.
+path = ["src/icons/scalable/actions/breve-*-symbolic.svg"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 ceearrbee <hello@breve.im>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+# Bundled Atkinson Hyperlegible (Braille Institute of America), a choice of the
+# font setting. Binary TTFs carry no SPDX header.
+path = ["data/fonts/AtkinsonHyperlegible-*.ttf"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2020 Braille Institute of America, Inc."
+SPDX-License-Identifier = "OFL-1.1"
+
+# Bundled Selawik (Microsoft), the open-source metric match for Segoe UI and
+# the face of the Aero skin. Reserved Font Name "Selawik"; shipped unmodified.
+[[annotations]]
+path = ["data/fonts/Selawik-*.ttf"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2015 Microsoft Corporation"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+# The "Powered by GIPHY" marks, from media.giphy.com/giphy-attribution-marks.zip,
+# unchanged. The GIPHY API terms require them beside GIPHY results, and grant
+# their use with the API only.
+path = ["src/brand/giphy/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "GIPHY, Inc."
+SPDX-License-Identifier = "LicenseRef-GIPHY-Attribution"

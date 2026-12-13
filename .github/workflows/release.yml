@@ -1,0 +1,236 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Build the Flatpak and the AppImage of a tag for x86_64 and aarch64, sign and attest them,
+# publish the GitHub release with a signed Flatpak repository, then deploy breve.im.
+# Runs only by hand: gh workflow run release.yml -f tag=v0.2.0 [-f draft=false]
+# The `release` environment holds BREVE_SIGN_SUBKEY (a signing subkey of site/breve.asc, armored,
+# with no passphrase), KLIPY_API_KEY and GIPHY_API_KEY.
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag to build, such as v0.2.0
+        required: true
+      draft:
+        description: Publish as a draft, which breve.im doesn't read
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.tag }}
+
+      - name: The tag matches the version
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          version="$(sed -n "s/^  version: '\(.*\)',$/\1/p" meson.build | head -n 1)"
+          [[ "$TAG" == "v$version" ]] || { echo "::error::$TAG is not v$version"; exit 1; }
+
+  appimage:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    environment: release
+    timeout-minutes: 180
+    steps:
+      - name: Free the runner disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.tag }}
+
+      # build.rs reads the key files; .gitignore names both.
+      - name: Write the stamp and the GIF keys
+        env:
+          KLIPY_API_KEY: ${{ secrets.KLIPY_API_KEY }}
+          GIPHY_API_KEY: ${{ secrets.GIPHY_API_KEY }}
+        run: |
+          git log -1 --format=%ct > build-stamp
+          [[ -z "$KLIPY_API_KEY" ]] || printf '%s' "$KLIPY_API_KEY" > .klipy
+          [[ -z "$GIPHY_API_KEY" ]] || printf '%s' "$GIPHY_API_KEY" > .giphy
+
+      - name: Build the AppImage
+        run: |
+          command -v podman >/dev/null || { sudo apt-get update && sudo apt-get install -y podman; }
+          APPIMAGE_ARCH=${{ matrix.arch }} APPIMAGE_NICE=0 BREVE_BAKE_GIF_KEYS=1 \
+            build-aux/appimage/container.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: appimage-${{ matrix.arch }}
+          path: _appimage/Breve-${{ matrix.arch }}.AppImage
+          if-no-files-found: error
+          retention-days: 7
+
+  flatpak:
+    needs: appimage
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    environment: release
+    timeout-minutes: 180
+    # flatpak-builder runs each step in bubblewrap, which needs the privileges.
+    container:
+      image: registry.fedoraproject.org/fedora:43
+      options: --privileged
+    steps:
+      - name: Install the tools
+        run: >
+          dnf -y install --setopt=install_weak_deps=False
+          git flatpak flatpak-builder squashfs-tools gnupg2 findutils
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.tag }}
+
+      - name: Write the stamp and the GIF keys
+        env:
+          KLIPY_API_KEY: ${{ secrets.KLIPY_API_KEY }}
+          GIPHY_API_KEY: ${{ secrets.GIPHY_API_KEY }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git log -1 --format=%ct > build-stamp
+          [ -z "$KLIPY_API_KEY" ] || printf '%s' "$KLIPY_API_KEY" > .klipy
+          [ -z "$GIPHY_API_KEY" ] || printf '%s' "$GIPHY_API_KEY" > .giphy
+
+      # The local manifest: it builds this checkout and bakes the key files, as `just dist` does.
+      - name: Build the Flatpak
+        run: |
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak-builder --user --force-clean --delete-build-dirs --disable-rofiles-fuse \
+            --install-deps-from=flathub --repo=_flatpak-repo \
+            _flatpak-build${{ matrix.arch == 'aarch64' && '-aarch64' || '' }} \
+            build-aux/flatpak/io.github.ceearrbee.Breve.json
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: appimage-${{ matrix.arch }}
+          path: _appimage
+
+      - name: Sign and pack
+        env:
+          BREVE_SIGN_SUBKEY: ${{ secrets.BREVE_SIGN_SUBKEY }}
+        run: |
+          printf '%s\n' "$BREVE_SIGN_SUBKEY" | gpg --batch --import
+          signer="$(gpg --with-colons --list-keys | awk -F: '/^fpr/ { print $10; exit }')"
+          DIST_ARCH=${{ matrix.arch }} BREVE_SIGN_KEY="$signer" build-aux/dist.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-${{ matrix.arch }}
+          path: _dist
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: flatpak
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: write
+      actions: write
+      id-token: write
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.tag }}
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: _dist
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            _dist/*/Breve*.flatpak
+            _dist/*/Breve*.AppImage
+
+      # One signed OSTree repository for both arches, with the files that point Flatpak at it.
+      # pages.yml unpacks it into breve.im. It builds before the release, so a failure here
+      # leaves no release behind.
+      - name: Build the Flatpak repository
+        env:
+          BREVE_SIGN_SUBKEY: ${{ secrets.BREVE_SIGN_SUBKEY }}
+        run: |
+          printf '%s\n' "$BREVE_SIGN_SUBKEY" | gpg --batch --import
+          sudo apt-get update && sudo apt-get install -y flatpak ostree
+          signer="$(gpg --with-colons --list-keys | awk -F: '/^fpr/ { print $10; exit }')"
+          key="$(gpg --export "$signer" | base64 -w0)"
+          mkdir -p _repo-site
+          ostree init --mode=archive-z2 --repo=_repo-site/repo
+          for bundle in _dist/*/Breve*.flatpak; do
+            flatpak build-import-bundle --gpg-sign="$signer" _repo-site/repo "$bundle"
+          done
+          flatpak build-update-repo --gpg-sign="$signer" --generate-static-deltas \
+            --title=Breve --default-branch=master _repo-site/repo
+          cat > _repo-site/breve.flatpakref <<EOF
+          [Flatpak Ref]
+          Name=io.github.ceearrbee.Breve
+          Branch=master
+          Title=Breve
+          Url=https://breve.im/repo/
+          RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
+          IsRuntime=false
+          GPGKey=$key
+          EOF
+          cat > _repo-site/breve.flatpakrepo <<EOF
+          [Flatpak Repo]
+          Title=Breve
+          Url=https://breve.im/repo/
+          Homepage=https://breve.im/
+          Comment=Instant messenger for Matrix
+          GPGKey=$key
+          EOF
+          tar --zstd -cf flatpak-repo.tar.zst -C _repo-site repo breve.flatpakref breve.flatpakrepo
+
+      - name: Publish the release
+        env:
+          TAG: ${{ inputs.tag }}
+          BREVE_RELEASE_DRAFT: ${{ inputs.draft && '1' || '0' }}
+        # A rerun after a failed upload finds the release and only uploads.
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || build-aux/publish.sh
+          gh release upload --clobber "$TAG" flatpak-repo.tar.zst
+
+      - name: Deploy breve.im
+        if: ${{ !inputs.draft }}
+        run: gh workflow run pages.yml --ref main

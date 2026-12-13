@@ -134,6 +134,17 @@ the two differ. `Cargo.lock` follows on the next build.
 `tests/smoke.rs::every_file_states_the_same_version` checks that `meson.build`,
 `Cargo.toml` and the metainfo agree.
 
+To publish, push the tag, then run `gh workflow run release.yml -f tag=vX.Y.Z`.
+It builds the Flatpak and the AppImage for x86_64 and aarch64, signs
+`SHA256SUMS` with a subkey of `site/breve.asc`, attests the files and creates
+the release with `build-aux/publish.sh`. The release starts as a draft; add
+`-f draft=false` to publish it and redeploy breve.im, whose `/repo/` is a
+signed Flatpak repository of that release (`breve.flatpakref`). The secrets
+live in the `release` environment of the repository. `just publish` uploads
+`just dist` output from this machine instead, with no attestation and no
+Flatpak repository; the next Pages deploy then fails, because it needs the
+repository of the latest release.
+
 ## Builds for testers
 
 `just dist` builds the Flatpak and the AppImage for handing to testers. It puts

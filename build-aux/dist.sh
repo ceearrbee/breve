@@ -109,6 +109,11 @@ To install a newer file, close Breve. Then run:
 
 Your account and your settings stay.
 
+To get updates with your other apps, install from the Breve repository
+instead:
+
+     flatpak install --user https://breve.im/breve.flatpakref
+
 
 THE APPIMAGE
 

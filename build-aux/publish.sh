@@ -60,4 +60,8 @@ notes="$(git show "v$version:CHANGELOG.md" | awk -v heading="## $version " '
 ')"
 [[ -n "$notes" ]] || { echo "error: no $version section in CHANGELOG.md at v$version" >&2; exit 1; }
 
-gh release create "v$version" --verify-tag --title "Breve $version" --notes "$notes" "${assets[@]}"
+# BREVE_RELEASE_DRAFT=1 keeps the release a draft, which releases/latest skips.
+draft=()
+[[ "${BREVE_RELEASE_DRAFT:-}" == 1 ]] && draft=(--draft)
+gh release create "v$version" --verify-tag "${draft[@]}" --title "Breve $version" \
+    --notes "$notes" "${assets[@]}"

@@ -28,7 +28,7 @@ jobs:
     container: registry.fedoraproject.org/fedora:43
     steps:
       - name: Install the tools
-        run: dnf install -y --allowerasing --setopt=install_weak_deps=False yelp-tools python3 curl tar gzip findutils
+        run: dnf install -y --allowerasing --setopt=install_weak_deps=False yelp-tools python3 curl tar gzip zstd findutils gh
 
       - name: Install Hugo
         run: |
@@ -41,6 +41,15 @@ jobs:
 
       - name: Build the site
         run: sh build-aux/site.sh "$PWD/_site"
+
+      # The signed Flatpak repository of the latest release, from release.yml.
+      - name: Add the Flatpak repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A deploy without it would delete /repo/ from breve.im, so a missing file fails the run.
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern flatpak-repo.tar.zst --dir /tmp/flatpak
+          tar --zstd -xf /tmp/flatpak/flatpak-repo.tar.zst -C _site
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

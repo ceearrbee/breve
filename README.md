@@ -50,8 +50,15 @@ what each release adds.
 
 ## Install
 
-Breve isn't on Flathub. Build and install the Flatpak from this repository
-(needs flatpak-builder and network access):
+Breve isn't on Flathub. Install the Flatpak from the Breve repository, which
+updates it with your other apps:
+
+```sh
+flatpak install --user https://breve.im/breve.flatpakref
+```
+
+Or build and install the Flatpak from this repository (needs flatpak-builder
+and network access):
 
 ```sh
 just flatpak

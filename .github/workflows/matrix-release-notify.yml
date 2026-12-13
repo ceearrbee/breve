@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 name: Notify Matrix on Release
 
 on:

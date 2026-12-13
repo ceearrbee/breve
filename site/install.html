@@ -13,14 +13,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="color-scheme" content="light dark" />
 <title data-s="">Get Breve</title>
-<meta name="description" content="Download Breve from GitHub Releases, build the Flatpak or AppImage, or compile from source." />
+<meta name="description" content="Install Breve from its Flatpak repository, download a release, or build it from source." />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="style.css" />
 <link rel="alternate" type="application/rss+xml" href="news/index.xml" title="Breve News" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Breve" />
 <meta property="og:title" content="Get Breve" />
-<meta property="og:description" content="Download Breve from GitHub Releases, build the Flatpak or AppImage, or compile from source." />
+<meta property="og:description" content="Install Breve from its Flatpak repository, download a release, or build it from source." />
 <meta property="og:url" content="https://breve.im/install.html" />
 <meta property="og:image" content="https://breve.im/img/classic.png" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -45,9 +45,10 @@
   <section class="page-head" aria-labelledby="h-page">
     <div class="wrap">
       <h1 id="h-page" data-s="">Get Breve</h1>
-      <p class="lede" data-s="">Breve is free software for Linux. Download a prebuilt release, build the Flatpak or AppImage, or compile from source.</p>
+      <p class="lede" data-s="">Breve is free software for Linux. Install it from the Breve Flatpak repository, download a release, or build it from source.</p>
       <div class="ctas">
-        <a class="btn suggested" href="https://github.com/ceearrbee/Breve/releases" data-s="">Download from GitHub Releases</a>
+        <a class="btn suggested" href="https://breve.im/breve.flatpakref" data-s="">Install the Flatpak</a>
+        <a class="btn" href="https://github.com/ceearrbee/Breve/releases" data-s="">Download from GitHub Releases</a>
         <a class="btn" href="https://github.com/ceearrbee/Breve" data-s="">Source code on GitHub</a>
       </div>
     </div>
@@ -55,9 +56,10 @@
   <div class="wrap doc">
     <section aria-labelledby="h-get">
       <h2 id="h-get" data-s="">Download</h2>
-      <p data-s="">Install the Flatpak from the Breve repository. Flatpak then updates it with your other apps:</p>
+      <p data-s="">Install Breve from the Breve Flatpak repository. The command also adds Flathub for the GNOME runtime, and Flatpak then updates Breve with your other apps:</p>
 <pre tabindex="0"><code>flatpak install --user https://breve.im/breve.flatpakref</code></pre>
-      <p data-s="">Prebuilt Flatpak and AppImage releases are published on GitHub:</p>
+      <p data-s="">The repository is signed. Flatpak checks each update against the key in breve.flatpakref.</p>
+      <p data-s="">Prebuilt Flatpak bundles and AppImages are also published on GitHub:</p>
       <p><a href="https://github.com/ceearrbee/Breve/releases" data-s="">GitHub Releases</a></p>
     </section>
 

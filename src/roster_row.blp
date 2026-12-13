@@ -1,0 +1,229 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// One roster entry: avatar (initials), display name, and an unread badge.
+// Bound to a RoomObject by the list factory (see roster.rs).
+template $RoomRow: Adw.Bin {
+  Gtk.Box {
+    spacing: 9;
+
+    styles ["room-row-content"]
+
+    Gtk.Overlay avatar_frame {
+      valign: center;
+
+      Adw.Avatar avatar {
+        size: 24;
+        show-initials: true;
+      }
+
+      // The unread count on the avatar's corner, for the collapse stage that shows avatars alone:
+      // the badge beside the name has no column there, and an avatar that never shows it has unread
+      // messages tells you nothing.
+      [overlay]
+      Gtk.Label avatar_badge {
+        visible: false;
+        halign: end;
+        valign: start;
+        styles ["unread-badge", "numeric"]
+      }
+
+      // The typing dots for the avatars-only stage.
+      [overlay]
+      Gtk.Box avatar_typing {
+        visible: false;
+        halign: start;
+        valign: end;
+        spacing: 1;
+        styles ["typing-dots", "avatar-typing"]
+
+        Gtk.Box {
+          styles ["typing-dot"]
+        }
+
+        Gtk.Box {
+          styles ["typing-dot"]
+        }
+
+        Gtk.Box {
+          styles ["typing-dot"]
+        }
+      }
+
+    }
+
+    Gtk.Box {
+      orientation: vertical;
+      valign: center;
+      hexpand: true;
+
+      // The name and the time. A resting row is this line alone.
+      Gtk.Box name_line {
+        spacing: 6;
+
+        // A small color chip marking the space this room belongs to. It stays
+        // visible (transparent) for orphan rooms so the chip's width is a
+        // constant column, not a jag. Same palette as the chat-header space
+        // dot (see .space-cN in style/log.css), so a room's space color is
+        // consistent across the app.
+        Gtk.Box space_chip {
+          valign: center;
+
+          styles ["space-chip"]
+        }
+
+        // The name ends where the marks and the time need room.
+        Gtk.Label name_label {
+          xalign: 0;
+          ellipsize: end;
+          styles ["roster-name"]
+        }
+
+        // The conversation has an unsent draft (chat/drafts).
+        Gtk.Label draft_mark {
+          visible: false;
+          valign: center;
+          label: _("Draft");
+          tooltip-text: _("Has an unsent draft");
+          styles ["caption", "accent"]
+        }
+
+        // Another person types in the conversation (models/typing.rs).
+        Gtk.Box typing_dots {
+          visible: false;
+          valign: center;
+          spacing: 2;
+          styles ["typing-dots", "roster-typing"]
+
+          Gtk.Box {
+            styles ["typing-dot"]
+          }
+
+          Gtk.Box {
+            styles ["typing-dot"]
+          }
+
+          Gtk.Box {
+            styles ["typing-dot"]
+          }
+        }
+
+        // A call is active in this room, or the other person in a direct message is in a call. Code
+        // sets the icon and the text.
+        Gtk.Image call_mark {
+          visible: false;
+          valign: center;
+          icon-name: "call-start-symbolic";
+          tooltip-text: _("In a call");
+
+          accessibility {
+            label: _("In a call");
+          }
+
+          styles ["dimmed", "roster-call-mark"]
+        }
+
+        // The other person's status line in a direct message.
+        Gtk.Label status_label {
+          visible: false;
+          xalign: 0;
+          ellipsize: end;
+          max-width-chars: 20;
+          styles ["caption", "partner-status"]
+        }
+
+        // Expands the threads of the room in the unified list (roster/tree_row.rs).
+        // Hidden on a row with no threads, so it takes no width there.
+        Gtk.Button thread_toggle {
+          visible: false;
+          valign: fill;
+          icon-name: "pan-end-symbolic";
+          tooltip-text: _("Show threads");
+
+          accessibility {
+            label: _("Show threads");
+          }
+
+          styles ["flat", "thread-toggle"]
+        }
+
+        // The room's space name, beside its color chip: the color alone repeats across eight spaces
+        // and tells a screen reader nothing.
+        Gtk.Label space_label {
+          visible: false;
+          valign: center;
+          ellipsize: end;
+          max-width-chars: 14;
+          styles ["caption", "dimmed", "roster-space-name"]
+        }
+
+        // Fills the line, so the time ends at the edge of the row.
+        Gtk.Label time_label {
+          valign: center;
+          hexpand: true;
+          xalign: 1;
+          styles ["dimmed", "caption", "numeric"]
+        }
+      }
+
+      // Preview, led by the thread mark for a thread reply. Starts under the
+      // name, after the space chip (6px) and its gap (6px).
+      Gtk.Box preview_line {
+        spacing: 4;
+        margin-start: 12;
+
+        Gtk.Image thread_mark {
+          visible: false;
+          valign: center;
+          icon-name: "breve-threads-symbolic";
+          tooltip-text: _("In a thread");
+
+          accessibility {
+            label: _("In a thread");
+          }
+
+          styles ["dimmed", "roster-thread-mark"]
+        }
+
+        Gtk.Label preview_label {
+          // The line of the latest message keeps its format: last-message-markup.
+          use-markup: true;
+          visible: false;
+          xalign: 0;
+          hexpand: true;
+          ellipsize: end;
+          styles ["caption", "roster-preview"]
+        }
+
+        // The mute icon and the badge end at the edge of the row, under the time.
+        Gtk.Box line_end {
+          spacing: 4;
+          hexpand: true;
+          halign: end;
+
+          Gtk.Image muted_icon {
+            visible: false;
+            valign: center;
+            icon-name: "notifications-disabled-symbolic";
+            tooltip-text: _("Muted");
+
+            accessibility {
+              label: _("Muted");
+            }
+
+            styles ["dimmed"]
+          }
+
+          Gtk.Label badge_label {
+            visible: false;
+            valign: center;
+            styles ["unread-badge", "numeric"]
+          }
+        }
+      }
+    }
+  }
+}

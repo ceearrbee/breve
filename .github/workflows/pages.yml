@@ -7,17 +7,6 @@
 name: Pages
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - site/**
-      - help/C/**
-      - data/screenshots/**
-      - data/icons/**
-      - src/pictures/**
-      - build-aux/site.sh
-      - build-aux/manual-search.py
-      - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:

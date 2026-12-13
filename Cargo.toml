@@ -1,0 +1,189 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+[package]
+name = "breve"
+version = "0.2.0"
+edition = "2021"
+# The pinned toolchain of rust-toolchain.toml.
+rust-version = "1.98"
+license = "AGPL-3.0-or-later"
+description = "Instant messenger for Matrix"
+readme = "README.md"
+repository = "https://github.com/ceearrbee/Breve"
+# An application, and not a crate for a registry.
+publish = false
+
+[lib]
+name = "breve"
+path = "src/lib.rs"
+
+[[bin]]
+name = "breve"
+path = "src/main.rs"
+
+[dependencies]
+gtk = { version = "0.11", package = "gtk4", features = ["v4_14"] }
+adw = { version = "0.9", package = "libadwaita", features = ["v1_8"] }
+# The crate of `gtk::glib`, for its `v2_72` API (`glib::BindingGroup`). meson
+# asks for GLib 2.80, thus the feature asks for nothing more.
+glib = { version = "0.22", features = ["v2_72"] }
+# Animated-image (GIF) decoding into frames; already in the tree via gtk4. Used
+# to drive an animating GdkPaintable (see models::animated_paintable).
+gdk-pixbuf = "0.22"
+# Already in the tree. An insertion order, thus a bounded cache drops its oldest entry.
+indexmap = "2"
+libc = "0.2"
+percent-encoding = "2"
+tokio = { version = "1.52.3", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-util = { version = "0.7.20", default-features = false, features = ["rt"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+# `unstable-msc4426` is the `m.status` profile field: a status a person
+# publishes, which works where the homeserver disables classic presence.
+matrix-sdk = { version = "0.20", default-features = false, features = ["e2e-encryption", "sqlite", "bundled-sqlite", "sso-login", "markdown", "qrcode", "unstable-msc4426"] }
+matrix-sdk-ui = { version = "0.20", default-features = false }
+# Already in the tree through matrix-sdk. Only for `crypto::IdentityState`,
+# which the identity-change stream of a room carries and matrix-sdk does not
+# export.
+matrix-sdk-base = { version = "0.20", default-features = false, features = ["e2e-encryption"] }
+# Already in the tree through matrix-sdk. Only for `Base64Variant`, which the
+# key form of the store (`high_entropy_passphrase`) takes and matrix-sdk does
+# not export.
+matrix-sdk-sqlite = { version = "0.20", default-features = false }
+# The HTML tree of a formatted message, which an edit turns back into Markdown.
+ruma-html = "0.10"
+# Unicode emoji data for the composer's emoji tab (names + shortcodes for search).
+emojis = "0.9"
+futures-util = "0.3"
+mime = "0.3"
+rand = "0.9"
+url = "2"
+# A cut of a name or a quote at a grapheme boundary.
+unicode-segmentation = "1.13"
+# The glob of a rule of a ban list (already in the tree through ruma).
+wildmatch = "2.6"
+# The atomic replace of a private file (`support::paths::write_private`).
+tempfile = "3"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.150"
+# The HTTP client of the GIF search, the web search and the link previews
+# (already in the tree through matrix-sdk; rustls, as its TLS stack, and no
+# native-tls).
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "query"] }
+thiserror = "2.0.18"
+tracing-appender = "0.2"
+# The in-app manual reads the Mallard help pages, which are XML. Read-only,
+# with no dependency of its own.
+roxmltree = "0.21"
+linkify = "0.11"
+psl = "2.1.242"
+# The metadata of a picture before it goes: EXIF, XMP and IPTC, with no new
+# encode. Its dependencies are in the tree already.
+img-parts = "0.4.2"
+# The words that an edit changed, in Edit History (already in the tree).
+similar = { version = "2.7", default-features = false, features = ["text"] }
+# The ZIP file of a conversation export. Deflate only, through `flate2`, which is
+# already in the tree with its Rust back end.
+zip = { version = "9.2.1", default-features = false, features = ["deflate-flate2"] }
+
+# Composer editor (GtkSourceView) + inline spellcheck (libspelling → enchant →
+# system Hunspell dicts).
+sourceview = { version = "0.11", package = "sourceview5" }
+spelling = { version = "0.5", package = "libspelling" }
+gettext-rs = { version = "0.8", features = ["gettext-system"] }
+# No async-io reactor: tokio drives every D-Bus connection.
+zbus = { version = "5", default-features = false, features = ["tokio"] }
+# The recorder of a voice message. GTK already loads GStreamer to play media.
+gstreamer = "0.25"
+# System tray icon (StatusNotifierItem) for non-GNOME desktops.
+ksni = { version = "0.3", default-features = false, features = ["tokio"] }
+# Register the bundled fonts with fontconfig at startup
+fontconfig-sys = { version = "6", package = "yeslogic-fontconfig-sys" }
+# The official player of YouTube or Vimeo in a row (feature `web-embed`).
+webkit6 = { version = "0.6", optional = true }
+# Reads a picture's size in a sandboxed loader, without decoding it.
+glycin = { version = "4.0.5", default-features = false, features = ["tokio"] }
+
+# ashpd, and oo7 through it, use `std::os::unix` with no cfg, so Windows builds without them.
+[target.'cfg(unix)'.dependencies]
+oo7 = { version = "0.4.3", default-features = false, features = ["tokio", "native_crypto"] }
+# XDG portals: the Background request registers the app in GNOME's background apps.
+ashpd = { version = "0.13", default-features = false, features = ["tokio", "background", "dynamic_launcher", "location"] }
+
+[features]
+# Play a YouTube or Vimeo link in the conversation, through WebKitGTK 6. Meson
+# turns it on where it finds WebKitGTK, the AppImage too; the phone goes without.
+# It also runs a Matrix widget in a window of its own, through the widget
+# driver of matrix-sdk (src/widgets_embed/).
+web-embed = ["dep:webkit6", "matrix-sdk/experimental-widgets"]
+# The hooks of the string editor: a preview catalog and the picker. Meson turns
+# it on for the development profile only. See src/support/string_pick.rs.
+string-pick = []
+# Reads BREVE_KEYRING_FILE in a release build. Meson turns it on with
+# -Dtest-keyring for the macOS and Windows test builds.
+test-keyring = []
+
+[dev-dependencies]
+# The word checks of the prose gate (tests/ste).
+breve-ste = { path = "crates/ste" }
+# Enables matrix-sdk's mock server + event factory for model fixture tests.
+matrix-sdk = { version = "0.20", default-features = false, features = ["testing"] }
+matrix-sdk-test = "0.20"
+tokio = { version = "1.52.3", features = ["macros", "rt-multi-thread", "test-util", "time"] }
+# The mock homeserver of matrix-sdk covers the endpoints the SDK wraps. An
+# endpoint we send through ruma ourselves (the room summary, jump to date) needs
+# its own mock, on the same wiremock server (`MatrixMockServer::server`).
+wiremock = "0.6.5"
+# The run-alone check of popover tests reads .config/nextest.toml (src/test_support/alone.rs).
+regex = "1.13.2"
+toml = "1.1.2"
+
+# gettext-rs is used via its `gettextrs` lib name, which cargo-machete can't match
+# to the package name. That is a false positive.
+[package.metadata.cargo-machete]
+ignored = ["gettext-rs"]
+
+# The lints are here, and not in flags, so cargo, rust-analyzer, GNOME Builder
+# and CI enforce the same rules. `cargo clippy -- -D warnings` makes them blocking.
+# The prose gate. A directory target so the checker can be split into
+# cohesive modules instead of one long file.
+[[test]]
+name = "ste"
+path = "tests/ste/main.rs"
+
+[lints.rust]
+rust_2018_idioms = { level = "warn", priority = -1 }
+# ruma's `EventContent` derive emits a `ruma_unstable_exhaustive_types` cfg
+# check, which the ruma crates declare for themselves and a user of the derive
+# does not. Named here, it leaves `-D warnings` to report only our own cfgs.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(ruma_unstable_exhaustive_types)'] }
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# Complexity ceilings: these are the lints that keep code simple and un-clever.
+cognitive_complexity = "warn"
+too_many_lines = "warn"
+# A suppression is an `#[expect]`, so one that no longer applies fails the build.
+allow_attributes = "warn"
+# gtk-rs idioms that pedantic flags but are conventional and harmless here.
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+# `use super::*;` inside object_subclass `imp` modules is the standard gtk-rs pattern.
+wildcard_imports = "allow"
+# Our `matrix` service layer wraps matrix-sdk errors (e.g. ClientBuildError is ~160
+# bytes) via `#[from]`; boxing each variant would lose that ergonomic `?` conversion.
+result_large_err = "allow"
+
+[profile.release]
+lto = "thin"
+strip = true
+
+# Release speed with the symbols kept, so a profiler can name what it sees.
+[profile.profiling]
+inherits = "release"
+debug = 1
+strip = false

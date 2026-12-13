@@ -1,0 +1,1496 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<schemalist gettext-domain="breve">
+  <schema id="io.github.ceearrbee.Breve" path="/io/github/ceearrbee/Breve/">
+    <key name="window-width" type="i">
+      <default>420</default>
+      <summary>Main window width</summary>
+    </key>
+    <key name="window-height" type="i">
+      <default>720</default>
+      <summary>Main window height</summary>
+    </key>
+    <key name="window-maximized" type="b">
+      <default>false</default>
+      <summary>Whether the main window is maximized</summary>
+    </key>
+    <key name="chat-window-width" type="i">
+      <default>800</default>
+      <summary>Separate chat window width</summary>
+    </key>
+    <key name="chat-window-height" type="i">
+      <default>640</default>
+      <summary>Separate chat window height</summary>
+    </key>
+    <key name="chat-window-maximized" type="b">
+      <default>false</default>
+      <summary>Whether the separate chat window is maximized</summary>
+    </key>
+    <key name="reopen-rooms" type="b">
+      <default>true</default>
+      <summary>Reopen conversations at start</summary>
+      <description>
+        When true, Breve reopens the conversations that were open when it last
+        quit. When false, it starts with no conversation open.
+      </description>
+    </key>
+    <key name="open-rooms" type="as">
+      <default>[]</default>
+      <summary>Conversations that were open</summary>
+      <description>
+        The IDs of the rooms that were open in a tab, most recent first. Breve
+        writes this key when a tab opens, closes or gets focus, and reads it
+        once at start.
+      </description>
+    </key>
+    <key name="open-room-current" type="s">
+      <default>''</default>
+      <summary>Conversation that had focus</summary>
+      <description>
+        The ID of the room that was on screen. Breve selects this room again
+        after it reopens the conversations.
+      </description>
+    </key>
+    <key name="open-layout" type="s">
+      <default>''</default>
+      <summary>Panes of the main window</summary>
+      <description>
+        The split panes of the main window and the tabs in each pane, as JSON.
+        Breve writes this key together with open-rooms. An empty value means
+        one pane.
+      </description>
+    </key>
+    <key name="presence" type="s">
+      <choices>
+        <choice value="online"/>
+        <choice value="away"/>
+        <choice value="busy"/>
+        <choice value="invisible"/>
+      </choices>
+      <default>'online'</default>
+      <summary>Your presence state</summary>
+    </key>
+    <key name="personal-message" type="s">
+      <default>''</default>
+      <summary>Your personal status message</summary>
+    </key>
+    <key name="last-run-version" type="s">
+      <default>''</default>
+      <summary>Version that ran last</summary>
+      <description>Empty on a fresh install. Breve uses it to notice, once, an upgrade that changes a store on disk.</description>
+    </key>
+    <key name="proxy-mode" type="s">
+      <choices>
+        <choice value="system"/>
+        <choice value="none"/>
+        <choice value="manual"/>
+      </choices>
+      <default>'system'</default>
+      <summary>Proxy</summary>
+      <description>
+        "system" uses the proxy from the environment, or else the desktop's
+        proxy. "none" uses no proxy. "manual" uses the HTTP proxy in
+        proxy-address. Breve reads this setting at start.
+      </description>
+    </key>
+    <key name="proxy-address" type="s">
+      <default>''</default>
+      <summary>Address of the manual proxy</summary>
+      <description>An HTTP proxy, such as http://proxy.example:3128, without a user name or password.</description>
+    </key>
+    <key name="store-rebuilt-notice" type="b">
+      <default>false</default>
+      <summary>Whether to show a one-time notice that an upgrade rebuilt the history store</summary>
+    </key>
+    <key name="show-technical-events" type="b">
+      <default>false</default>
+      <summary>Show technical events by default</summary>
+      <description>
+        When true, the log shows technical events expanded. These are events
+        from other applications, such as custom state, and events that fail to
+        parse. When false, the setting for each kind decides, and a run of
+        visible room events folds into one summary line. A room's own setting
+        wins over this one.
+      </description>
+    </key>
+    <key name="notifications-enabled" type="b">
+      <default>true</default>
+      <summary>Show desktop notifications</summary>
+      <description>
+        When true, incoming messages in rooms that don't have focus post a
+        desktop notification. When false, Breve shows no desktop notifications,
+        but unread badges still update.
+      </description>
+    </key>
+    <key name="notification-show-content" type="b">
+      <default>true</default>
+      <summary>Show message content in notifications</summary>
+      <description>
+        When true, desktop notifications include the sender and the message
+        text. When false, Breve shows a generic notification instead, so message
+        content doesn't reach the OS notification daemon or appear on a lock
+        screen.
+      </description>
+    </key>
+    <key name="strip-image-metadata" type="b">
+      <default>true</default>
+      <summary>Remove picture metadata before sending</summary>
+      <description>
+        When true, JPEG, PNG and WebP pictures are sent without EXIF, XMP or
+        IPTC data, such as position, camera and time. A rotated photo is
+        re-encoded upright.
+      </description>
+    </key>
+    <key name="sync-settings" type="b">
+      <default>false</default>
+      <summary>Sync settings between devices</summary>
+      <description>
+        When true, the settings that Export Settings covers are stored in your
+        homeserver account data, and your other devices read them. Privacy
+        settings, consents and secrets are never synced.
+      </description>
+    </key>
+    <key name="settings-sync-times" type="a{s(st)}">
+      <default>{}</default>
+      <summary>When each synced setting last changed</summary>
+      <description>
+        Breve keeps this itself. A map of setting name to the value it had at
+        its last change and the time of that change, in milliseconds since 1970.
+        Sync settings compares the times to decide which device's value wins.
+        While it is on, your homeserver account data also stores the time of
+        each setting, beside its value. A time of 0 means the value came from
+        the account with no time.
+      </description>
+    </key>
+    <key name="settings-sync-held" type="a{s(st)}">
+      <default>{}</default>
+      <summary>Synced settings reset on this device only</summary>
+      <description>
+        Breve keeps this itself. A map of setting name to the value Reset to
+        Defaults gave it on this device only and the time of the reset. Sync
+        settings neither sends nor replaces these settings until one changes
+        here, or another device changes it after the reset.
+      </description>
+    </key>
+    <key name="notification-pictures" type="b">
+      <default>true</default>
+      <summary>Show pictures in notifications</summary>
+      <description>
+        When true, the notification for a picture message shows the picture
+        instead of the sender's picture. This works only while message content
+        is shown. The picture goes to the notification daemon.
+      </description>
+    </key>
+    <key name="notification-room-name" type="b">
+      <default>true</default>
+      <summary>Show the room name in notifications</summary>
+      <description>
+        When true, the title of a notification from a group room is the room
+        name. When false, the title is the sender, and the notification shows
+        no room picture.
+      </description>
+    </key>
+    <key name="notification-space-name" type="b">
+      <default>true</default>
+      <summary>Show the space name in notifications</summary>
+      <description>
+        When true, the title of a notification from a group room in a space
+        shows the space name after the room name. This works only while the
+        room name is shown.
+      </description>
+    </key>
+    <key name="notification-sender-picture" type="b">
+      <default>true</default>
+      <summary>Show the sender's picture in notifications</summary>
+      <description>
+        When true, a notification shows the picture of the person who sent the
+        message. A picture message shows the picture that was sent.
+      </description>
+    </key>
+    <key name="windows-toast-text" type="b">
+      <default>false</default>
+      <summary>Show message text in Windows notifications</summary>
+      <description>
+        On WSL, notifications are Windows notifications shown through
+        PowerShell. Windows can record each PowerShell script in its event log,
+        so message text can end up in that log. When false, the notification
+        shows who sent the message but no text.
+      </description>
+    </key>
+    <key name="update-check" type="b">
+      <default>true</default>
+      <summary>Check for a newer version</summary>
+      <description>
+        When true, Breve asks the Breve site once an hour for a newer version.
+        If there is one, a banner and one notification say so. Breve downloads
+        and installs nothing. When false, Breve sends no request.
+      </description>
+    </key>
+    <key name="whats-new-seen" type="s">
+      <default>""</default>
+      <summary>Version whose changes you dismissed</summary>
+      <description>
+        The app version whose list of changes the user closed on the Home page.
+        An empty value means a new installation, which shows no list.
+      </description>
+    </key>
+    <key name="platform-notice-seen" type="s">
+      <default>""</default>
+      <summary>Platform notice dismissed</summary>
+      <description>
+        The IDs of the platform or package limits, such as WSL, a phone,
+        Flatpak or AppImage, that the startup notice listed. When the set
+        changes, the notice appears again. An empty value shows the notice.
+      </description>
+    </key>
+    <key name="update-announced" type="s">
+      <default>''</default>
+      <summary>Version of the last update notification</summary>
+      <description>
+        The newest published version that this device already sent a desktop
+        notification for. It prevents a second notification for the same
+        version at each launch. Empty until the first notification.
+      </description>
+    </key>
+    <key name="gif-consent" type="b">
+      <default>false</default>
+      <summary>Consent to GIF search through KLIPY</summary>
+      <description>
+        Whether the user agreed to let GIF search send search words to KLIPY,
+        a third-party service. This key predates gif-consents, which keeps a
+        consent for each provider. It still counts as consent for KLIPY.
+      </description>
+    </key>
+    <key name="directory-servers" type="as">
+      <default>[]</default>
+      <summary>Servers you added to Join a Room</summary>
+      <description>
+        The servers whose public room directory the user added to the Join a
+        Room dialog, newest first.
+      </description>
+    </key>
+    <key name="directory-find-bridges" type="b">
+      <default>true</default>
+      <summary>Look for bridges before joining</summary>
+      <description>
+        Whether Join a Room asks your homeserver for the bridge events of a
+        room that anyone can read. The answer contains no member's messages.
+      </description>
+    </key>
+    <key name="directory-listings-off" type="as">
+      <default>[]</default>
+      <summary>Room listings you turned off</summary>
+      <description>
+        The servers whose public room listings Join a Room leaves out of its
+        server menu.
+      </description>
+    </key>
+    <key name="directory-looked-at" type="as">
+      <default>[]</default>
+      <summary>Rooms you looked at in Join a Room</summary>
+      <description>
+        The rooms whose details the user opened in the Join a Room dialog,
+        newest first. Each entry is a room ID, or JSON with the ID, the address
+        and the servers a join goes through. Join a Room keeps eight.
+      </description>
+    </key>
+    <key name="room-private-receipts" type="as">
+      <default>[]</default>
+      <summary>Rooms with private read receipts</summary>
+      <description>
+        The rooms that keep your read receipts private. Breve sends a private
+        read receipt there, which only your own devices read. The sheet that
+        appears before you join a room sets it.
+      </description>
+    </key>
+    <key name="integration-manager-consents" type="as">
+      <default>[]</default>
+      <summary>Integration managers you agreed to</summary>
+      <description>
+        The integration managers that each account agreed to send its data to,
+        as the user ID and the API address joined by "|". Breve sends nothing
+        to a manager until the account agrees.
+      </description>
+    </key>
+    <key name="gif-consents" type="as">
+      <default>[]</default>
+      <summary>GIF providers you agreed to</summary>
+      <description>
+        The GIF providers that the user agreed to send search words, language
+        and country to: klipy or giphy. GIF search through a provider stays off
+        until the user agrees.
+      </description>
+    </key>
+    <key name="gif-provider" type="s">
+      <choices>
+        <choice value="auto"/>
+        <choice value="klipy"/>
+        <choice value="giphy"/>
+      </choices>
+      <default>'auto'</default>
+      <summary>GIF provider</summary>
+      <description>
+        The provider for GIF search: klipy (KLIPY) or giphy (GIPHY). The value
+        auto uses the first of the two that has a key.
+      </description>
+    </key>
+    <key name="search-provider" type="s">
+      <choices>
+        <choice value="ddg"/>
+        <choice value="wikipedia"/>
+      </choices>
+      <default>'ddg'</default>
+      <summary>Web search provider</summary>
+      <description>
+        The provider for the composer's web search: ddg (DuckDuckGo) or
+        wikipedia (Wikipedia).
+      </description>
+    </key>
+    <key name="image-provider" type="s">
+      <choices>
+        <choice value="ddg-images"/>
+        <choice value="bing-images"/>
+        <choice value="openverse"/>
+        <choice value="wikimedia"/>
+      </choices>
+      <default>'ddg-images'</default>
+      <summary>Image search provider</summary>
+      <description>
+        The provider for the composer's image search: ddg-images (DuckDuckGo)
+        or bing-images (Bing) for general web images, or openverse (Openverse)
+        or wikimedia (Wikimedia Commons) for openly licensed ones.
+      </description>
+    </key>
+    <key name="search-consent" type="b">
+      <default>false</default>
+      <summary>Consent to web search</summary>
+      <description>
+        Whether the user agreed to let web search send search words to a
+        third-party provider. Web search stays off until the user agrees.
+      </description>
+    </key>
+    <key name="widget-open-external" type="b">
+      <default>true</default>
+      <summary>Open widgets in the browser</summary>
+      <description>
+        Whether Breve opens a Matrix widget in the system browser. False blocks
+        every open, whichever hosts widget-hosts-allowed lists.
+      </description>
+    </key>
+    <key name="widget-hosts-allowed" type="as">
+      <default>[]</default>
+      <summary>Widget hosts you allowed</summary>
+      <description>
+        The hosts where a widget opens without asking. Consent is per host,
+        because the trust is in the third party, and one host appears in room
+        after room. Empty until you allow one.
+      </description>
+    </key>
+    <key name="widget-surface" type="s">
+      <choices>
+        <choice value="auto"/>
+        <choice value="strip"/>
+        <choice value="pane"/>
+        <choice value="side"/>
+        <choice value="window"/>
+      </choices>
+      <default>'auto'</default>
+      <summary>Where a widget opens in Breve</summary>
+      <description>
+        Where a widget opens in Breve: strip (above the messages), pane (beside
+        the messages), side (the side panel) or window (a separate window). The
+        value auto chooses from the layout and the window width.
+      </description>
+    </key>
+    <key name="widget-strip-heights" type="as">
+      <default>[]</default>
+      <summary>Height of the widgets above the messages</summary>
+      <description>
+        For each room, the percentage of the conversation that the widgets
+        above the messages take, as "room-id percent". Kept only on this
+        device.
+      </description>
+    </key>
+    <key name="widget-consents" type="as">
+      <default>[]</default>
+      <summary>What you allowed each widget</summary>
+      <description>
+        The answers you saved for each widget that runs in Breve. Each entry is
+        a JSON object with the account, the room, the widget and its address,
+        the capabilities, the identity request and the personal placeholders.
+        Kept only on this device.
+      </description>
+    </key>
+    <key name="onboarding-tour-seen" type="b">
+      <default>false</default>
+      <summary>First-run welcome answered</summary>
+      <description>
+        Whether the user finished the welcome setup, or answered the older
+        welcome card, on the first launch with a session. False until then. The key keeps its older name,
+        because renaming it would show the card a second time. The paged tour
+        is a refresher, and it opens from Learn Breve in the help.
+      </description>
+    </key>
+    <key name="close-action" type="s">
+      <choices>
+        <choice value="ask"/>
+        <choice value="background"/>
+        <choice value="quit"/>
+      </choices>
+      <default>'ask'</default>
+      <summary>What closing the buddy list does</summary>
+      <description>
+        "ask" shows the close dialog. "background" hides the window and keeps
+        Breve running, with sync and notifications. "quit" quits Breve. If the
+        user tells the close dialog not to ask again, the dialog sets this key.
+      </description>
+    </key>
+    <key name="open-at-login" type="b">
+      <default>false</default>
+      <summary>Open at login</summary>
+      <description>
+        Whether Breve starts in the background when the user logs in, so
+        notifications arrive from the start. The Background portal writes the
+        autostart entry.
+      </description>
+    </key>
+    <key name="background-notice-shown" type="b">
+      <default>false</default>
+      <summary>Background notice shown</summary>
+      <description>
+        Whether Breve has said once that it keeps running after its window
+        closes. A desktop with no tray shows nothing for a hidden window.
+      </description>
+    </key>
+    <key name="onboarding-layout-seen" type="b">
+      <default>false</default>
+      <summary>First-run layout answered</summary>
+      <description>
+        Whether the user chose a layout, or skipped the choice, on the first
+        launch with a session. The welcome setup holds the layout choice.
+        Settings can change the layout later.
+      </description>
+    </key>
+    <key name="onboarding-setup-seen" type="b">
+      <default>false</default>
+      <summary>Welcome setup finished</summary>
+      <description>
+        Whether the welcome setup ran to its end, or the user skipped or closed
+        it. An install that answered the older welcome card counts as seen, so
+        an existing user doesn't get the setup. Learn Breve can run it again.
+      </description>
+    </key>
+    <key name="onboarding-setup-step" type="s">
+      <default>''</default>
+      <summary>Welcome setup step to resume</summary>
+      <description>
+        The step where the welcome setup opens at the next start. The Words
+        step writes "layout" before Breve restarts for a new wording set. Any
+        end of the setup clears it. Empty means no resume.
+      </description>
+    </key>
+    <key name="onboarding-coachmarks-seen" type="b">
+      <default>false</default>
+      <summary>Guided pointers shown</summary>
+      <description>
+        Whether the pointers to the buddy list, the composer and the search
+        field have run. Breve sets this key at the end of the pointers. It also
+        sets it when the welcome setup ends.
+      </description>
+    </key>
+    <key name="onboarding-tips-seen" type="as">
+      <default>[]</default>
+      <summary>First-use tips already shown</summary>
+      <description>
+        The IDs of the one-time tips that the user has seen: the first
+        conversation, the first thread and the first encrypted room. Breve
+        keeps IDs it doesn't recognize, so a version change doesn't show a tip
+        a second time.
+      </description>
+    </key>
+    <key name="recovery-offered" type="as">
+      <default>[]</default>
+      <summary>Accounts offered recovery</summary>
+      <description>
+        The user IDs of the accounts for which Breve already asked, once at
+        start, to turn on recovery. The banner over the buddy list still offers
+        it later.
+      </description>
+    </key>
+    <key name="onboarding-walks-seen" type="as">
+      <default>[]</default>
+      <summary>Walks already offered</summary>
+      <description>
+        The IDs of the parts of the application, such as Room Settings, whose
+        short walkthrough the user already answered. Breve keeps IDs it doesn't
+        recognize.
+      </description>
+    </key>
+    <key name="onboarding-checklist" type="as">
+      <default>[]</default>
+      <summary>First steps done</summary>
+      <description>
+        The IDs of the first steps that the user completed: a first message, a
+        recovery key, a verified device, a second conversation, a layout and a
+        picture. Breve keeps IDs it doesn't recognize.
+      </description>
+    </key>
+    <key name="onboarding-checklist-open" type="b">
+      <default>false</default>
+      <summary>First steps shown</summary>
+      <description>
+        Whether the first-steps card appears on Home or over the buddy list.
+        Breve sets this key when the welcome setup ends. It clears the key
+        when the user closes the card or completes every step.
+      </description>
+    </key>
+    <key name="color-scheme" type="s">
+      <choices>
+        <choice value="default"/>
+        <choice value="light"/>
+        <choice value="dark"/>
+      </choices>
+      <default>'default'</default>
+      <summary>Application color scheme</summary>
+      <description>
+        Whether to follow the system color scheme (default), or force a light
+        or dark appearance.
+      </description>
+    </key>
+    <key name="text-scale" type="d">
+      <default>1.0</default>
+      <range min="0.5" max="3.0"/>
+      <summary>Text zoom factor</summary>
+      <description>
+        Multiplier applied to all application text (1.0 is the system's native
+        size), so the message log and lists can be zoomed in or out.
+      </description>
+    </key>
+    <key name="line-width" type="s">
+      <choices>
+        <choice value="comfortable"/>
+        <choice value="wide"/>
+        <choice value="full"/>
+      </choices>
+      <default>'full'</default>
+      <summary>Line width in the message log</summary>
+      <description>
+        How far a message line runs before it wraps: comfortable (the theme's
+        reading width, about 66 characters), wide (about 90) or full (the full
+        width of the window). The bubble style keeps its own narrower limit.
+      </description>
+    </key>
+    <key name="picture-size" type="s">
+      <choices>
+        <choice value="small"/>
+        <choice value="medium"/>
+        <choice value="large"/>
+      </choices>
+      <default>'large'</default>
+      <summary>Display picture size</summary>
+      <description>
+        How large the display pictures in the identity band and the room
+        header are: small, medium or large.
+      </description>
+    </key>
+    <key name="ui-density" type="s">
+      <choices>
+        <choice value="dense"/>
+        <choice value="compact"/>
+        <choice value="comfortable"/>
+      </choices>
+      <default>'compact'</default>
+      <summary>User-interface density</summary>
+      <description>
+        Spacing between messages and list rows: dense, compact (the default)
+        or comfortable.
+      </description>
+    </key>
+    <key name="last-homeserver" type="s">
+      <default>''</default>
+      <summary>Last-used homeserver</summary>
+      <description>
+        The homeserver URL last entered on the sign-in form, used to prefill it
+        on the next launch. Empty until the first sign-in.
+      </description>
+    </key>
+    <key name="url-preview-encrypted" type="b">
+      <default>false</default>
+      <summary>Show link previews in encrypted rooms</summary>
+      <description>
+        When true, a link in an encrypted room also gets a preview. The
+        homeserver fetches the linked page, so it sees an address that the
+        encryption otherwise hides from it.
+      </description>
+    </key>
+    <key name="url-preview-enabled" type="b">
+      <default>true</default>
+      <summary>Show link previews</summary>
+      <description>
+        When true, messages containing a URL fetch an OpenGraph preview from the
+        homeserver and show it as a card. Turn it off for privacy or to save
+        bandwidth.
+      </description>
+    </key>
+    <key name="video-thumbnails-direct" type="b">
+      <default>false</default>
+      <summary>Fetch video thumbnails from the video site</summary>
+      <description>
+        When true, a YouTube or Vimeo link gets its thumbnail straight from that
+        site instead of from your homeserver. Off by default, because it sends
+        your IP address to the video site. It only matters when your homeserver
+        serves no link previews.
+      </description>
+    </key>
+    <key name="show-room-names-in-links" type="b">
+      <default>true</default>
+      <summary>Show room names in links</summary>
+      <description>
+        When true, a room link in a message shows the room's name instead of its
+        raw address. The address appears on hover.
+      </description>
+    </key>
+    <key name="show-people-names-in-links" type="b">
+      <default>true</default>
+      <summary>Show people's names in links</summary>
+      <description>
+        When true, a user link in a message shows the person's display name
+        instead of their raw ID. The ID appears on hover.
+      </description>
+    </key>
+    <key name="image-autoload-enabled" type="b">
+      <default>true</default>
+      <summary>Load images automatically</summary>
+      <description>
+        When true, image attachments are downloaded and shown inline. Turn it
+        off to save bandwidth on metered connections.
+      </description>
+    </key>
+    <key name="animation-autoplay" type="b">
+      <default>false</default>
+      <summary>Play animated images automatically</summary>
+      <description>
+        When true, an animated image in a conversation starts moving as soon as
+        it loads. When false, Breve shows the first frame and a play button.
+        The GIF picker and the sticker picker always animate.
+      </description>
+    </key>
+    <key name="animation-hover" type="b">
+      <default>false</default>
+      <summary>Play animated images on hover</summary>
+      <description>
+        When true, an animated image in a conversation moves only while the
+        pointer is over it. An image you started with its play button keeps
+        playing. If animated images play automatically, this key does nothing.
+      </description>
+    </key>
+    <key name="show-message-source" type="b">
+      <default>false</default>
+      <summary>Show message source</summary>
+      <description>
+        When true, a message's menu includes View Source, which shows the event
+        ID, the type and the raw JSON of the event.
+      </description>
+    </key>
+    <key name="image-reactions-enabled" type="b">
+      <default>false</default>
+      <summary>Send image reactions</summary>
+      <description>
+        When true, the reaction picker also offers stickers, GIF search and
+        image search, and the picture you choose becomes the reaction. A
+        reaction can't carry an encrypted file, so Breve sends the picture
+        without encryption. A client that doesn't show image reactions shows a
+        link instead.
+      </description>
+    </key>
+    <key name="send-read-receipts" type="b">
+      <default>true</default>
+      <summary>Send read receipts</summary>
+      <description>
+        When true, Breve marks messages as read so others can see you have read
+        them. When false, it sends only private read receipts: the homeserver
+        keeps the unread state, and other people see nothing.
+      </description>
+    </key>
+    <key name="follow-new-messages" type="b">
+      <default>true</default>
+      <summary>Stay at the newest message</summary>
+      <description>
+        When true, a conversation that shows its newest message scrolls down
+        for each new message, even in a tab that isn't selected. The "New
+        messages" line shows where you stopped reading. When false, another
+        person's message doesn't move the conversation, and a button shows the
+        new messages.
+      </description>
+    </key>
+    <key name="restore-read-position" type="b">
+      <default>true</default>
+      <summary>Start at the first unread message</summary>
+      <description>
+        When true, reopening a room with unread messages scrolls to the
+        "New messages" line instead of the newest message. Rooms with no unread
+        messages always open at the bottom.
+      </description>
+    </key>
+    <key name="send-typing-notifications" type="b">
+      <default>true</default>
+      <summary>Send typing notifications</summary>
+      <description>
+        When true, other people see when you're typing. When false, Breve sends
+        no typing notice.
+      </description>
+    </key>
+    <key name="send-on-enter" type="b">
+      <default>true</default>
+      <summary>Send messages with Enter</summary>
+      <description>
+        When true, Enter sends and Shift+Enter inserts a newline. When false,
+        Enter inserts a newline and Ctrl+Enter sends.
+      </description>
+    </key>
+    <key name="spellcheck-enabled" type="b">
+      <default>true</default>
+      <summary>Check spelling as you type</summary>
+      <description>
+        When true, the composer underlines misspelled words and offers
+        corrections in the right-click menu, using the system dictionaries.
+      </description>
+    </key>
+    <key name="composer-wysiwyg" type="b">
+      <default>false</default>
+      <summary>Show formatting as you type</summary>
+      <description>
+        When true, the composer renders its Markdown live: bold looks bold, a
+        quote looks like a quote, and the syntax markers fade. The text you
+        type is still Markdown, so the formatting toolbar and its shortcuts
+        work the same either way.
+      </description>
+    </key>
+    <key name="message-sound" type="b">
+      <default>false</default>
+      <summary>Play a sound for new messages</summary>
+      <description>
+        When true, Breve plays the desktop "new message" sound for messages that
+        notify, honoring per-room mute and focus, like a classic IM client.
+      </description>
+    </key>
+    <key name="sent-sound" type="b">
+      <default>false</default>
+      <summary>Play a sound for each message you send</summary>
+      <description>
+        When true, Breve plays the "message" sound of the desktop sound theme
+        when your own messages go out, like a classic IM client.
+      </description>
+    </key>
+    <key name="mention-sound" type="b">
+      <default>true</default>
+      <summary>Play a sound for a message that names you</summary>
+      <description>
+        When true, Breve plays the desktop "window attention" sound for a
+        message that names you or contains one of your keywords. It's a
+        different sound from a plain message, so you can tell the two apart
+        without looking.
+      </description>
+    </key>
+    <key name="invite-sound" type="b">
+      <default>false</default>
+      <summary>Play a sound for an invite</summary>
+      <description>
+        When true, Breve plays the desktop "message" sound when an invite to a
+        room or a space arrives.
+      </description>
+    </key>
+    <key name="call-notice" type="b">
+      <default>true</default>
+      <summary>Notify about calls in direct messages</summary>
+      <description>
+        When true and the other person in a direct message starts a call, Breve
+        shows one notification. Breve can't join a call yet, so the
+        notification says so.
+      </description>
+    </key>
+    <key name="call-sound" type="b">
+      <default>false</default>
+      <summary>Play a sound for calls in direct messages</summary>
+      <description>
+        When true, Breve plays the desktop "phone incoming call" sound with the
+        notification for a call in a direct message.
+      </description>
+    </key>
+    <key name="failure-sound" type="b">
+      <default>false</default>
+      <summary>Play a sound when a message fails to send</summary>
+      <description>
+        When true, Breve plays the desktop "dialog error" sound when a message
+        fails to send, so a failure isn't silent.
+      </description>
+    </key>
+    <key name="single-window" type="b">
+      <default>true</default>
+      <summary>Single-window mode</summary>
+      <description>
+        When true (the default), rooms open as tabs in a panel beside the
+        buddy list in one window. When false, each room opens in a separate
+        tabbed chat window.
+      </description>
+    </key>
+    <key name="keyboard-shortcuts" type="a{ss}">
+      <default>{}</default>
+      <summary>Custom keyboard shortcuts</summary>
+      <description>
+        A map of action name to the key that the user chose for it. An empty
+        key turns off the shortcut for that action. An action with no entry
+        keeps its default key.
+      </description>
+    </key>
+    <key name="room-chat-colour" type="a{ss}">
+      <default>{}</default>
+      <summary>Color of each conversation</summary>
+      <description>
+        A map of room ID to color ID, for a conversation that has its own
+        color. A room with no entry has the plain look.
+      </description>
+    </key>
+    <key name="room-background" type="a{ss}">
+      <default>{}</default>
+      <summary>Background picture of each conversation</summary>
+      <description>
+        A map of room ID to the path of a picture, for a conversation that has
+        its own background. Breve keeps its own copy of the file. A room with
+        no entry has no picture.
+      </description>
+    </key>
+    <key name="room-background-fit" type="a{ss}">
+      <default>{}</default>
+      <summary>How each conversation's background picture fits</summary>
+      <description>
+        A map of room ID to "fill", "fit" or "tile". A room with no entry
+        fills the pane with the picture.
+      </description>
+    </key>
+    <key name="room-background-veil" type="a{ss}">
+      <default>{}</default>
+      <summary>Whether a background picture has a veil</summary>
+      <description>
+        A map of room ID to "on" or "off". A veil is a wash of the window color
+        over the picture that keeps the text readable. A room with no entry has
+        the veil.
+      </description>
+    </key>
+    <key name="room-bot-ban" type="a{ss}">
+      <default>{}</default>
+      <summary>Ban bot of each conversation</summary>
+      <description>
+        A map of room ID to the settings of a moderation bot, as JSON text: the
+        command, the bot's room, the ban list and the default reason. A room
+        with no entry has no ban bot.
+      </description>
+    </key>
+    <key name="room-sound" type="a{ss}">
+      <default>{}</default>
+      <summary>Message sound of each conversation</summary>
+      <description>
+        A map of room ID to the name of a sound in the sound theme. Each entry
+        gives a conversation its own message sound. A sound set for a person
+        takes priority. A room with no entry plays the application's sound.
+      </description>
+    </key>
+    <key name="room-skin" type="a{ss}">
+      <default>{}</default>
+      <summary>Skin of each conversation</summary>
+      <description>
+        A map of room ID to skin ID, for a conversation that has its own skin.
+        A room with no entry follows the application's skin.
+      </description>
+    </key>
+    <key name="room-directory-width" type="i">
+      <default>0</default>
+      <summary>Join a Room window width</summary>
+      <description>The width the user gave the window. 0 means the default width.</description>
+    </key>
+    <key name="room-directory-height" type="i">
+      <default>0</default>
+      <summary>Join a Room window height</summary>
+      <description>The height the user gave the window. 0 means the default height.</description>
+    </key>
+    <key name="roster-width" type="i">
+      <default>460</default>
+      <range min="120" max="1200"/>
+      <summary>Buddy list width</summary>
+      <description>
+        The width of the buddy list column beside a docked conversation, in
+        pixels. The user sets it by dragging the divider.
+      </description>
+    </key>
+    <key name="sidebar-collapsed" type="b">
+      <default>false</default>
+      <summary>Collapse the buddy list to the icon rail</summary>
+      <description>
+        When true, and a conversation is docked beside the buddy list, the
+        buddy list collapses to the icon rail. The rail keeps the buddy list's
+        actions, the filters and the spaces. The toggle at the bottom of the
+        rail, Ctrl+Shift+B and dragging the divider set it. Breve reads
+        roster-fold. This key is kept as the older record beside it.
+      </description>
+    </key>
+    <key name="roster-hidden" type="b">
+      <default>false</default>
+      <summary>Hide the buddy list</summary>
+      <description>
+        When true, and a conversation is docked beside the buddy list, no part
+        of the buddy list shows, and the conversation fills the whole window.
+        This is the last stage of dragging the divider, past the icon rail. It
+        takes priority over sidebar-collapsed, which remembers the stage the
+        list returns to. Breve reads roster-fold. This key is kept as the
+        older record beside it.
+      </description>
+    </key>
+    <key name="roster-fold" type="s">
+      <default>''</default>
+      <summary>How much of the buddy list shows</summary>
+      <description>
+        The fold stage of the buddy list: "list" (the list beside the icon
+        rail), "names" (names only), "rail" (pictures only) or "away" (no
+        list). Dragging the divider steps through each stage that the pointer
+        passes. An empty value means the settings come from a build before this
+        key, so Breve reads sidebar-collapsed and roster-hidden once.
+      </description>
+    </key>
+    <key name="roster-layout" type="s">
+      <choices>
+        <choice value="sections"/>
+        <choice value="unified"/>
+        <choice value="tree"/>
+      </choices>
+      <default>'sections'</default>
+      <summary>Buddy list layout</summary>
+      <description>
+        How the conversation list is grouped. "sections" shows Direct Messages
+        and Rooms, and is the default. "unified" is one list in order of
+        activity. "tree" shows the spaces, each with its rooms, and each room
+        with its threads.
+      </description>
+    </key>
+    <key name="roster-sort" type="s">
+      <choices>
+        <choice value="activity"/>
+        <choice value="name"/>
+      </choices>
+      <default>'activity'</default>
+      <summary>Buddy list sort order</summary>
+      <description>
+        How conversations are ordered within the list: activity (most recently
+        active first, the default) or name (alphabetical).
+      </description>
+    </key>
+    <key name="chat-navigation" type="s">
+      <choices>
+        <choice value="tabs"/>
+        <choice value="roster"/>
+      </choices>
+      <default>'tabs'</default>
+      <summary>Chat navigation in single-window mode</summary>
+      <description>
+        How to switch between the open rooms of the docked chat panel in
+        single-window mode. "tabs" is the default and shows a tab bar over the
+        panel. "roster" hides the tab bar, and the buddy list switches the
+        rooms.
+      </description>
+    </key>
+    <key name="layout-preset" type="s">
+      <choices>
+        <choice value="plain"/>
+        <choice value="grouped"/>
+        <choice value="home"/>
+        <choice value="custom"/>
+      </choices>
+      <default>'home'</default>
+      <summary>Layout preset</summary>
+      <description>
+        How much navigation structure Breve shows. "plain" is the plain buddy
+        list. "grouped" adds Home, a rail you can arrange, a tab filter and a
+        list that fits the window. "home" opens on the Home overview. "custom"
+        means the switches no longer match a named preset.
+      </description>
+    </key>
+    <key name="home-surface" type="b">
+      <default>true</default>
+      <summary>Home surface</summary>
+      <description>An overview page that you can land on and return to.</description>
+    </key>
+    <key name="land-on-home" type="b">
+      <default>true</default>
+      <summary>Open Home at launch</summary>
+      <description>When true, Breve opens on Home instead of your last room.</description>
+    </key>
+    <key name="home-sort-waiting" type="s">
+      <choices>
+        <choice value="attention"/>
+        <choice value="activity"/>
+        <choice value="name"/>
+      </choices>
+      <default>'attention'</default>
+      <summary>Sort order of Home's catch-up page</summary>
+      <description>
+        How Home orders the conversations that are waiting: "attention" puts
+        mentions first, "activity" puts the most recent first, and "name" is
+        alphabetical.
+      </description>
+    </key>
+    <key name="group-rooms-by-space" type="b">
+      <default>false</default>
+      <summary>Group rooms by space</summary>
+      <description>
+        Show the conversation list as a tree of spaces. This key sets
+        roster-layout. If you turn it off, the list goes back to its previous
+        layout.
+      </description>
+    </key>
+    <key name="roster-layout-before-tree" type="s">
+      <default>''</default>
+      <summary>Layout before the spaces tree</summary>
+      <description>
+        The roster-layout in use before group-rooms-by-space switched to the
+        tree, so turning the toggle off again restores it. Empty means none.
+      </description>
+    </key>
+    <key name="spaces-reorder" type="b">
+      <default>true</default>
+      <summary>Reorder and pin spaces</summary>
+      <description>Drag the spaces on the rail to reorder them, pin favorites and mute the rest.</description>
+    </key>
+    <key name="tab-room-pictures" type="b">
+      <default>true</default>
+      <summary>Room pictures on tabs</summary>
+      <description>Each tab shows its room's picture, or the room's initials.</description>
+    </key>
+    <key name="tab-filter" type="b">
+      <default>true</default>
+      <summary>Filter open tabs</summary>
+      <description>With many rooms open, type to go to a tab.</description>
+    </key>
+    <key name="auto-scale-to-window" type="b">
+      <default>true</default>
+      <summary>Adapt to window size</summary>
+      <description>In a narrow window, Breve falls back toward the plain layout.</description>
+    </key>
+    <key name="skin" type="s">
+      <choices>
+        <choice value="breve"/>
+        <choice value="gnome"/>
+        <choice value="aero"/>
+        <choice value="soft"/>
+        <choice value="terminal"/>
+      </choices>
+      <default>'breve'</default>
+      <summary>Visual skin</summary>
+      <description>
+        The visual skin layered over the base theme: breve (the default), gnome
+        or aero. Gnome is the default GNOME look, with only the colors that
+        carry meaning. Aero puts the GNOME controls in glass, in the theme's
+        colors. The values soft and terminal come from older versions, and
+        Breve reads them as gnome and breve.
+      </description>
+    </key>
+    <key name="accent" type="s">
+      <default>'auto'</default>
+      <summary>Accent color</summary>
+      <description>
+        The accent color. "auto" follows the GNOME system accent. A named hue
+        (blue, teal, green, orange, pink or purple) or a #rrggbb value
+        overrides it.
+      </description>
+    </key>
+    <key name="font-family" type="s">
+      <default>'system'</default>
+      <summary>UI font family</summary>
+      <description>
+        The font family for the interface: a family name from the font
+        chooser, or system for the platform default. The old values atkinson,
+        sans, serif and mono still select their font stacks. Text size is
+        controlled separately.
+      </description>
+    </key>
+    <key name="emoji-font" type="s">
+      <default>''</default>
+      <summary>Emoji font family</summary>
+      <description>
+        The font family that draws emoji: empty for whatever the system picks.
+        The value is a family name, so it has no list of choices. The Settings
+        page offers the emoji fonts that the system has.
+      </description>
+    </key>
+    <key name="motion-enabled" type="b">
+      <default>true</default>
+      <summary>Interface motion</summary>
+      <description>
+        When true, the interface uses subtle transitions and animations. The
+        desktop's reduced-motion preference always takes precedence.
+      </description>
+    </key>
+    <key name="animate-avatars" type="b">
+      <default>true</default>
+      <summary>Animate pictures of people and rooms</summary>
+      <description>
+        When true, an animated picture of a person or a room moves. The
+        desktop's reduced-motion setting and low performance mode stop it
+        either way, and a stopped picture shows its first frame.
+      </description>
+    </key>
+    <key name="performance-mode" type="s">
+      <choices>
+        <choice value="automatic"/>
+        <choice value="on"/>
+        <choice value="off"/>
+      </choices>
+      <default>'automatic'</default>
+      <summary>Low performance mode</summary>
+      <description>
+        Low performance mode uses the plain skin, stops motion, shows no room
+        backgrounds and keeps smaller pictures in memory. "automatic", the
+        default, turns it on when the computer has two cores or fewer, less than
+        3.5 GiB of memory, or no graphics acceleration. "on" and "off" set it
+        directly.
+      </description>
+    </key>
+    <key name="wording" type="s">
+      <choices>
+        <choice value="matrix"/>
+        <choice value="discord"/>
+        <choice value="slack"/>
+        <choice value="classic"/>
+      </choices>
+      <default>'matrix'</default>
+      <summary>Words for Matrix things</summary>
+      <description>
+        The words the interface uses for rooms, spaces, direct messages and
+        homeservers. "matrix" uses the Matrix words. "discord" says channel,
+        server, DM and provider. "slack" says channel, workspace, DM and
+        provider. "classic" says chat room, group and private message. A change
+        applies at the next start, and only where the interface is in English.
+      </description>
+    </key>
+    <key name="message-style" type="s">
+      <choices>
+        <choice value="rows"/>
+        <choice value="warm"/>
+        <choice value="bubbles"/>
+        <choice value="irc"/>
+      </choices>
+      <default>'warm'</default>
+      <summary>Message display style</summary>
+      <description>
+        How the log shows messages. "rows" is compact rows. "warm", the
+        default, is a transcript like a classic messenger: the time on the left,
+        and a small picture and a color for each sender at the top of each run
+        of messages. "bubbles" is chat bubbles. "irc" is one line per message,
+        after a column with the time and the name.
+      </description>
+    </key>
+    <key name="tab-position" type="s">
+      <choices>
+        <choice value="top"/>
+        <choice value="bottom"/>
+      </choices>
+      <default>'top'</default>
+      <summary>Position of the tab strip</summary>
+      <description>
+        Where the strip of conversation tabs sits: at the top of the chat,
+        under the header (the default), or at the bottom, under the composer.
+      </description>
+    </key>
+    <key name="tab-tiny-after" type="i">
+      <range min="0" max="60"/>
+      <default>0</default>
+      <summary>Shrink tabs once this many are open</summary>
+      <description>
+        A tab strip that keeps every room title readable stops working past a
+        certain number of tabs. Past this count, the tabs shrink so that about
+        twice as many fit. The titles get shorter, and the icon, the unread
+        badge and the close button stay usable. 0 leaves the strip alone. A
+        value you haven't changed takes the theme's default.
+      </description>
+    </key>
+    <key name="tab-grouping" type="s">
+      <choices>
+        <choice value="single"/>
+        <choice value="by-space"/>
+        <choice value="floating"/>
+      </choices>
+      <default>'single'</default>
+      <summary>How new rooms open in windows</summary>
+      <description>
+        Where a room opens. "single" adds a tab to one window. "by-space" adds
+        a tab to a window for each space, so each space keeps its own tabs.
+        "floating" opens a window for each room.
+      </description>
+    </key>
+    <key name="mention-badge-when-muted" type="b">
+      <default>true</default>
+      <summary>Show mention badges in muted rooms</summary>
+      <description>
+        Muting a room silences it, but a message that names you directly is one
+        you don't want to miss. When true, a muted room with an unread mention
+        still shows a quiet indicator on its tab.
+      </description>
+    </key>
+    <key name="member-list-sections" type="b">
+      <default>true</default>
+      <summary>Group the member list</summary>
+      <description>
+        Split a room's member list into administrators, moderators and everyone
+        else, instead of one flat list. In a large room, a flat list is hard to
+        scan.
+      </description>
+    </key>
+    <key name="group-accounts-by-name" type="b">
+      <default>false</default>
+      <summary>Show accounts with the same name as one person</summary>
+      <description>
+        Many people bring more than one account into a room. When true, two
+        accounts with the same display name in a room show as one person. They
+        get one member row, which expands to each account, and one name and one
+        color in the log. A display name isn't unique and nobody owns one, so
+        this key is off until you turn it on, and each message still says which
+        account sent it.
+      </description>
+    </key>
+    <key name="account-beside-name" type="b">
+      <default>false</default>
+      <summary>Show the account beside the name</summary>
+      <description>
+        When a person has more than one account, each message says which account
+        wrote it. When false, the account shows on hover: point at the name to
+        see the full user ID. When true, the account also shows beside the name,
+        so you can read it without pointing.
+      </description>
+    </key>
+    <key name="account-groups" type="as">
+      <default>[]</default>
+      <summary>Accounts you linked as one person</summary>
+      <description>
+        One entry for each person, holding the user IDs of their accounts
+        separated by spaces. The first ID in an entry names the person. These
+        links apply whatever the display names say, and they stay on this
+        device.
+      </description>
+    </key>
+    <key name="accounts-kept-apart" type="as">
+      <default>[]</default>
+      <summary>Accounts to keep apart</summary>
+      <description>
+        The user IDs that never join a person. An account on this list shows on
+        its own, whatever a display name or a link says. So one action always
+        undoes a group you didn't want.
+      </description>
+    </key>
+    <key name="roster-identity-colour" type="b">
+      <default>false</default>
+      <summary>Show identity colors in the buddy list</summary>
+      <description>
+        Show each person's name color and each space's color in the buddy list,
+        as a ring around the picture. A person then has one color in the buddy
+        list, on the tab and in the log. A value you haven't changed follows the
+        theme.
+      </description>
+    </key>
+    <key name="own-messages-on-right" type="b">
+      <default>true</default>
+      <summary>Place your own messages on the right</summary>
+      <description>
+        In bubble style, show your own messages on the right, as in most
+        messengers. When false, everyone's messages share one left column,
+        told apart by sender color alone.
+      </description>
+    </key>
+    <key name="video-volume" type="d">
+      <default>1.0</default>
+      <range min="0.0" max="1.0"/>
+      <summary>Video volume</summary>
+      <description>
+        The volume of the video player, from 0 to 1. A change in one video
+        applies to the next video.
+      </description>
+    </key>
+    <key name="viewer-details" type="b">
+      <default>false</default>
+      <summary>Show details in the viewer</summary>
+      <description>
+        When true, the picture viewer shows the details of each picture and
+        video in a pane at its side.
+      </description>
+    </key>
+    <key name="room-text-scale" type="a{sd}">
+      <default>{}</default>
+      <summary>Per-room text zoom</summary>
+      <description>
+        Maps a room ID to a text-zoom multiplier, relative to the app-wide text
+        size, set with Ctrl +/-/0 in that room. Rooms with no entry follow the
+        app-wide size.
+      </description>
+    </key>
+    <key name="room-show-technical" type="a{sb}">
+      <default>{}</default>
+      <summary>Whether each room shows its room events in full</summary>
+      <description>
+        Maps a room ID to true (the room shows every room event in full) or
+        false (the room-show keys for each kind decide). A room with no entry
+        follows show-technical-events. In an open room, the arrow above a run of
+        room events writes false.
+      </description>
+    </key>
+    <key name="room-show-joins" type="a{ss}">
+      <default>{}</default>
+      <summary>Whether each room shows joins</summary>
+      <description>
+        Maps a room ID to show or hide, for a person who joins the room.
+        A room with no entry follows show-joins.
+      </description>
+    </key>
+    <key name="room-show-leaves" type="a{ss}">
+      <default>{}</default>
+      <summary>Whether each room shows departures</summary>
+      <description>
+        Maps a room ID to show or hide, for a person who leaves the room or is removed.
+        A room with no entry follows show-leaves.
+      </description>
+    </key>
+    <key name="room-show-invites" type="a{ss}">
+      <default>{}</default>
+      <summary>Whether each room shows invites</summary>
+      <description>
+        Maps a room ID to show or hide, for an invite or a request to join.
+        A room with no entry follows show-invites.
+      </description>
+    </key>
+    <key name="room-show-bans" type="a{ss}">
+      <default>{}</default>
+      <summary>Whether each room shows bans</summary>
+      <description>
+        Maps a room ID to show or hide, for a ban or the end of a ban.
+        A room with no entry follows show-bans.
+      </description>
+    </key>
+    <key name="room-show-profile-changes" type="a{ss}">
+      <default>{}</default>
+      <summary>Whether each room shows name and picture changes</summary>
+      <description>
+        Maps a room ID to show or hide, for a change to a person's name or picture.
+        A room with no entry follows show-profile-changes.
+      </description>
+    </key>
+    <key name="room-show-other-room-events" type="a{ss}">
+      <default>{}</default>
+      <summary>Whether each room shows other room events</summary>
+      <description>
+        Maps a room ID to show or hide, for other room state, such as the topic or a widget.
+        A room with no entry follows show-other-room-events.
+      </description>
+    </key>
+    <key name="verified-devices-only" type="b">
+      <default>false</default>
+      <summary>Send room keys only to verified devices</summary>
+      <description>
+        When true, this client gives the keys of an encrypted room only to the
+        devices that you verified. A device that you didn't verify can't read
+        your new messages. The client reads this key when it starts, so a
+        change takes effect at the next start.
+      </description>
+    </key>
+    <key name="dehydrated-device-user" type="s">
+      <default>''</default>
+      <summary>Account with a dehydrated device on this device</summary>
+      <description>
+        The user ID of the account that turned on Receive Messages While Signed
+        Out here. The homeserver keeps a device for that account. An empty value
+        means the feature is off, and so does a sign-in as another user.
+      </description>
+    </key>
+    <key name="no-well-known-lookup" type="b">
+      <default>false</default>
+      <summary>Skip the well-known lookup for your domain</summary>
+      <description>
+        When true, this client makes no request to /.well-known/matrix/client on
+        your domain after it signs in. The homeserver is already known by then.
+        This stops the lookups for a map tile server and a call transport.
+      </description>
+    </key>
+
+    <key name="room-events-count-as-unread" type="b">
+      <default>false</default>
+      <summary>Count room events as unread</summary>
+      <description>
+        When true, a membership change or other room change counts toward the
+        unread badge, as the homeserver reports it. When false, the badge
+        counts only messages.
+      </description>
+    </key>
+
+    <key name="show-joins" type="b">
+      <default>false</default>
+      <summary>Show joins in the conversation</summary>
+      <description>
+        When true, a person joining the room shows in the log instead of
+        folding into the room events.
+      </description>
+    </key>
+
+    <key name="show-leaves" type="b">
+      <default>false</default>
+      <summary>Show departures in the conversation</summary>
+      <description>
+        When true, a person who leaves the room or is removed from it shows in
+        the log instead of folding into the room events.
+      </description>
+    </key>
+
+    <key name="show-invites" type="b">
+      <default>false</default>
+      <summary>Show invites in the conversation</summary>
+      <description>
+        When true, an invite and a request to join show in the log instead of
+        folding into the room events.
+      </description>
+    </key>
+
+    <key name="show-bans" type="b">
+      <default>false</default>
+      <summary>Show bans in the conversation</summary>
+      <description>
+        When true, a ban and the lifting of one show in the log instead of
+        folding into the room events.
+      </description>
+    </key>
+
+    <key name="show-profile-changes" type="b">
+      <default>false</default>
+      <summary>Show name and picture changes in the conversation</summary>
+      <description>
+        When true, a person changing their name or their picture shows in the
+        log instead of folding into the room events.
+      </description>
+    </key>
+
+    <key name="show-other-room-events" type="b">
+      <default>false</default>
+      <summary>Show other room events in the conversation</summary>
+      <description>
+        When true, other room state, such as the topic or a widget, shows in the
+        log. When false, it folds into the room events.
+      </description>
+    </key>
+
+    <key name="fold-room-events" type="b">
+      <default>true</default>
+      <summary>Fold room events in the conversation</summary>
+      <description>
+        When true, membership and other room-state events count as room events,
+        and the setting for each kind decides which ones the log shows. Two or
+        more visible room events in a row fold into one summary line, such as
+        "12 people joined · 3 people left". An arrow expands the run. When
+        false, each one is its own line in the log.
+      </description>
+    </key>
+  </schema>
+</schemalist>

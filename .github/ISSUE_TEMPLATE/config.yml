@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+blank_issues_enabled: false
+contact_links:
+  - name: Ask in the Matrix room
+    url: https://matrix.to/#/%23breve:mozilla.org
+    about: Questions and help with Breve.
+  - name: Report a security problem
+    url: https://github.com/ceearrbee/Breve/security/advisories/new
+    about: Report it in private, not here.

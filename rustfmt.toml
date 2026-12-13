@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Stable-only options so `cargo fmt --check` works on the pinned stable toolchain.
+
+edition = "2021"
+max_width = 100
+newline_style = "Unix"
+use_field_init_shorthand = true
+use_try_shorthand = true

@@ -25,7 +25,7 @@
 
     <p>You can override the default for any room under <gui>Notify me about</gui>
     on its <gui>Notifications</gui> page in Room Settings, or set every room in
-    a space at once via <gui>Notifications for Its Rooms</gui> in the space's
+    a space at once via <gui>Room Notifications</gui> in the space's
     menu.</p>
 
     <p>Below the main switches, individual toggles control invites, calls,
@@ -70,7 +70,7 @@
     mentions (on by default), new messages, invites, direct message calls, sent
     messages, and failed sends. You can also set a sound for one person on
     their profile's <gui>Notes</gui> page, or a room <gui>Message sound</gui> in
-    Room Settings (person sounds take priority; both stay on this device).</p>
+    Room Settings (person sounds take priority). Both stay on this device.</p>
 
     <p>When GNOME's <gui>Do Not Disturb</gui> is active, Breve silences incoming
     sounds while keeping sent and failed-send sounds. (In the Flatpak, sandbox

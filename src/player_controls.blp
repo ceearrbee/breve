@@ -1,0 +1,134 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// The video player's control bar: play, time, position, volume and the viewer button.
+// `src/player/controls.rs` reads and updates it. Clicking a part of the bar doesn't take focus, so
+// only the keyboard keeps it on screen.
+template $PlayerControls: Adw.Bin {
+  valign: end;
+
+  Gtk.Revealer revealer {
+    transition-type: crossfade;
+    reveal-child: true;
+    valign: end;
+
+    Gtk.Box bar {
+      orientation: horizontal;
+      spacing: 4;
+
+      styles [
+        "toolbar",
+        "osd",
+        "video-controls",
+      ]
+
+      Gtk.Button play {
+        icon-name: "media-playback-start-symbolic";
+        focus-on-click: false;
+        tooltip-text: _("Play");
+
+        accessibility {
+          label: _("Play");
+        }
+
+        styles [
+          "flat",
+        ]
+      }
+
+      Gtk.Label time {
+        styles [
+          "numeric",
+          "caption",
+        ]
+      }
+
+      Gtk.Scale seek {
+        orientation: horizontal;
+        hexpand: true;
+        draw-value: false;
+        focus-on-click: false;
+
+        adjustment: Gtk.Adjustment {
+          lower: 0;
+          upper: 1;
+          step-increment: 5000000;
+          page-increment: 30000000;
+        };
+
+        accessibility {
+          label: _("Position");
+        }
+      }
+
+      Gtk.MenuButton sound {
+        icon-name: "audio-volume-high-symbolic";
+        focus-on-click: false;
+        tooltip-text: _("Sound");
+
+        accessibility {
+          label: _("Sound");
+        }
+
+        styles [
+          "flat",
+        ]
+
+        popover: Gtk.Popover {
+          child: Gtk.Box {
+            orientation: horizontal;
+            spacing: 6;
+
+            Gtk.ToggleButton sound_off {
+              icon-name: "audio-volume-muted-symbolic";
+              tooltip-text: _("Sound off");
+
+              accessibility {
+                label: _("Sound Off");
+              }
+
+              styles [
+                "flat",
+              ]
+            }
+
+            Gtk.Scale level {
+              orientation: horizontal;
+              draw-value: false;
+              hexpand: true;
+              width-request: 140;
+
+              adjustment: Gtk.Adjustment {
+                lower: 0;
+                upper: 1;
+                step-increment: 0.05;
+              };
+
+              accessibility {
+                label: _("Sound level");
+              }
+            }
+          };
+        };
+      }
+
+      Gtk.Button enlarge {
+        icon-name: "view-fullscreen-symbolic";
+        visible: false;
+        focus-on-click: false;
+        tooltip-text: _("Open in the viewer");
+
+        accessibility {
+          label: _("Open in the viewer");
+        }
+
+        styles [
+          "flat",
+        ]
+      }
+    }
+  }
+}

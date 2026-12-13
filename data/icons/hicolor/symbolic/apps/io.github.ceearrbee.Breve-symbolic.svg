@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+  <!-- The symbolic icon of Breve: two windows, the one in front with a buddy list. -->
+  <path fill="#2e3436" d="M6.5 0A1.5 1.5 0 0 0 5 1.5V4h1.5V3H14v5h-1v1.5h1.5A1.5 1.5 0 0 0 16 8V1.5A1.5 1.5 0 0 0 14.5 0zm-5 5A1.5 1.5 0 0 0 0 6.5v8A1.5 1.5 0 0 0 1.5 16h9a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 10.5 5zm0 3h9v6.5h-9zM3 9.5v1.5h1.5V9.5zm2.5.25v1h4v-1zM3 12.25v1.5h1.5v-1.5zm2.5.25v1h3v-1z"/>
+</svg>

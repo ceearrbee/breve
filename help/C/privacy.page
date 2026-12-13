@@ -25,7 +25,7 @@
     <p>Logs never include message content or credentials, so they're safe to
     attach to bug reports. Setting <code>BREVE_LOG_UNSAFE=1</code> prints raw
     Matrix SDK output (which can include media URLs and session IDs) for
-    debugging; review it before sharing anywhere.</p>
+    debugging. Review it before sharing anywhere.</p>
   </section>
 
   <section id="device-local">
@@ -65,15 +65,15 @@
       the video site (exposing your IP address) if <gui>Fetch video thumbnails
       from the video site</gui> is on.</p></item>
       <item><p>Clipboard room links: when Join a Room opens, Breve checks if the
-      clipboard holds a Matrix room address and looks up only that room; all
+      clipboard holds a Matrix room address and looks up only that room. All
       other clipboard text stays local.</p></item>
       <item><p>Problem reports: Breve copies the report and opens the issue
-      tracker in your browser; nothing is sent until you paste and submit.</p></item>
+      tracker in your browser. Nothing is sent until you paste and submit.</p></item>
       <item><p>Image reactions: sent unencrypted even in encrypted rooms (off
       until you enable <gui>Send image reactions</gui>).</p></item>
-      <item><p>Update checks: AppImage, standalone Flatpak, and APK builds
-      perform an anonymous hourly version check for a small text file on Breve's
-      website (toggle <gui>Tell me about a new version</gui> under General in
+      <item><p>Update checks: AppImage and standalone Flatpak builds
+      perform an anonymous hourly version check for a small text file on
+      Breve's GitHub releases page (toggle <gui>Notify about new versions</gui> under General in
       Settings).</p></item>
     </list>
 

@@ -1,0 +1,147 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Runs only by hand (gh workflow run nightly.yml). The stable-lints job runs clippy
+# and rustfmt from the newest stable without failing the run, so new lints show
+# up before rust-toolchain.toml moves. The Flatpak builds with no network from
+# build-aux/flatpak/cargo-sources.json, so a sources file that fell behind
+# Cargo.lock fails here instead of at a release.
+
+name: Extra checks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: true
+
+jobs:
+  stable-lints:
+    runs-on: ubuntu-24.04
+    container: registry.fedoraproject.org/fedora:43
+    continue-on-error: true
+    env:
+      CARGO_HOME: /github/home/.cargo
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      RUSTUP_TOOLCHAIN: stable
+    steps:
+      - name: Install the system packages
+        run: >
+          dnf -y install --setopt=install_weak_deps=False
+          git gcc gcc-c++ make perl curl findutils
+          meson ninja-build pkgconf-pkg-config just
+          gtk4-devel libadwaita-devel gtksourceview5-devel libspelling-devel libseccomp-devel
+          enchant2-devel webkitgtk6.0-devel
+          gstreamer1-devel gstreamer1-plugins-base-devel
+          blueprint-compiler gettext desktop-file-utils
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+
+      - name: Build
+        run: just build
+
+      - name: rustfmt and clippy of the newest stable
+        run: |
+          rustc --version
+          just fmt-check
+          just clippy
+
+  flatpak:
+    runs-on: ubuntu-24.04
+    # flatpak-builder runs each step in bubblewrap, which needs the privileges.
+    container:
+      image: registry.fedoraproject.org/fedora:43
+      options: --privileged
+    steps:
+      - name: Install flatpak-builder
+        run: dnf -y install --setopt=install_weak_deps=False git flatpak flatpak-builder
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Add Flathub
+        run: flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+      # The manifest of the working tree. A checkout has no key file, so
+      # the build bakes no key.
+      - name: Build the Flatpak with no network for cargo
+        run: >
+          flatpak-builder --user --force-clean --disable-rofiles-fuse
+          --install-deps-from=flathub --repo=_flatpak-repo _flatpak-build
+          build-aux/flatpak/io.github.ceearrbee.Breve.json
+
+      - name: Make the bundle
+        run: >
+          flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
+          _flatpak-repo Breve.flatpak io.github.ceearrbee.Breve master
+
+  # The tests against a real homeserver: the Synapse of Fedora in the same
+  # container, with open registration and high rate limits.
+  integration:
+    runs-on: ubuntu-24.04
+    container: registry.fedoraproject.org/fedora:43
+    env:
+      CARGO_HOME: /github/home/.cargo
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      # Four rustc at once ran out of the 16 GB of the runner: the kernel
+      # killed the rustc of the test crate, or the runner stopped answering.
+      CARGO_BUILD_JOBS: "2"
+      BREVE_TEST_HOMESERVER: http://localhost:8008
+    steps:
+      - name: Install the system packages
+        run: >
+          dnf -y install --setopt=install_weak_deps=False
+          git gcc gcc-c++ make perl curl findutils
+          meson ninja-build pkgconf-pkg-config just
+          gtk4-devel libadwaita-devel gtksourceview5-devel libspelling-devel libseccomp-devel
+          enchant2-devel webkitgtk6.0-devel
+          gstreamer1-devel gstreamer1-plugins-base-devel
+          blueprint-compiler gettext desktop-file-utils matrix-synapse
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          # rust-toolchain.toml
+          toolchain: 1.98.1
+
+      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+        with:
+          tool: cargo-nextest
+
+      - name: Start Synapse
+        run: |
+          mkdir -p /tmp/synapse
+          cd /tmp/synapse
+          python3 -m synapse.app.homeserver --server-name localhost \
+            --config-path homeserver.yaml --generate-config --report-stats=no
+          cat >> homeserver.yaml <<'YAML'
+          enable_registration: true
+          enable_registration_without_verification: true
+          rc_message: {per_second: 1000, burst_count: 1000}
+          rc_registration: {per_second: 1000, burst_count: 1000}
+          rc_login: {address: {per_second: 1000, burst_count: 1000}, account: {per_second: 1000, burst_count: 1000}}
+          rc_joins: {local: {per_second: 1000, burst_count: 1000}, remote: {per_second: 1000, burst_count: 1000}}
+          rc_invites: {per_room: {per_second: 1000, burst_count: 1000}, per_user: {per_second: 1000, burst_count: 1000}}
+          YAML
+          python3 -m synapse.app.homeserver --config-path homeserver.yaml --daemonize
+          for i in $(seq 60); do
+            curl -fs http://localhost:8008/_matrix/client/versions && exit 0
+            sleep 1
+          done
+          exit 1
+
+      - name: Build
+        run: just build
+
+      - name: Test against Synapse
+        run: cargo nextest run --all-features -E 'test(/integration_/)'

@@ -37,16 +37,16 @@
 
     <terms>
       <item>
-        <title><gui>Open your conversations again</gui></title>
+        <title><gui>Reopen previous conversations</gui></title>
         <p>Reopens the tabs and windows from your previous session on launch.</p>
       </item>
       <item>
-        <title><gui>Open Home</gui></title>
+        <title><gui>Start on Home</gui></title>
         <p>Starts on Home when using the Home layout (otherwise opens your last
         active conversation).</p>
       </item>
       <item>
-        <title><gui>After you close the buddy list</gui></title>
+        <title><gui>When closing the main window</gui></title>
         <p>Choose <gui>Ask</gui>, <gui>Run in the background</gui> (keeps
         syncing and notifying), or <gui>Quit</gui>.</p>
       </item>
@@ -63,11 +63,11 @@
 
     <section id="updates">
       <title>Updates</title>
-      <p>Shown on the AppImage, standalone Flatpak, and APK builds:</p>
+      <p>Shown on the AppImage and standalone Flatpak builds:</p>
 
     <terms>
       <item>
-        <title><gui>Tell me about a new version</gui></title>
+        <title><gui>Notify about new versions</gui></title>
         <p>Checks hourly for new releases (on by default) and adds a menu item
         and notification with a download link (see
         <link xref="troubleshooting#update-notice"/>).</p>
@@ -102,19 +102,19 @@
       </item>
       <item>
         <title><gui>Emoji font</gui></title>
-        <p>Choose among installed system emoji fonts (hidden if only one is
+        <p>Choose among installed system emoji fonts (hidden if none is
         installed).</p>
       </item>
       <item>
         <title><gui>Interface motion</gui></title>
-        <p>Controls UI animations (on by default; system reduced motion always
-        overrides).</p>
+        <p>Controls UI animations (on by default). The system reduced motion setting
+        always wins.</p>
       </item>
       <item>
         <title><gui>Autoplay animated media</gui></title>
-        <p>Plays animated GIF/WebP pictures automatically (on by default;
-        paused by reduced motion or low performance mode; see
-        <link xref="appearance#moving-pictures">Pictures that move</link>).</p>
+        <p>Plays animated avatars and room pictures (on by default).
+        Reduced motion and low performance mode pause them. See
+        <link xref="appearance#moving-pictures">Animated pictures</link>.</p>
       </item>
       <item>
         <title><gui>Low performance mode</gui></title>
@@ -127,7 +127,8 @@
       </item>
       <item>
         <title><gui>Interface size</gui></title>
-        <p>Scales the entire interface in five sizes from 75% to 300%.</p>
+        <p>Scales the entire interface from 50% to 300% in steps of 10%. The
+        menu beside it offers 75%, 100%, 150%, 200% and 300%.</p>
       </item>
       <item>
         <title><gui>Density</gui></title>
@@ -196,7 +197,7 @@
         <p>Drag spaces on the icon rail, pin favorites, and mute others.</p>
       </item>
       <item>
-        <title><gui>Show only the names in a narrow window</gui></title>
+        <title><gui>Show names only in narrow windows</gui></title>
         <p>Compacts the buddy list to names only when the window is narrow.</p>
       </item>
       <item>
@@ -229,7 +230,7 @@
       <item>
         <title><gui>Show accounts with the same name as one person</gui></title>
         <p>Combines exact matching display names in the member list (off by
-        default; see <link xref="people#same-name"/>).</p>
+        default). See <link xref="people#same-name"/>.</p>
       </item>
       <item>
         <title><gui>Show the account beside the name</gui></title>
@@ -269,7 +270,7 @@
         (on by default).</p>
       </item>
       <item>
-        <title><gui>Show pictures of senders</gui></title>
+        <title><gui>Show sender pictures</gui></title>
         <p>Includes the sender's picture on notifications (on by default).</p>
       </item>
       <item>
@@ -287,8 +288,8 @@
       </item>
       <item>
         <title><gui>Show message text in Windows notifications</gui></title>
-        <p>WSL only (off by default, because Windows may log notification text;
-        see <link xref="troubleshooting"/>).</p>
+        <p>WSL only (off by default, because Windows may log notification text).
+        See <link xref="troubleshooting"/>.</p>
       </item>
       <item>
         <title><gui>Direct messages</gui> and <gui>Rooms</gui></title>
@@ -320,7 +321,7 @@
     <terms>
       <item>
         <title><gui>Stay at the newest message</gui></title>
-        <p>Auto-scrolls when at the bottom of a chat (on by default; pauses
+        <p>Auto-scrolls when at the bottom of a chat (on by default, pauses
         when you scroll up, and moves the <gui>New messages</gui> line when you
         switch away).</p>
       </item>
@@ -330,7 +331,7 @@
         default).</p>
       </item>
       <item>
-        <title><gui>Get images automatically</gui></title>
+        <title><gui>Show images automatically</gui></title>
         <p>Loads images inline instead of requiring a click.</p>
       </item>
       <item>
@@ -338,7 +339,7 @@
         <p>Auto-plays GIFs in the timeline.</p>
       </item>
       <item>
-        <title><gui>Play an animated image under the pointer</gui></title>
+        <title><gui>Play animated images on hover</gui></title>
         <p>Plays GIFs on hover when autoplay is off.</p>
       </item>
       <item>
@@ -390,12 +391,12 @@
         settings</gui> (plus search/GIF provider choices, excluding fonts,
         window mode/width, low performance mode, close behavior, privacy
         toggles, and secrets) through your homeserver using per-key timestamps
-        (off by default; keep device clocks accurate).</p>
+        (off by default). Keep device clocks accurate.</p>
       </item>
       <item>
         <title><gui>Send image reactions</gui></title>
-        <p>Allows reacting with stickers, GIFs, or web images (sent unencrypted;
-        off by default).</p>
+        <p>Allows reacting with stickers, GIFs, or web images (off by default).
+        These reactions are sent unencrypted.</p>
       </item>
       <item>
         <title><gui>Show media</gui></title>
@@ -415,7 +416,7 @@
         <p>Off by default, because your homeserver sees the linked URLs.</p>
       </item>
       <item>
-        <title><gui>Read your domain's settings file</gui></title>
+        <title><gui>Look up your domain's .well-known settings</gui></title>
         <p>Reads your domain's well-known configuration for map and call link
         defaults.</p>
       </item>
@@ -426,7 +427,7 @@
       </item>
       <item>
         <title><gui>Fetch video thumbnails from the video site</gui></title>
-        <p>Off by default; turning it on fetches thumbnails directly from
+        <p>Off by default. Turning it on fetches thumbnails directly from
         YouTube/Vimeo instead of your homeserver.</p>
       </item>
       <item>
@@ -435,7 +436,7 @@
         <p>Manage per-site widget permissions (see <link xref="panels#widgets"/>).</p>
       </item>
       <item>
-        <title><gui>GIF provider</gui>, API key, <gui>Test the key</gui>, and
+        <title><gui>GIF provider</gui>, API key, <gui>Test key</gui>, and
         <gui>Get a free key</gui></title>
         <p>Configure KLIPY or GIPHY (see <link xref="composer#gif-key"/>).</p>
       </item>
@@ -464,7 +465,7 @@
     transfer your appearance, behavior, and search/GIF provider choices (without
     privacy toggles, consents, or bot settings).</p>
 
-    <p><gui>Reset to Defaults</gui> restores those same settings and your
+    <p><gui>Reset to defaults</gui> restores those same settings and your
     keyboard shortcuts without touching your account, conversations, privacy
     settings, or per-room overrides. When <gui>Sync settings</gui> is on, you
     can reset <gui>This Device</gui> or <gui>All Devices</gui>.</p>

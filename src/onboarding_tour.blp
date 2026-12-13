@@ -1,0 +1,124 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// The Feature Guide: a grouped chapter sidebar beside a stack of pages, with a progress bar and
+// navigation buttons in the bottom bar.
+template $OnboardingTour: Adw.Dialog {
+  title: _("Feature Guide");
+  content-width: 920;
+  content-height: 640;
+
+  Adw.Breakpoint {
+    condition ("max-width: 640sp")
+
+    setters {
+      split.collapsed: true;
+    }
+  }
+
+  child: Adw.NavigationSplitView split {
+    min-sidebar-width: 220;
+    max-sidebar-width: 260;
+
+    sidebar: Adw.NavigationPage {
+      title: _("Chapters");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {
+          show-end-title-buttons: false;
+        }
+
+        content: Gtk.ScrolledWindow {
+          hscrollbar-policy: never;
+
+          child: Gtk.ListBox chapter_list {
+            selection-mode: single;
+
+            styles [
+              "navigation-sidebar",
+            ]
+          };
+        };
+      };
+    };
+
+    content: Adw.NavigationPage content_page {
+      title: _("Feature Guide");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {
+          title-widget: Adw.WindowTitle page_title {
+            title: _("Feature Guide");
+          };
+        }
+
+        content: Gtk.Stack pages {
+          vexpand: true;
+          vhomogeneous: false;
+          transition-type: crossfade;
+        };
+
+        [bottom]
+        Gtk.CenterBox {
+          margin-start: 12;
+          margin-end: 12;
+          margin-top: 6;
+          margin-bottom: 12;
+
+          start-widget: Gtk.Button skip_button {
+            label: _("Skip");
+            valign: center;
+
+            styles [
+              "flat",
+            ]
+          };
+
+          center-widget: Gtk.Box {
+            orientation: vertical;
+            spacing: 4;
+            valign: center;
+            width-request: 180;
+
+            Gtk.Label progress_label {
+              styles [
+                "caption",
+                "dim-label",
+                "numeric",
+              ]
+            }
+
+            Gtk.ProgressBar progress_bar {}
+          };
+
+          end-widget: Gtk.Box {
+            spacing: 6;
+            valign: center;
+
+            Gtk.Button back_button {
+              label: _("Back");
+              sensitive: false;
+
+              styles [
+                "flat",
+              ]
+            }
+
+            Gtk.Button next_button {
+              label: _("Next");
+
+              styles [
+                "suggested-action",
+              ]
+            }
+          };
+        }
+      };
+    };
+  };
+}

@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+option(
+  'profile',
+  type: 'combo',
+  choices: ['default', 'development'],
+  value: 'default',
+  description: 'Build profile: development builds an unoptimized debug binary',
+)
+
+option(
+  'web-embed',
+  type: 'feature',
+  value: 'auto',
+  description: 'Play a YouTube or Vimeo link in the conversation, through WebKitGTK 6',
+)
+
+option(
+  'bake-gif-keys',
+  type: 'boolean',
+  value: false,
+  description: 'Bake the GIF keys of KLIPY_API_KEY or .klipy and GIPHY_API_KEY or .giphy into the binary, sealed (build.rs). A key of the user replaces it.',
+)
+
+option(
+  'test-keyring',
+  type: 'boolean',
+  value: false,
+  description: 'Read BREVE_KEYRING_FILE, a keyring file with a fixed password, on systems with no Secret Service. Test builds only.',
+)
+
+option(
+  'update-notice',
+  type: 'combo',
+  choices: ['none', 'appimage', 'flatpak'],
+  value: 'none',
+  description: 'The published package this build is. It checks each hour for a newer build of that package. Flathub and a build from source leave it at none.',
+)

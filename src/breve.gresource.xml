@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<gresources>
+  <gresource prefix="/io/github/ceearrbee/Breve/">
+    <file compressed="true" preprocess="xml-stripblanks">chat.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">chat_row.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">chat_row_extras.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">chat_window.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">room_tab.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">space_view.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">login.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">members.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">member_row.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">room_settings.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">room_directory.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">preferences.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">account_settings.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">security.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">verification.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">roster.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">roster_row.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">home.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">home_feed_row.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">onboarding_tour.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">onboarding_setup.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">invite_row.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">room_files.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">room_widgets.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">quick_switcher.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">widget_form.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">profile_identity.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">player_controls.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">thread_list.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">thread_list_row.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">window.ui</file>
+    <!-- Bundled Adwaita symbolic icons: rendered from the app resource path
+         so the UI never depends on the host icon theme shipping them. -->
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/application-x-addon-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/applications-graphics-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/audio-headset-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/audio-input-microphone-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/audio-volume-high-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/audio-volume-low-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/audio-volume-medium-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/audio-volume-muted-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/audio-x-generic-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/avatar-default-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/breve-conversation-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/breve-crop-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/breve-requests-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/breve-send-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/breve-threads-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/call-start-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/channel-secure-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/chat-message-new-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/checkbox-checked-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/color-select-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/computer-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/contact-new-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/dialog-information-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/dialog-password-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/dialog-question-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/dialog-warning-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/document-edit-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/document-open-recent-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/document-open-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/document-save-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/edit-clear-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/edit-copy-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/edit-delete-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/edit-find-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/emblem-system-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/face-laugh-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/face-smile-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/find-location-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/folder-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/format-indent-more-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/format-text-bold-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/format-text-italic-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/format-text-rich-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/format-text-strikethrough-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/format-text-underline-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/go-bottom-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/go-jump-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/go-next-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/go-previous-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/go-up-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/help-about-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/help-browser-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/image-missing-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/image-x-generic-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/input-keyboard-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/insert-link-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/list-add-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/list-remove-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/mail-attachment-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/mail-read-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/mail-reply-all-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/mail-reply-sender-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/mail-send-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/mail-unread-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/mark-location-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/media-playback-pause-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/media-playback-start-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/media-playback-stop-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/media-record-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/network-cellular-acquiring-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/non-starred-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/notifications-disabled-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/object-select-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/open-menu-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/preferences-desktop-appearance-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/preferences-system-notifications-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/preferences-system-privacy-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/preferences-system-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/process-stop-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/security-high-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/security-low-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/security-medium-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/sidebar-show-right-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/sidebar-show-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/software-update-available-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/starred-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/system-lock-screen-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/system-log-out-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/system-search-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/system-users-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/text-x-generic-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/user-home-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/user-trash-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/video-x-generic-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/view-conceal-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/view-fullscreen-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/view-grid-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/view-list-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/view-more-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/view-pin-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/view-refresh-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/view-reveal-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/view-sort-descending-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/web-browser-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/window-close-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/window-new-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/x-office-document-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/zoom-fit-best-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/zoom-in-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/zoom-out-symbolic.svg</file>
+    <file>pictures/layout-buddy-list.png</file>
+    <file>pictures/layout-one-window.png</file>
+    <file>pictures/layout-list-switches.png</file>
+    <file>pictures/layout-home.png</file>
+    <file>pictures/tour-window.png</file>
+    <file>pictures/tour-regions.json</file>
+    <file>pictures/dark/layout-buddy-list.png</file>
+    <file>pictures/dark/layout-one-window.png</file>
+    <file>pictures/dark/layout-list-switches.png</file>
+    <file>pictures/dark/layout-home.png</file>
+    <file>pictures/dark/tour-window.png</file>
+    <file>brand/giphy/powered-by-giphy-light.png</file>
+    <file>brand/giphy/powered-by-giphy-dark.png</file>
+    <file alias="help/figures/appearance.png">figures/appearance.png</file>
+    <file alias="help/figures/buddy-list.png">figures/buddy-list.png</file>
+    <file alias="help/figures/composer.png">figures/composer.png</file>
+    <file alias="help/figures/encryption.png">figures/encryption.png</file>
+    <file alias="help/figures/expression.png">figures/expression.png</file>
+    <file alias="help/figures/first-steps.png">figures/first-steps.png</file>
+    <file alias="help/figures/fold.png">figures/fold.png</file>
+    <file alias="help/figures/home.png">figures/home.png</file>
+    <file alias="help/figures/notifications.png">figures/notifications.png</file>
+    <file alias="help/figures/panels.png">figures/panels.png</file>
+    <file alias="help/figures/profile.png">figures/profile.png</file>
+    <file alias="help/figures/recovery.png">figures/recovery.png</file>
+    <file alias="help/figures/room-settings.png">figures/room-settings.png</file>
+    <file alias="help/figures/tabs.png">figures/tabs.png</file>
+    <file alias="help/figures/threads.png">figures/threads.png</file>
+    <file alias="help/figures/voice-bar.png">figures/voice-bar.png</file>
+    <file alias="help/figures/settings.png">figures/settings.png</file>
+    <file alias="help/figures/verification.png">figures/verification.png</file>
+    <file alias="help/figures/requests.png">figures/requests.png</file>
+    <file alias="help/figures/search-history.png">figures/search-history.png</file>
+    <file alias="help/figures/voice-message.png">figures/voice-message.png</file>
+    <file alias="help/figures/window.png">figures/window.png</file>
+    <file alias="help/figures/dark/appearance.png">figures/dark/appearance.png</file>
+    <file alias="help/figures/dark/buddy-list.png">figures/dark/buddy-list.png</file>
+    <file alias="help/figures/dark/composer.png">figures/dark/composer.png</file>
+    <file alias="help/figures/dark/encryption.png">figures/dark/encryption.png</file>
+    <file alias="help/figures/dark/expression.png">figures/dark/expression.png</file>
+    <file alias="help/figures/dark/first-steps.png">figures/dark/first-steps.png</file>
+    <file alias="help/figures/dark/fold.png">figures/dark/fold.png</file>
+    <file alias="help/figures/dark/home.png">figures/dark/home.png</file>
+    <file alias="help/figures/dark/notifications.png">figures/dark/notifications.png</file>
+    <file alias="help/figures/dark/panels.png">figures/dark/panels.png</file>
+    <file alias="help/figures/dark/profile.png">figures/dark/profile.png</file>
+    <file alias="help/figures/dark/recovery.png">figures/dark/recovery.png</file>
+    <file alias="help/figures/dark/room-settings.png">figures/dark/room-settings.png</file>
+    <file alias="help/figures/dark/tabs.png">figures/dark/tabs.png</file>
+    <file alias="help/figures/dark/threads.png">figures/dark/threads.png</file>
+    <file alias="help/figures/dark/voice-bar.png">figures/dark/voice-bar.png</file>
+    <file alias="help/figures/dark/settings.png">figures/dark/settings.png</file>
+    <file alias="help/figures/dark/verification.png">figures/dark/verification.png</file>
+    <file alias="help/figures/dark/requests.png">figures/dark/requests.png</file>
+    <file alias="help/figures/dark/search-history.png">figures/dark/search-history.png</file>
+    <file alias="help/figures/dark/voice-message.png">figures/dark/voice-message.png</file>
+    <file alias="help/figures/dark/window.png">figures/dark/window.png</file>
+  </gresource>
+</gresources>

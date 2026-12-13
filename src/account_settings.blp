@@ -1,0 +1,212 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// The account of the signed-in user, as three pages of Settings: Account (picture, name, user ID,
+// email and phone, sign-in, blocked users, deactivation), Devices (each with a sign-out action) and Encryption
+// (this device, recovery and the keys). `preferences` puts the three pages first
+// in its sidebar after sign-in.
+template $AccountPages: Adw.Bin {
+  child: Adw.PreferencesPage {
+    Adw.PreferencesGroup {
+      Gtk.Box {
+        orientation: vertical;
+        spacing: 10;
+        halign: center;
+        margin-top: 8;
+        margin-bottom: 8;
+
+        Adw.Avatar avatar {
+          show-initials: true;
+        }
+
+        Gtk.Button change_avatar_button {
+          label: _("Change Picture…");
+          halign: center;
+
+          styles ["pill"]
+        }
+      }
+    }
+
+    Adw.PreferencesGroup {
+      title: _("Profile");
+
+      Adw.EntryRow display_name_row {
+        title: _("Display name");
+        input-purpose: name;
+        show-apply-button: true;
+      }
+
+      Adw.ActionRow user_id_row {
+        title: _("User ID");
+        subtitle-selectable: true;
+        use-markup: false;
+
+        styles ["property"]
+      }
+
+      // The extended profile (MSC4133). Hidden until the homeserver says it accepts the write, like
+      // the presence controls.
+      Adw.SwitchRow time_zone_row {
+        title: _("Share my time zone");
+        subtitle: _("Other people see your local time. Breve reads the time zone from this device.");
+        visible: false;
+      }
+    }
+
+    // Rooms where you use your own name or picture; rows are built in room_profiles.rs.
+    Adw.PreferencesGroup room_profiles_group {
+      title: _("Your profile in rooms");
+      description: _("Rooms where you use a custom name or picture");
+      visible: false;
+
+      Gtk.ListBox room_profiles_list {
+        selection-mode: none;
+
+        styles [
+          "boxed-list",
+        ]
+      }
+    }
+
+    Adw.PreferencesGroup email_group {
+      title: _("Email addresses");
+      description: _("Your homeserver can send a password reset email to these addresses.");
+
+      [header-suffix]
+      Gtk.Button add_email_button {
+        valign: center;
+        label: _("_Add…");
+        use-underline: true;
+
+        styles ["flat"]
+      }
+
+      Gtk.ListBox email_list {
+        selection-mode: none;
+
+        styles ["boxed-list"]
+      }
+    }
+
+    Adw.PreferencesGroup phone_group {
+      title: _("Phone numbers");
+
+      [header-suffix]
+      Gtk.Button add_phone_button {
+        valign: center;
+        label: _("A_dd…");
+        use-underline: true;
+
+        styles ["flat"]
+      }
+
+      Gtk.ListBox phone_list {
+        selection-mode: none;
+
+        styles ["boxed-list"]
+      }
+    }
+    Adw.PreferencesGroup {
+      title: _("Sign-in");
+
+      // Shown for a homeserver that has its own passwords; an OAuth homeserver manages them itself.
+      Adw.ActionRow password_row {
+        title: _("Password");
+        activatable-widget: change_password_button;
+
+        [suffix]
+        Gtk.Button change_password_button {
+          label: _("Change…");
+          valign: center;
+          styles ["flat"]
+        }
+      }
+
+      // An OAuth homeserver manages the password and sessions on its own account page.
+      Adw.ActionRow account_page_row {
+        visible: false;
+        title: _("Account page");
+        subtitle: _("Opens in your browser");
+        activatable-widget: account_page_button;
+
+        [suffix]
+        Gtk.Button account_page_button {
+          label: _("Open");
+          valign: center;
+          styles ["flat"]
+        }
+      }
+
+      Adw.ActionRow {
+        title: _("Profiles");
+        subtitle: _("Add an account or switch to another one");
+        activatable: true;
+        action-name: "app.new-profile";
+
+        [suffix]
+        Gtk.Image {
+          icon-name: "go-next-symbolic";
+        }
+      }
+    }
+
+    Adw.PreferencesGroup blocked_group {
+      title: _("Blocked users");
+      description: _("Breve hides messages and invites from these people.");
+
+      [header-suffix]
+      Gtk.Button block_button {
+        valign: center;
+        label: _("_Block…");
+        use-underline: true;
+
+        styles ["flat"]
+      }
+
+      Gtk.ListBox blocked_list {
+        selection-mode: none;
+
+        styles [
+          "boxed-list",
+        ]
+      }
+    }
+
+    Adw.PreferencesGroup {
+      title: _("Deactivate account");
+      description: _("You can't undo this. Nobody can use this account again.");
+
+      Gtk.Button deactivate_button {
+        halign: center;
+        margin-top: 4;
+        styles ["destructive-action", "pill", "text-button"]
+
+        child: Gtk.Label {
+          label: _("Deactivate Account…");
+          wrap: true;
+          justify: center;
+        };
+      }
+    }
+  };
+}
+
+Adw.PreferencesPage devices_page {
+  Adw.PreferencesGroup sessions_group {
+    title: _("Devices");
+
+    Gtk.ListBox sessions_list {
+      selection-mode: none;
+
+      styles [
+        "boxed-list",
+      ]
+    }
+  }
+}
+
+$SecurityPage security_page {}

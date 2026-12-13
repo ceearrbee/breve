@@ -1,0 +1,133 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// One room's widgets, on the Widgets tab of Files and Widgets. A widget is a web page that a member
+// adds to the room, such as a conference, a shared document or a board. Breve lists the room state
+// and opens a widget in your browser.
+template $RoomWidgetsView: Adw.Bin {
+  Gtk.Box {
+    orientation: vertical;
+
+    Gtk.Stack widgets_stack {
+      vexpand: true;
+
+      Gtk.StackPage {
+        name: "loading";
+
+        child: Adw.StatusPage {
+          title: _("Loading widgets…");
+
+          child: Adw.Spinner {
+            width-request: 32;
+            height-request: 32;
+            halign: center;
+          };
+        };
+      }
+
+      Gtk.StackPage {
+        name: "list";
+
+        child: Gtk.ScrolledWindow {
+          hscrollbar-policy: never;
+          vexpand: true;
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 12;
+            margin-start: 12;
+            margin-end: 12;
+            margin-top: 12;
+            margin-bottom: 12;
+
+            Gtk.ListBox widgets_list {
+              selection-mode: none;
+
+              styles [
+                "boxed-list",
+              ]
+            }
+
+            Gtk.Label account_heading {
+              halign: start;
+              visible: false;
+              label: _("Your Widgets");
+
+              styles [
+                "heading",
+              ]
+            }
+
+            Gtk.ListBox account_list {
+              selection-mode: none;
+              visible: false;
+
+              styles [
+                "boxed-list",
+              ]
+            }
+
+            Gtk.Button add_button {
+              halign: start;
+              visible: false;
+              label: _("Add Widget…");
+            }
+          };
+        };
+      }
+
+      Gtk.StackPage {
+        name: "empty";
+
+        child: Adw.StatusPage empty_page {
+          icon-name: "web-browser-symbolic";
+          title: _("No Widgets");
+          description: _("Nobody has added a widget to this room yet.");
+
+          child: Gtk.Button empty_add_button {
+            halign: center;
+            visible: false;
+            label: _("Add Widget…");
+
+            styles [
+              "pill",
+              "suggested-action",
+            ]
+          };
+        };
+      }
+
+      Gtk.StackPage {
+        name: "failed";
+
+        child: Adw.StatusPage {
+          icon-name: "dialog-warning-symbolic";
+          title: _("Couldn't Load Widgets");
+          description: _("Check your connection and try again.");
+
+          child: Gtk.Button widgets_retry {
+            halign: center;
+            label: _("Try Again");
+
+            styles [
+              "pill",
+            ]
+          };
+        };
+      }
+    }
+
+    // Hidden until discovery finds a manager for the account.
+    Gtk.Button manage_integrations_button {
+      halign: start;
+      visible: false;
+      margin-start: 12;
+      margin-end: 12;
+      margin-bottom: 12;
+      label: _("Manage Integrations…");
+    }
+  }
+}

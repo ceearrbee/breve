@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Added by vm.sh run: an X session in the QEMU window, a keyring, fonts and icons.
+xorg-minimal xf86-video-vesa xf86-video-scfb xf86-input-libinput
+xinit twm xterm mesa-dri dejavu adwaita-icon-theme gnome-keyring
+xdg-utils firefox

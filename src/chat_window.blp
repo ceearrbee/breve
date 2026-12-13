@@ -1,0 +1,103 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// The chat window: a tabbed container of open rooms. Each tab's content is a `$RoomTab` (see
+// `room_tab.blp`). Activating a room in the roster adds or focuses its tab. A TabOverview gives a
+// grid of every tab (opened by the tab-count button), so it stays usable with more or longer tabs
+// than fit the bar.
+template $ChatWindow: Adw.ApplicationWindow {
+  styles ["breve-main"]
+
+  default-width: 800;
+  default-height: 640;
+
+  content: Adw.TabOverview overview {
+    view: tab_view;
+    enable-new-tab: false;
+
+    // The overview covers the window's only bar, so it shows the window buttons.
+    show-start-title-buttons: true;
+    show-end-title-buttons: true;
+
+    // The selected room's header is the window header (chat_window/header.rs). Shift+F9 raises the
+    // roster window.
+    child: Adw.ToolbarView toolbar {
+      [top]
+      Adw.TabBar tab_bar {
+        view: tab_view;
+        // Each tab takes the width its name needs, and the strip stops where
+        // the tabs stop.
+        expand-tabs: false;
+        // The All-tabs button, with its count, is chat_window/tab_total.rs.
+      }
+
+      content: Adw.TabView tab_view {};
+    };
+  };
+}
+
+// The main menu of a window of conversations. It must match `primary_menu` in `window.blp`;
+// `chat_window/header.rs` has a test that compares them.
+menu primary_menu {
+  section {
+    item {
+      label: _("A_ccount");
+      action: "app.account";
+    }
+    item {
+      label: _("_Profiles…");
+      action: "app.new-profile";
+      hidden-when: "action-missing";
+    }
+    item {
+      label: _("_Requests");
+      action: "app.requests";
+    }
+    item {
+      label: _("Sa_ved Messages");
+      action: "app.saved";
+    }
+    item {
+      label: _("_Mark All as Read");
+      action: "app.mark-all-read";
+    }
+  }
+  section {
+    item {
+      label: _("_Settings");
+      action: "app.preferences";
+    }
+    item {
+      label: _("_Keyboard Shortcuts");
+      action: "app.shortcuts";
+    }
+    // Help opens on Learn Breve: the tour, each walk and the tips.
+    item {
+      label: _("_Help");
+      action: "app.help";
+    }
+  }
+  section {
+    item {
+      label: _("R_eport a Problem…");
+      action: "app.report-problem";
+    }
+    item {
+      label: _("A_bout Breve");
+      action: "app.about";
+    }
+  }
+  section {
+    item {
+      label: _("S_ign Out…");
+      action: "app.confirm-logout";
+    }
+    item {
+      label: _("_Quit");
+      action: "app.quit";
+    }
+  }
+}

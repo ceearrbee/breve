@@ -1,0 +1,100 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// One row on Home's catch-up page, bound to a `RoomObject` (`src/home/feed.rs`). A person row has a
+// round avatar, a status line after the name and a call mark. A room row has a rounded-square
+// avatar, its space before the name and any call in it. The meta column has a fixed width, so a
+// long name can't push the timestamp and the badge into each other at a large text scale.
+template $BreveHomeFeedRow: Adw.Bin {
+  Gtk.Box {
+    height-request: 44;
+    spacing: 8;
+
+    styles ["home-row"]
+
+    // The mention bar. Color never shows state alone here: the badge and the
+    // accessible description say the same thing.
+    Gtk.Box mention_bar {
+      width-request: 3;
+      visible: false;
+
+      styles ["mention-bar"]
+    }
+
+    Adw.Avatar avatar {
+      valign: center;
+      show-initials: true;
+    }
+
+    Gtk.Box {
+      orientation: vertical;
+      valign: center;
+      hexpand: true;
+
+      Gtk.Box {
+        spacing: 6;
+
+        Gtk.Label name_label {
+          xalign: 0;
+          ellipsize: end;
+
+          styles ["roster-name", "unread"]
+        }
+
+        // What a person says about themselves (m.status), in italic.
+        Gtk.Label status_label {
+          xalign: 0;
+          ellipsize: end;
+          visible: false;
+
+          styles ["caption", "partner-status"]
+        }
+
+        Gtk.Image call_mark {
+          visible: false;
+
+          styles ["roster-call-mark"]
+        }
+
+        // A room's call, shown as "In a call · 3".
+        Gtk.Label call_label {
+          visible: false;
+
+          styles ["caption", "home-call"]
+        }
+      }
+
+      // The newest mention, or else the latest message.
+      Gtk.Label preview_label {
+        use-markup: true;
+        xalign: 0;
+        ellipsize: end;
+        single-line-mode: true;
+
+        styles ["caption", "roster-preview"]
+      }
+    }
+
+    Gtk.Box {
+      orientation: vertical;
+      width-request: 68;
+      valign: center;
+      halign: end;
+
+      Gtk.Label time_label {
+        xalign: 1;
+
+        styles ["dimmed", "caption", "numeric"]
+      }
+
+      Gtk.Label badge_label {
+        halign: end;
+
+        styles ["unread-badge", "numeric"]
+      }
+    }
+  }
+}

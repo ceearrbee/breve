@@ -20,7 +20,7 @@
     <p>Open a member's profile from the member list or read receipts and switch
     to <gui>Moderation</gui>, or right-click them in the member list. Select
     <gui>Remove from Room…</gui> to kick them or <gui>Ban…</gui> to keep them
-    out; both ask for a reason (shown in the room), optionally delete their
+    out. Both ask for a reason (shown in the room), optionally delete their
     messages (<link xref="moderation#delete-messages"/>), and explain how they
     could return based on the room's join rule (public, invite-only, or
     knock-to-join, which also applies to <gui>Unban</gui>). Press the action
@@ -74,7 +74,7 @@
     can format and send bot commands for you. Members who can ban see the
     <gui>Ban bot</gui> section under <gui>Access and Moderation</gui> in
     <gui>Room Settings</gui>: turn on <gui>Use a ban bot in this room</gui>,
-    pick your bot, set the <gui>Bot room</gui> (or <gui>Another room</gui> ID),
+    pick your bot, set the <gui>Bot room</gui> (or <gui>Another room…</gui> ID),
     and optionally configure a ban list, default reason, and <gui>Bot
     account</gui> (so Breve warns before removing the bot's permissions). Use
     <gui>Test</gui> to verify you can write in the bot room, or pick <gui>Custom

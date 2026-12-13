@@ -1,0 +1,104 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Every gate of `just check`, and `just validate`. Runs only by hand:
+# gh workflow run ci.yml. The widget tests run under Xvfb with BREVE_REQUIRE_GTK=1,
+# so a test that cannot start GTK fails and does not skip. With
+# BREVE_REQUIRE_MEDIA=1 a test that needs an encoder or a font fails where the
+# image lacks it.
+
+name: CI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    # Fedora 43 is the oldest Fedora with libadwaita 1.8, as for the AppImage.
+    # The runner's Android SDK, .NET, GHC and tool cache are mounted to be
+    # deleted: without that room, Check left 1 GB free and Validate stopped.
+    container:
+      image: registry.fedoraproject.org/fedora:43
+      volumes:
+        - /usr/local/lib/android:/host-unused/android
+        - /usr/share/dotnet:/host-unused/dotnet
+        - /opt/ghc:/host-unused/ghc
+        - /usr/local/.ghcup:/host-unused/ghcup
+        - /opt/hostedtoolcache:/host-unused/toolcache
+    env:
+      # One crate cache for meson (build-aux/cargo.sh) and the gates. Both
+      # build into target/ (.cargo/config.toml), which the sweep keeps, so
+      # the dependencies compile once.
+      CARGO_HOME: /github/home/.cargo
+      # No debug information: the runner has little disk.
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      # Four rustc at once ran out of the 16 GB of the runner: the kernel
+      # killed the rustc of the test crate, or the runner stopped answering.
+      CARGO_BUILD_JOBS: "2"
+      BREVE_REQUIRE_GTK: "1"
+      BREVE_REQUIRE_MEDIA: "1"
+      BREVE_REQUIRE_MODE_BITS: "1"
+    steps:
+      - name: Free disk space
+        run: |
+          df -h /__w | tail -1
+          rm -rf /host-unused/*/* /host-unused/*/.[!.]*
+          df -h /__w | tail -1
+
+      - name: Install the system packages
+        run: >
+          dnf -y install --setopt=install_weak_deps=False
+          git gcc gcc-c++ make perl curl findutils
+          meson ninja-build pkgconf-pkg-config just reuse nodejs-npm
+          gtk4-devel libadwaita-devel gtksourceview5-devel libspelling-devel libseccomp-devel ripgrep
+          enchant2-devel webkitgtk6.0-devel
+          gstreamer1-devel gstreamer1-plugins-base-devel
+          blueprint-compiler gettext desktop-file-utils appstream yelp-tools
+          xorg-x11-server-Xvfb xorg-x11-xauth mesa-dri-drivers dbus-daemon
+          adwaita-icon-theme adwaita-sans-fonts adwaita-mono-fonts
+          gstreamer1-plugins-base gstreamer1-plugins-good google-noto-sans-fonts
+          libcap
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          # rust-toolchain.toml
+          toolchain: 1.98.1
+          components: rustfmt, clippy
+
+      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+        with:
+          tool: cargo-nextest,cargo-deny,cargo-machete,typos
+
+      # The runner user owns HOME, a bind mount; root without the DAC
+      # capabilities cannot add to it. The folders are made first. Git refuses
+      # the checkout of another user, and reuse then lints the ignored build output.
+      # Before Build: the stamp recipe needs git, and Check can no longer write here.
+      - name: Make the folders of HOME
+        run: |
+          mkdir -p "$HOME/.cache" "$HOME/.config" "$HOME/.local/share" "$HOME/.npm"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          stat -c '%u:%a %n' "$HOME" "$GITHUB_WORKSPACE" "$PWD"
+
+      - name: Build
+        run: just build
+
+      # Root without the DAC capabilities obeys the mode bits, so the
+      # permission tests run (BREVE_REQUIRE_MODE_BITS).
+      - name: Check
+        run: >
+          capsh --inh= --drop=cap_dac_override,cap_dac_read_search --
+          -c "xvfb-run -a dbus-run-session -- just check"
+
+      - name: Validate the data files
+        run: just validate

@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# The string editor: `just strings-edit`. A front end for the breve-strings review workflow,
+# with the prose gate's checks, a preview in the running application and an apply that commits.
+[package]
+name = "breve-strings-editor"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[dependencies]
+breve-strings = { path = ".." }
+gtk = { version = "0.11", package = "gtk4", features = ["v4_14"] }
+adw = { version = "0.9", package = "libadwaita", features = ["v1_8"] }
+# Shows the diff of an apply with diff colors.
+sourceview = { version = "0.11", package = "sourceview5" }
+# Breve's picker sends each pick as one line of JSON.
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"

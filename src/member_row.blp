@@ -1,0 +1,101 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// One row of the member list: avatar (initials), name, a power-level badge
+// (Admin/Moderator) and, for a person who holds more than one account, the count
+// of them. Bound by the list factory (see members/tree.rs).
+template $MemberRow: Adw.Bin {
+  Gtk.Box {
+    spacing: 8;
+    margin-start: 6;
+    margin-end: 6;
+    margin-top: 3;
+    margin-bottom: 3;
+
+    Gtk.Overlay {
+      valign: center;
+
+      Adw.Avatar avatar {
+        size: 22;
+        show-initials: true;
+      }
+
+    }
+
+    Gtk.Box {
+      orientation: vertical;
+      valign: center;
+      hexpand: true;
+
+      // The name, in the color the timeline gives the person.
+      Gtk.Label name_label {
+        xalign: 0;
+        ellipsize: end;
+        styles ["member-name"]
+      }
+
+      // Under a grouped person, the name of each account. Under a single account, its user ID. A
+      // group never hides who each account is.
+      Gtk.Label account_label {
+        visible: false;
+        xalign: 0;
+        ellipsize: middle;
+        styles ["caption", "dimmed"]
+      }
+
+      // The person's status line (`m.status`), from their global profile.
+      Gtk.Label status_label {
+        visible: false;
+        xalign: 0;
+        ellipsize: end;
+        styles ["caption", "partner-status"]
+      }
+    }
+
+    // An account that a bridge declared as its own. It's in the room, so the row stays, but it is
+    // not a person.
+    Gtk.Label service_label {
+      visible: false;
+      valign: center;
+      label: _("Bridge");
+      styles ["dimmed", "caption"]
+    }
+
+    // In this room's call, from its call member state, or in a call elsewhere (`m.call`), from the
+    // global profile. The text is set in code.
+    Gtk.Label call_label {
+      visible: false;
+      valign: center;
+      styles ["dimmed", "caption"]
+    }
+
+    Gtk.Label role_label {
+      visible: false;
+      valign: center;
+      styles ["dimmed", "caption"]
+    }
+
+    // How many accounts this person has. Hidden for a person with one.
+    Gtk.Label count_label {
+      visible: false;
+      valign: center;
+      styles ["unread-badge", "numeric"]
+    }
+
+    Gtk.MenuButton menu_button {
+      visible: false;
+      icon-name: "view-more-symbolic";
+      valign: center;
+      tooltip-text: _("Member menu");
+
+      accessibility {
+        label: _("Member menu");
+      }
+
+      styles ["flat", "member-menu"]
+    }
+  }
+}

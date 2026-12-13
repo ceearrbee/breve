@@ -1,0 +1,263 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// The device-verification dialog. Driven by the verification actor in
+// src/matrix/verification.rs over a channel. The stack page reflects the flow
+// state (incoming request → a code to scan or emoji to compare → done / canceled).
+template $VerificationDialog: Adw.Dialog {
+  title: _("Verify Device");
+  content-width: 460;
+  content-height: 480;
+
+  // Two answers side by side need more width than the window has.
+  Adw.Breakpoint {
+    condition ("max-width: 400sp")
+
+    setters {
+      request_answers.orientation: vertical;
+      sas_answers.orientation: vertical;
+      qr_answers.orientation: vertical;
+    }
+  }
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    // The pages differ in height, and a short screen can't fit the tallest one for every page. Each
+    // page uses the height it needs.
+    content: Gtk.Stack stack {
+      hhomogeneous: false;
+      vhomogeneous: false;
+
+      Gtk.StackPage {
+        name: "request";
+
+        child: Adw.StatusPage request_page {
+          icon-name: "channel-secure-symbolic";
+          title: _("Verify this device");
+          description: _("Another device asked to verify this one.");
+
+          child: Gtk.Box request_answers {
+            orientation: horizontal;
+            spacing: 12;
+            halign: center;
+
+            Gtk.Button accept_button {
+              label: _("Verify");
+              styles ["suggested-action", "pill"]
+            }
+
+            Gtk.Button decline_button {
+              label: _("Decline");
+              styles ["pill"]
+            }
+          };
+        };
+      }
+
+      Gtk.StackPage {
+        name: "waiting";
+
+        child: Adw.StatusPage waiting_page {
+          title: _("Waiting for the other device…");
+          description: _("Open Breve or another Matrix app on your other device, then follow its steps.");
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 18;
+            halign: center;
+
+            Adw.Spinner {
+              width-request: 32;
+              height-request: 32;
+              halign: center;
+            }
+
+            Gtk.Button cancel_button {
+              label: _("Cancel");
+              halign: center;
+              styles ["pill"]
+            }
+          };
+        };
+      }
+
+      // A code for the other device to scan. It shows only if that device said it can scan one. The
+      // page scrolls if the window is too short, and the code shrinks to a minimum size that a
+      // camera can still read.
+      Gtk.StackPage {
+        name: "qr";
+
+        child: Gtk.ScrolledWindow {
+          hscrollbar-policy: never;
+          propagate-natural-height: true;
+
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 16;
+            valign: center;
+            margin-top: 12;
+            margin-bottom: 12;
+            margin-start: 18;
+            margin-end: 18;
+
+            Gtk.Label {
+              label: _("Scan this code with your other device");
+              wrap: true;
+              justify: center;
+              halign: center;
+              styles ["title-4"]
+            }
+
+            Gtk.Picture qr_picture {
+              halign: center;
+              can-shrink: true;
+              width-request: 200;
+              height-request: 200;
+              alternative-text: _("A QR code for the other device's camera");
+            }
+
+            Gtk.Button emoji_button {
+              halign: center;
+              styles ["pill", "text-button"]
+
+              child: Gtk.Label {
+                label: _("Compare Emoji Instead");
+                wrap: true;
+                justify: center;
+              };
+            }
+          };
+        };
+      }
+
+      Gtk.StackPage {
+        name: "qr-scanned";
+
+        child: Adw.StatusPage {
+          icon-name: "channel-secure-symbolic";
+          title: _("The other device scanned the code");
+          description: _("Does the other device say the scan is correct?");
+
+          child: Gtk.Box qr_answers {
+            spacing: 12;
+            halign: center;
+
+            Gtk.Button qr_yes_button {
+              styles ["suggested-action", "pill", "text-button"]
+
+              child: Gtk.Label {
+                label: _("It's correct");
+                wrap: true;
+                justify: center;
+              };
+            }
+
+            Gtk.Button qr_no_button {
+              styles ["destructive-action", "pill", "text-button"]
+
+              child: Gtk.Label {
+                label: _("It's not correct");
+                wrap: true;
+                justify: center;
+              };
+            }
+          };
+        };
+      }
+
+      Gtk.StackPage {
+        name: "sas";
+
+        child: Gtk.Box {
+          orientation: vertical;
+          spacing: 16;
+          valign: center;
+          margin-start: 18;
+          margin-end: 18;
+
+          Gtk.Label {
+            label: _("Check that the emoji and their order are the same on both devices");
+            wrap: true;
+            justify: center;
+            halign: center;
+            styles ["title-4"]
+          }
+
+          // Seven emoji in one line where there is room, and fewer per line where there isn't.
+          Gtk.FlowBox sas_box {
+            selection-mode: none;
+            halign: center;
+            min-children-per-line: 3;
+            max-children-per-line: 7;
+            column-spacing: 12;
+            row-spacing: 12;
+          }
+
+          Gtk.Box sas_answers {
+            spacing: 12;
+            halign: center;
+            margin-top: 8;
+
+            // Each answer wraps, because at twice the text size one pill alone is wider than the
+            // window.
+            Gtk.Button match_button {
+              styles ["suggested-action", "pill", "text-button"]
+
+              child: Gtk.Label {
+                label: _("They match");
+                wrap: true;
+                justify: center;
+              };
+            }
+
+            Gtk.Button mismatch_button {
+              styles ["destructive-action", "pill", "text-button"]
+
+              child: Gtk.Label {
+                label: _("They don't match");
+                wrap: true;
+                justify: center;
+              };
+            }
+          }
+        };
+      }
+
+      Gtk.StackPage {
+        name: "done";
+
+        child: Adw.StatusPage done_page {
+          icon-name: "object-select-symbolic";
+          title: _("Device verified");
+          description: _("Your other devices now trust this one.");
+
+          child: Gtk.Button done_button {
+            label: _("Close");
+            halign: center;
+            styles ["pill"]
+          };
+        };
+      }
+
+      Gtk.StackPage {
+        name: "cancelled";
+
+        child: Adw.StatusPage cancelled_page {
+          icon-name: "process-stop-symbolic";
+          title: _("Verification canceled");
+
+          child: Gtk.Button close_button {
+            label: _("Close");
+            halign: center;
+            styles ["pill"]
+          };
+        };
+      }
+    };
+  };
+}

@@ -1,0 +1,116 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// The members sidebar: a searchable, scrolling list of the open room's joined
+// members. Lives in the chat window's OverlaySplitView sidebar (see
+// chat_window.blp). Shows an empty-state for no members or no match.
+template $MembersView: Adw.Bin {
+  Gtk.Box {
+    orientation: vertical;
+
+    // People who asked to join this room, above the member list. Filled by `requests::KnockBanner`
+    // and hidden while nobody is waiting (see members.rs).
+    Gtk.Box knock_banner_holder {
+      orientation: vertical;
+    }
+
+    // Invite someone to this room. Always shown. If power levels don't allow it, the button is
+    // insensitive and the tooltip gives the reason: a missing control would leave the user asking
+    // "can I invite here?" with no answer.
+    Gtk.Button invite_button {
+      margin-start: 6;
+      margin-end: 6;
+      margin-top: 6;
+
+      child: Adw.ButtonContent {
+        icon-name: "list-add-symbolic";
+        label: _("Invite People…");
+        halign: center;
+      };
+
+      styles ["flat", "invite-people"]
+    }
+
+    Gtk.SearchEntry search_entry {
+      placeholder-text: _("Search members");
+      margin-start: 6;
+      margin-end: 6;
+      margin-top: 6;
+      margin-bottom: 6;
+
+      accessibility {
+        label: _("Search members");
+      }
+    }
+
+    Gtk.Stack members_stack {
+      vexpand: true;
+
+      Gtk.StackPage {
+        name: "list";
+
+        child: Gtk.ScrolledWindow {
+          hscrollbar-policy: never;
+          vexpand: true;
+
+          Gtk.ListView members_list {
+            styles ["navigation-sidebar"]
+          }
+        };
+      }
+
+      // The pages of `crate::support::list_state::Page`: a list that has no rows says why.
+      Gtk.StackPage {
+        name: "loading";
+
+        child: Adw.Spinner {
+          width-request: 32;
+          height-request: 32;
+          halign: center;
+          valign: center;
+
+          accessibility {
+            label: _("Loading members…");
+          }
+        };
+      }
+
+      Gtk.StackPage {
+        name: "failed";
+
+        child: Adw.StatusPage {
+          icon-name: "dialog-warning-symbolic";
+          title: _("Couldn't Load Members");
+
+          Gtk.Button members_retry {
+            label: _("Try Again");
+            halign: center;
+
+            styles ["pill"]
+          }
+        };
+      }
+
+      Gtk.StackPage {
+        name: "empty";
+
+        child: Adw.StatusPage {
+          icon-name: "system-users-symbolic";
+          title: _("No members");
+        };
+      }
+
+      Gtk.StackPage {
+        name: "nomatch";
+
+        child: Adw.StatusPage {
+          icon-name: "edit-find-symbolic";
+          title: _("No members match your search");
+        };
+      }
+    }
+  }
+}

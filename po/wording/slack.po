@@ -1,0 +1,2451 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The slack wording set. `just wording` updates it from po/breve.pot; edit the texts here.
+msgid ""
+msgstr ""
+"Project-Id-Version: breve\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Keep contacts, rooms, and spaces organized in a buddy list. Open conversations in separate windows, tabs, or a single docked window."
+msgstr "Keep contacts, channels, and workspaces organized in a buddy list. Open conversations in separate windows, tabs, or a single docked window."
+
+msgid "Stickers, emoji, GIF search, and per-room appearance"
+msgstr "Stickers, emoji, GIF search, and per-channel appearance"
+
+msgid "Home view showing unread messages, people, and spaces"
+msgstr "Home view showing unread messages, people, and workspaces"
+
+msgid "Your profile in rooms"
+msgstr "Your profile in channels"
+
+msgid "Rooms where you use a custom name or picture"
+msgstr "Channels where you use a custom name or picture"
+
+msgid "Your homeserver can send a password reset email to these addresses."
+msgstr "Your provider can send a password reset email to these addresses."
+
+msgid "Manage your addresses on your homeserver's account page."
+msgstr "Manage your addresses on your provider's account page."
+
+msgid "Your homeserver will send a confirmation link to this address."
+msgstr "Your provider will send a confirmation link to this address."
+
+msgid "The homeserver couldn't send the email"
+msgstr "The provider couldn't send the email"
+
+msgid "Your homeserver requires a verification step Breve doesn't support."
+msgstr "Your provider requires a verification step Breve doesn't support."
+
+msgid "Ask your homeserver to delete all your messages"
+msgstr "Ask your provider to delete all your messages"
+
+msgid "Your homeserver sent a request that Breve doesn't support."
+msgstr "Your provider sent a request that Breve doesn't support."
+
+msgid "Breve will open your homeserver's account page to deactivate your account. This can't be undone."
+msgstr "Breve will open your provider's account page to deactivate your account. This can't be undone."
+
+msgid "You'll leave every room and all your devices will be signed out. This can't be undone."
+msgstr "You'll leave every channel and all your devices will be signed out. This can't be undone."
+
+msgid "Approve the new device on your homeserver's web page."
+msgstr "Approve the new device on your provider's web page."
+
+msgid "The homeserver didn't accept the change"
+msgstr "The provider didn't accept the change"
+
+msgid "The homeserver says the new password is too weak. Use a longer password."
+msgstr "The provider says the new password is too weak. Use a longer password."
+
+msgid "Your homeserver sends a code in a text message to this number. Start the number with + and the country code."
+msgstr "Your provider sends a code in a text message to this number. Start the number with + and the country code."
+
+msgid "The homeserver couldn't send the text message"
+msgstr "The provider couldn't send the text message"
+
+msgid "Your homeserver sent a text message to {number}. Follow the steps in it, then select Continue."
+msgstr "Your provider sent a text message to {number}. Follow the steps in it, then select Continue."
+
+msgid "The homeserver didn't accept the code"
+msgstr "The provider didn't accept the code"
+
+msgid "Use Account Profile in This Room?"
+msgstr "Use Account Profile in This Channel?"
+
+msgid "Your homeserver doesn't provide an account page"
+msgstr "Your provider doesn't provide an account page"
+
+msgid "More than one profile has an account on this address's homeserver. Select the profile to open it in."
+msgstr "More than one profile has an account on this address's provider. Select the profile to open it in."
+
+msgid "It will be sent when the homeserver accepts it. Don't send it again."
+msgstr "It will be sent when the provider accepts it. Don't send it again."
+
+msgid "You're not in this room."
+msgstr "You're not in this channel."
+
+msgid "This device doesn't have the room yet. Try again in a few seconds."
+msgstr "This device doesn't have the channel yet. Try again in a few seconds."
+
+msgid "Couldn't join that room."
+msgstr "Couldn't join that channel."
+
+msgid "Space"
+msgstr "Workspace"
+
+msgid "New Direct Message…"
+msgstr "New DM…"
+
+msgid "Join a Room…"
+msgstr "Join a Channel…"
+
+msgid "Show Room Events"
+msgstr "Show Channel Events"
+
+msgid "Breve couldn't load this room's history. Try again."
+msgstr "Breve couldn't load this channel's history. Try again."
+
+msgid "{name} is larger than your homeserver allows ({limit})"
+msgstr "{name} is larger than your provider allows ({limit})"
+
+msgid "This computer can't play this file ({mime}) because it has no decoder for it. You can still send it. People in the room can play it if they have a decoder."
+msgstr "This computer can't play this file ({mime}) because it has no decoder for it. You can still send it. People in the channel can play it if they have a decoder."
+
+msgid "Breve can't set the room picture from an mxc: address. Enter a file path."
+msgstr "Breve can't set the channel picture from an mxc: address. Enter a file path."
+
+msgid "Enter a room address, such as /join #room:example.org."
+msgstr "Enter a channel address, such as /join #room:example.org."
+
+msgid "Encrypt This Room?"
+msgstr "Encrypt This Channel?"
+
+msgid "Upgrade This Room?"
+msgstr "Upgrade This Channel?"
+
+msgid "The homeserver makes a new room and closes this one. Members see a link to the new room, and each member joins it on their own. You can't undo an upgrade."
+msgstr "The provider makes a new channel and closes this one. Members see a link to the new channel, and each member joins it on their own. You can't undo an upgrade."
+
+msgid "Opened direct message with {user}."
+msgstr "Opened DM with {user}."
+
+msgid "You left the room."
+msgstr "You left the channel."
+
+msgid "This room has no topic."
+msgstr "This channel has no topic."
+
+msgid "Room name updated."
+msgstr "Channel name updated."
+
+msgid "Marked as a direct message."
+msgstr "Marked as a DM."
+
+msgid "Marked as a room."
+msgstr "Marked as a channel."
+
+msgid "Room forgotten."
+msgstr "Channel forgotten."
+
+msgid "Room address updated."
+msgstr "Channel address updated."
+
+msgid "Room upgraded."
+msgstr "Channel upgraded."
+
+msgid "Room profile picture updated."
+msgstr "Channel profile picture updated."
+
+msgid "Room picture updated."
+msgstr "Channel picture updated."
+
+msgid "This deletes the message for everyone in the room."
+msgstr "This deletes the message for everyone in the channel."
+
+msgid "This deletes another person's message for everyone in the room."
+msgstr "This deletes another person's message for everyone in the channel."
+
+msgid "Leave room after importing"
+msgstr "Leave channel after importing"
+
+msgid "Only applies if Breve joined the room for this import."
+msgstr "Only applies if Breve joined the channel for this import."
+
+msgid "Paste the ID or address of a room with a sticker pack, such as one from a sticker bot. Breve joins the room and copies its stickers into your personal pack."
+msgstr "Paste the ID or address of a channel with a sticker pack, such as one from a sticker bot. Breve joins the channel and copies its stickers into your personal pack."
+
+msgid "That pack has no stickers. Left the room."
+msgstr "That pack has no stickers. Left the channel."
+
+msgid "That pack has no stickers. You're still in the room."
+msgstr "That pack has no stickers. You're still in the channel."
+
+msgid "Stickers imported; left the room"
+msgstr "Stickers imported; left the channel"
+
+msgid "Stickers imported. You're still in the room."
+msgstr "Stickers imported. You're still in the channel."
+
+msgid "This Room"
+msgstr "This Channel"
+
+msgid "Another Room"
+msgstr "Another Channel"
+
+msgid "In every room"
+msgstr "In every channel"
+
+msgid "Show this pack in the Stickers tab of every room"
+msgstr "Show this pack in the Stickers tab of every channel"
+
+msgid "Remove this sticker from the room pack?"
+msgstr "Remove this sticker from the channel pack?"
+
+msgid "Each member of the room loses the sticker."
+msgstr "Each member of the channel loses the sticker."
+
+msgid "Your homeserver can't look up a date"
+msgstr "Your provider can't look up a date"
+
+msgid "This room hides that type of event. Show it under Look and Reading in Room Settings."
+msgstr "This channel hides that type of event. Show it under Look and Reading in Channel Settings."
+
+msgid "Everyone in this room can see this place: {place}"
+msgstr "Everyone in this channel can see this place: {place}"
+
+msgid "The sender's homeserver is busy. Retrying shortly."
+msgstr "The sender's provider is busy. Retrying shortly."
+
+msgid "The sender's homeserver is rate-limiting image requests. Click to retry."
+msgstr "The sender's provider is rate-limiting image requests. Click to retry."
+
+msgid "Couldn't get image from the sender's homeserver. Click to retry."
+msgstr "Couldn't get image from the sender's provider. Click to retry."
+
+msgid "Notify everyone in the room"
+msgstr "Notify everyone in the channel"
+
+msgid "The messages from before the upgrade are in the earlier room"
+msgstr "The messages from before the upgrade are in the earlier channel"
+
+msgid "Hide room events"
+msgstr "Hide channel events"
+
+msgid "Collapse room events"
+msgstr "Collapse channel events"
+
+msgid "{n} room event"
+msgid_plural "{n} room events"
+msgstr[0] "{n} channel event"
+msgstr[1] "{n} channel events"
+
+msgid "Show room events"
+msgstr "Show channel events"
+
+msgid "The direct message couldn't be opened"
+msgstr "The DM couldn't be opened"
+
+msgid "Scheduled messages aren't available in encrypted rooms because the homeserver would store them unencrypted"
+msgstr "Scheduled messages aren't available in encrypted channels because the provider would store them unencrypted"
+
+msgid "Your homeserver can't schedule messages"
+msgstr "Your provider can't schedule messages"
+
+msgid "Still checking whether this room is encrypted. Try again in a moment"
+msgstr "Still checking whether this channel is encrypted. Try again in a moment"
+
+msgid "Reset a user's power level to the room default"
+msgstr "Reset a user's power level to the channel default"
+
+msgid "Join a room"
+msgstr "Join a channel"
+
+msgid "Leave the room"
+msgstr "Leave the channel"
+
+msgid "Set the room name"
+msgstr "Set the channel name"
+
+msgid "Mark this room as a direct message"
+msgstr "Mark this channel as a DM"
+
+msgid "Mark this direct message as a room"
+msgstr "Mark this DM as a channel"
+
+msgid "Forget this room"
+msgstr "Forget this channel"
+
+msgid "Add a widget to this room"
+msgstr "Add a widget to this channel"
+
+msgid "Request to join a room"
+msgstr "Request to join a channel"
+
+msgid "Set the room's main address"
+msgstr "Set the channel's main address"
+
+msgid "Set your name in every room"
+msgstr "Set your name in every channel"
+
+msgid "Set your name in this room. Leave the name out to remove it"
+msgstr "Set your name in this channel. Leave the name out to remove it"
+
+msgid "Set your picture in every room. Leave the file out to open a file chooser"
+msgstr "Set your picture in every channel. Leave the file out to open a file chooser"
+
+msgid "Set the room picture"
+msgstr "Set the channel picture"
+
+msgid "Set your picture in this room. Leave the file out to remove it"
+msgstr "Set your picture in this channel. Leave the file out to remove it"
+
+msgid "Send a direct message"
+msgstr "Send a DM"
+
+msgid "Open a direct message"
+msgstr "Open a DM"
+
+msgid "Discard this room's encryption session"
+msgstr "Discard this channel's encryption session"
+
+msgid "Upgrade the room version"
+msgstr "Upgrade the channel version"
+
+msgid "Rooms"
+msgstr "Channels"
+
+msgid "Room admin"
+msgstr "Channel admin"
+
+msgid "To leave, block a person or report a message, use the room menu or the message menu."
+msgstr "To leave, block a person or report a message, use the channel menu or the message menu."
+
+msgid "This room has been upgraded"
+msgstr "This channel has been upgraded"
+
+msgid "Go to New Room"
+msgstr "Go to New Channel"
+
+msgid "Breve couldn't join the new room"
+msgstr "Breve couldn't join the new channel"
+
+msgid "Media in this room is hidden by your settings."
+msgstr "Media in this channel is hidden by your settings."
+
+msgid "Removes the reaction for everyone in the room."
+msgstr "Removes the reaction for everyone in the channel."
+
+msgid "The homeserver couldn't remove the reaction"
+msgstr "The provider couldn't remove the reaction"
+
+msgid "Other users can't read this, and this person never sees it. It syncs to your devices through your homeserver, which stores it unencrypted."
+msgstr "Other users can't read this, and this person never sees it. It syncs to your devices through your provider, which stores it unencrypted."
+
+msgid "Ask in the Matrix Room"
+msgstr "Ask in the Matrix Channel"
+
+msgid "Your current picture or room pictures couldn't be read, so rooms with their own picture can't be found. Nothing was changed."
+msgstr "Your current picture or channel pictures couldn't be read, so channels with their own picture can't be found. Nothing was changed."
+
+msgid "Add 1 Room"
+msgstr "Add 1 Channel"
+
+msgid "Add {count} Rooms"
+msgstr "Add {count} Channels"
+
+msgid "Add 1 Space"
+msgstr "Add 1 Workspace"
+
+msgid "Add {count} Spaces"
+msgstr "Add {count} Workspaces"
+
+msgid "Add Spaces to {space}"
+msgstr "Add Workspaces to {space}"
+
+msgid "Add Rooms to {space}"
+msgstr "Add Channels to {space}"
+
+msgid "Couldn't add to the space: {rooms}"
+msgstr "Couldn't add to the workspace: {rooms}"
+
+msgid "Couldn't get the details of the earlier room. Try again."
+msgstr "Couldn't get the details of the earlier channel. Try again."
+
+msgid "Couldn't open the earlier room."
+msgstr "Couldn't open the earlier channel."
+
+msgid "A direct message has no invite link. Invite people by name."
+msgstr "A DM has no invite link. Invite people by name."
+
+msgid "This room has no address, so it has no invite link. Add an address in Room Settings."
+msgstr "This channel has no address, so it has no invite link. Add an address in Channel Settings."
+
+msgid "The homeserver didn't answer the search. Only the user ID shows."
+msgstr "The provider didn't answer the search. Only the user ID shows."
+
+msgid "The Homeserver Didn't Answer"
+msgstr "The Provider Didn't Answer"
+
+msgid "Anyone can join this room and see your name."
+msgstr "Anyone can join this channel and see your name."
+
+msgid "Name in this room only (optional)"
+msgstr "Name in this channel only (optional)"
+
+msgid "Message to the room's members (optional)"
+msgstr "Message to the channel's members (optional)"
+
+msgid "Your default name shows briefly when you join before switching to this room name. Your Matrix ID is visible in every room."
+msgstr "Your default name shows briefly when you join before switching to this channel name. Your Matrix ID is visible in every channel."
+
+msgid "Couldn't set your name for this room. Your default name is shown instead; you can change it in Room Settings."
+msgstr "Couldn't set your name for this channel. Your default name is shown instead; you can change it in Channel Settings."
+
+msgid "This signs out “{}” and deletes its settings and files on this device. The account and its messages stay on the homeserver. If this device has the only copy of your encryption keys, you won't be able to read your encrypted messages again. To back up the keys first, open the profile and go to Encryption."
+msgstr "This signs out “{}” and deletes its settings and files on this device. The account and its messages stay on the provider. If this device has the only copy of your encryption keys, you won't be able to read your encrypted messages again. To back up the keys first, open the profile and go to Encryption."
+
+msgid "Open this room, or join it"
+msgstr "Open this channel, or join it"
+
+msgid "Open the direct message, or start one"
+msgstr "Open the DM, or start one"
+
+msgid "The background color of the messages and the room header. It stays on this device."
+msgstr "The background color of the messages and the channel header. It stays on this device."
+
+msgid "Reads the room's full history first. Exporting a large room can take several minutes."
+msgstr "Reads the channel's full history first. Exporting a large channel can take several minutes."
+
+msgid "The export stopped before it reached the room's first message."
+msgstr "The export stopped before it reached the channel's first message."
+
+msgid "Can't connect to the homeserver. Check your connection and try again."
+msgstr "Can't connect to the provider. Check your connection and try again."
+
+msgid "New direct message"
+msgstr "New DM"
+
+msgid "New room"
+msgstr "New channel"
+
+msgid "New space"
+msgstr "New workspace"
+
+msgid "Search the messages of all rooms"
+msgstr "Search the messages of all channels"
+
+msgid "Next space"
+msgstr "Next workspace"
+
+msgid "Previous space"
+msgstr "Previous workspace"
+
+msgid "Selected conversation or space settings"
+msgstr "Selected conversation or workspace settings"
+
+msgid "Move the selected space up or down"
+msgstr "Move the selected workspace up or down"
+
+msgid "Older picture or video in the room"
+msgstr "Older picture or video in the channel"
+
+msgid "Newer picture or video in the room"
+msgstr "Newer picture or video in the channel"
+
+msgid "Join Selected Room"
+msgstr "Join Selected Channel"
+
+msgid "Join {count} Rooms"
+msgstr "Join {count} Channels"
+
+msgid "The space suggests these rooms."
+msgstr "The workspace suggests these channels."
+
+msgid "Couldn't join {count} of the rooms."
+msgstr "Couldn't join {count} of the channels."
+
+msgid "Sends the verification request in your direct message with this person."
+msgstr "Sends the verification request in your DM with this person."
+
+msgid "Creates a direct message with this person, invites them, and sends the verification request there."
+msgstr "Creates a DM with this person, invites them, and sends the verification request there."
+
+msgid "Room"
+msgstr "Channel"
+
+msgid "{n} person is in a call in this room"
+msgid_plural "{n} people are in a call in this room"
+msgstr[0] "{n} person is in a call in this channel"
+msgstr[1] "{n} people are in a call in this channel"
+
+msgid "{n} room"
+msgid_plural "{n} rooms"
+msgstr[0] "{n} channel"
+msgstr[1] "{n} channels"
+
+msgid "Your homeserver keeps a device that receives message keys while all your devices are signed out. Turning this on requires your recovery key."
+msgstr "Your provider keeps a device that receives message keys while all your devices are signed out. Turning this on requires your recovery key."
+
+msgid "Done. Your homeserver now keeps a device for you."
+msgstr "Done. Your provider now keeps a device for you."
+
+msgid "Room version"
+msgstr "Channel version"
+
+msgid "Policy server"
+msgstr "Policy provider"
+
+msgid "A policy server checks each message"
+msgstr "A policy provider checks each message"
+
+msgid "Join Space"
+msgstr "Join Workspace"
+
+msgid "Needs a Space"
+msgstr "Needs a Workspace"
+
+msgid "You are banned from this room."
+msgstr "You are banned from this channel."
+
+msgid "Only members of a listed space can join, and you aren't in any of them."
+msgstr "Only members of a listed workspace can join, and you aren't in any of them."
+
+msgid "Members of a specific space can join"
+msgstr "Members of a specific workspace can join"
+
+msgid "Members of a specific space can join. Other people can ask to join"
+msgstr "Members of a specific workspace can join. Other people can ask to join"
+
+msgid "The homeserver didn't specify who can join"
+msgstr "The provider didn't specify who can join"
+
+msgid "Rooms selected by the Matrix.org Foundation"
+msgstr "Channels selected by the Matrix.org Foundation"
+
+msgid "Searches public rooms across many servers. Your search queries are sent to this service"
+msgstr "Searches public channels across many providers. Your search queries are sent to this service"
+
+msgid "Too many requests to the homeserver. Try again in a minute."
+msgstr "Too many requests to the provider. Try again in a minute."
+
+msgid "The homeserver can't find it."
+msgstr "The provider can't find it."
+
+msgid "Too large for the homeserver."
+msgstr "Too large for the provider."
+
+msgid "The homeserver didn't answer. Make sure you have a network connection."
+msgstr "The provider didn't answer. Make sure you have a network connection."
+
+msgid "The homeserver didn't return the room's current state, so the change wasn't sent."
+msgstr "The provider didn't return the channel's current state, so the change wasn't sent."
+
+msgid "Your homeserver administrator locked your account. Ask them to unlock it."
+msgstr "Your provider administrator locked your account. Ask them to unlock it."
+
+msgid "Your homeserver doesn't support this."
+msgstr "Your provider doesn't support this."
+
+msgid "Your homeserver administrator suspended your account. You can't send messages until the suspension is lifted."
+msgstr "Your provider administrator suspended your account. You can't send messages until the suspension is lifted."
+
+msgid "The homeserver didn't accept it."
+msgstr "The provider didn't accept it."
+
+msgid "Banned in {n} of your rooms"
+msgid_plural "Banned in {n} of your rooms"
+msgstr[0] "Banned in {n} of your channels"
+msgstr[1] "Banned in {n} of your channels"
+
+msgid "{list} blocks the homeserver {entity}"
+msgstr "{list} blocks the provider {entity}"
+
+msgid "Name resembles a homeserver staff account"
+msgstr "Name resembles a provider staff account"
+
+msgid "No display name or picture, and no rooms in common"
+msgstr "No display name or picture, and no channels in common"
+
+msgid "In the room"
+msgstr "In the channel"
+
+msgid "Admins of each homeserver in the room can read messages."
+msgstr "Admins of each provider in the channel can read messages."
+
+msgid "The homeserver keeps messages for {days} days."
+msgstr "The provider keeps messages for {days} days."
+
+msgid "{list}, and {n} more homeserver"
+msgid_plural "{list}, and {n} more homeservers"
+msgstr[0] "{list}, and {n} more provider"
+msgstr[1] "{list}, and {n} more providers"
+
+msgid "No rooms with you"
+msgstr "No channels with you"
+
+msgid "In 1 room with you"
+msgstr "In 1 channel with you"
+
+msgid "In {count} rooms with you"
+msgstr "In {count} channels with you"
+
+msgid "Your homeserver can't find that message. It may have been deleted."
+msgstr "Your provider can't find that message. It may have been deleted."
+
+msgid "The new device or your homeserver doesn't support linking this way."
+msgstr "The new device or your provider doesn't support linking this way."
+
+msgid "Linking failed. Not all homeservers support it. Check the logs for details."
+msgstr "Linking failed. Not all providers support it. Check the logs for details."
+
+msgid "{actor} removed you from this room"
+msgstr "{actor} removed you from this channel"
+
+msgid "{actor} banned you from this room"
+msgstr "{actor} banned you from this channel"
+
+msgid "You were removed from this room"
+msgstr "You were removed from this channel"
+
+msgid "You were banned from this room"
+msgstr "You were banned from this channel"
+
+msgid "{n} room in common"
+msgid_plural "{n} rooms in common"
+msgstr[0] "{n} channel in common"
+msgstr[1] "{n} channels in common"
+
+msgid "Your homeserver doesn't support this"
+msgstr "Your provider doesn't support this"
+
+msgid "Couldn't load shared rooms right now. Try again later."
+msgstr "Couldn't load shared channels right now. Try again later."
+
+msgid "No rooms in common"
+msgstr "No channels in common"
+
+msgid "Your name becomes \"{name}\" in every room, on every device."
+msgstr "Your name becomes \"{name}\" in every channel, on every device."
+
+msgid "Your account ID appears instead of a name in every room, on every device."
+msgstr "Your account ID appears instead of a name in every channel, on every device."
+
+msgid "Your picture changes in every room, on every device."
+msgstr "Your picture changes in every channel, on every device."
+
+msgid "Change Your Name in This Room?"
+msgstr "Change Your Name in This Channel?"
+
+msgid "Remove Your Name in This Room?"
+msgstr "Remove Your Name in This Channel?"
+
+msgid "Change Your Picture in This Room?"
+msgstr "Change Your Picture in This Channel?"
+
+msgid "Remove Your Picture in This Room?"
+msgstr "Remove Your Picture in This Channel?"
+
+msgid "Change Room Picture?"
+msgstr "Change Channel Picture?"
+
+msgid "This changes the picture for {room} itself, not a picture of you. Everyone in the room sees the new one."
+msgstr "This changes the picture for {room} itself, not a picture of you. Everyone in the channel sees the new one."
+
+msgid "Remove Room Picture?"
+msgstr "Remove Channel Picture?"
+
+msgid "This removes the picture for {room} itself, not a picture of you. Everyone in the room sees its initials instead."
+msgstr "This removes the picture for {room} itself, not a picture of you. Everyone in the channel sees its initials instead."
+
+msgid "Your name changed in every room"
+msgstr "Your name changed in every channel"
+
+msgid "Your name was removed in every room"
+msgstr "Your name was removed in every channel"
+
+msgid "Your picture changed in every room"
+msgstr "Your picture changed in every channel"
+
+msgid "You set a different picture in {n} room: {rooms}. Keep that picture, or change it too?"
+msgid_plural "You set a different picture in {n} rooms: {rooms}. Keep those pictures, or change them too?"
+msgstr[0] "You set a different picture in {n} channel: {rooms}. Keep that picture, or change it too?"
+msgstr[1] "You set a different picture in {n} channels: {rooms}. Keep those pictures, or change them too?"
+
+msgid "Keep Room Pictures"
+msgstr "Keep Channel Pictures"
+
+msgid "Your picture changed. {n} room keeps its own picture."
+msgid_plural "Your picture changed. {n} rooms keep their own picture."
+msgstr[0] "Your picture changed. {n} channel keeps its own picture."
+msgstr[1] "Your picture changed. {n} channels keep their own picture."
+
+msgid "Join the New Room?"
+msgstr "Join the New Channel?"
+
+msgid "The new room"
+msgstr "The new channel"
+
+msgid "Join the Earlier Room?"
+msgstr "Join the Earlier Channel?"
+
+msgid "The earlier room"
+msgstr "The earlier channel"
+
+msgid "Couldn't load details about this room."
+msgstr "Couldn't load details about this channel."
+
+msgid "This room holds notices from your server. You can't reply here."
+msgstr "This channel holds notices from your provider. You can't reply here."
+
+msgid "Contact your server administrator:"
+msgstr "Contact your provider administrator:"
+
+msgid "{count} rooms"
+msgstr "{count} channels"
+
+msgid "not in the room"
+msgstr "not in the channel"
+
+msgid "This will ban {name} from {n} room."
+msgid_plural "This will ban {name} from {n} rooms."
+msgstr[0] "This will ban {name} from {n} channel."
+msgstr[1] "This will ban {name} from {n} channels."
+
+msgid "You can ban in {n} room."
+msgid_plural "You can ban in {n} rooms."
+msgstr[0] "You can ban in {n} channel."
+msgstr[1] "You can ban in {n} channels."
+
+msgid "Checked {checked} of {total} room. Failed to load member list for {failed}."
+msgid_plural "Checked {checked} of {total} rooms. Failed to load member lists for {failed}."
+msgstr[0] "Checked {checked} of {total} channel. Failed to load member list for {failed}."
+msgstr[1] "Checked {checked} of {total} channels. Failed to load member lists for {failed}."
+
+msgid "Checked {n} room."
+msgid_plural "Checked all {n} rooms."
+msgstr[0] "Checked {n} channel."
+msgstr[1] "Checked all {n} channels."
+
+msgid "Checked {checked} of {total} room. You are not in it, so its members aren't visible."
+msgid_plural "Checked {checked} of {total} rooms. You are not in the others, so their members aren't visible."
+msgstr[0] "Checked {checked} of {total} channel. You are not in it, so its members aren't visible."
+msgstr[1] "Checked {checked} of {total} channels. You are not in the others, so their members aren't visible."
+
+msgid "{name} removed the room name"
+msgstr "{name} removed the channel name"
+
+msgid "{name} changed the room name from “{old}” to “{new}”"
+msgstr "{name} changed the channel name from “{old}” to “{new}”"
+
+msgid "{name} named the room “{new}”"
+msgstr "{name} named the channel “{new}”"
+
+msgid "{name} removed the room picture"
+msgstr "{name} removed the channel picture"
+
+msgid "{name} added a room picture"
+msgstr "{name} added a channel picture"
+
+msgid "{name} changed the room picture"
+msgstr "{name} changed the channel picture"
+
+msgid "{name} allowed anyone to join the room"
+msgstr "{name} allowed anyone to join the channel"
+
+msgid "{name} made the room invite-only"
+msgstr "{name} made the channel invite-only"
+
+msgid "{name} allowed space members to join"
+msgstr "{name} allowed workspace members to join"
+
+msgid "{name} allowed space members to join and others to ask"
+msgstr "{name} allowed workspace members to join and others to ask"
+
+msgid "{name} made the room private"
+msgstr "{name} made the channel private"
+
+msgid "{name} blocked the server {server}"
+msgstr "{name} blocked the provider {server}"
+
+msgid "{name} unblocked the server {server}"
+msgstr "{name} unblocked the provider {server}"
+
+msgid "Make This Room Public?"
+msgstr "Make This Channel Public?"
+
+msgid "Anyone can join this room without an invite."
+msgstr "Anyone can join this channel without an invite."
+
+msgid "Allow Space Members to Join?"
+msgstr "Allow Workspace Members to Join?"
+
+msgid "Members of a listed space can join this room without an invite."
+msgstr "Members of a listed workspace can join this channel without an invite."
+
+msgid "Show This Room in the Directory?"
+msgstr "Show This Channel in the Directory?"
+
+msgid "Anyone can find this room in the public room directory on your homeserver."
+msgstr "Anyone can find this channel in the public channel directory on your provider."
+
+msgid "People with guest accounts on the homeserver will be able to join and read this room."
+msgstr "People with guest accounts on the provider will be able to join and read this channel."
+
+msgid "Link an account in this room to this person"
+msgstr "Link an account in this channel to this person"
+
+msgid "Search this room"
+msgstr "Search this channel"
+
+msgid "Nobody in this room has that name or ID."
+msgstr "Nobody in this channel has that name or ID."
+
+msgid "Breve will send your user ID, an OpenID token, the room ID and name, and a manager token to {}. The page opens in a Breve window and can add widgets and bots to this room."
+msgstr "Breve will send your user ID, an OpenID token, the channel ID and name, and a manager token to {}. The page opens in a Breve window and can add widgets and bots to this channel."
+
+msgid "Breve will send your user ID, an OpenID token, the room ID and name, and a manager token to {}. It opens in your web browser, so its URL (including the token) will be saved in your browser history. This service can add widgets and bots to this room."
+msgstr "Breve will send your user ID, an OpenID token, the channel ID and name, and a manager token to {}. It opens in your web browser, so its URL (including the token) will be saved in your browser history. This service can add widgets and bots to this channel."
+
+msgid "This widget comes from the integration manager at {}, and it needs a manager token. To get one, Breve sends your user ID and an OpenID identity token from your homeserver to {}. The widget's address contains the token."
+msgstr "This widget comes from the integration manager at {}, and it needs a manager token. To get one, Breve sends your user ID and an OpenID identity token from your provider to {}. The widget's address contains the token."
+
+msgid "You don't share any rooms with this person."
+msgstr "You don't share any channels with this person."
+
+msgid "Show the rooms you share with the person who invited you"
+msgstr "Show the channels you share with the person who invited you"
+
+msgid "Enter your Matrix homeserver to see its sign-in options."
+msgstr "Enter your Matrix provider to see its sign-in options."
+
+msgid "Your homeserver"
+msgstr "Your provider"
+
+msgid "The service that hosts your account, such as matrix.org or your own server. You can also enter your full user ID, like @you:example.org."
+msgstr "The service that hosts your account, such as matrix.org or your own provider. You can also enter your full user ID, like @you:example.org."
+
+msgid "Homeserver"
+msgstr "Provider"
+
+msgid "This homeserver signs you in through your browser. If you don't have an account, you can usually create one on that page."
+msgstr "This provider signs you in through your browser. If you don't have an account, you can usually create one on that page."
+
+msgid "Waiting for the homeserver"
+msgstr "Waiting for the provider"
+
+msgid "New to Matrix? Find a homeserver."
+msgstr "New to Matrix? Find a provider."
+
+msgid "Find a room"
+msgstr "Find a channel"
+
+msgid "Direct messages"
+msgstr "DMs"
+
+msgid "Manage Your Rooms"
+msgstr "Manage Your Channels"
+
+msgid "You don't have permission to change addresses or join rules in any room."
+msgstr "You don't have permission to change addresses or join rules in any channel."
+
+msgid "Members of a space join"
+msgstr "Members of a workspace join"
+
+msgid "Space members, or ask to join"
+msgstr "Workspace members, or ask to join"
+
+msgid "Select which rooms appear in the directory"
+msgstr "Select which channels appear in the directory"
+
+msgid "{n} room selected"
+msgid_plural "{n} rooms selected"
+msgstr[0] "{n} channel selected"
+msgstr[1] "{n} channels selected"
+
+msgid "Couldn't update {n} room"
+msgid_plural "Couldn't update {n} rooms"
+msgstr[0] "Couldn't update {n} channel"
+msgstr[1] "Couldn't update {n} channels"
+
+msgid "The center of Breve, where you reach your spaces, rooms, and direct messages."
+msgstr "The center of Breve, where you reach your workspaces, channels, and DMs."
+
+msgid "The homeserver connection stopped. Breve will try again."
+msgstr "The provider connection stopped. Breve will try again."
+
+msgid "A homeserver admin locked your account. Breve tries again every few minutes."
+msgstr "A provider admin locked your account. Breve tries again every few minutes."
+
+msgid "Couldn't join this room. You might need an invite from a member."
+msgstr "Couldn't join this channel. You might need an invite from a member."
+
+msgid "No room has that address."
+msgstr "No channel has that address."
+
+msgid "Too many requests to the homeserver. Try again in a moment."
+msgstr "Too many requests to the provider. Try again in a moment."
+
+msgid "Couldn't join that room. Check the address and your connection."
+msgstr "Couldn't join that channel. Check the address and your connection."
+
+msgid "Notify the whole room (@room)"
+msgstr "Notify the whole channel (@channel)"
+
+msgid "Change the room name"
+msgstr "Change the channel name"
+
+msgid "Change the room avatar"
+msgstr "Change the channel avatar"
+
+msgid "Change the server access list"
+msgstr "Change the provider access list"
+
+msgid "Upgrade the room"
+msgstr "Upgrade the channel"
+
+msgid "The homeserver keeps messages in this room"
+msgstr "The provider keeps messages in this channel"
+
+msgid "The homeserver deletes messages after {n}"
+msgstr "The provider deletes messages after {n}"
+
+msgid "The homeserver keeps messages for at least {n}"
+msgstr "The provider keeps messages for at least {n}"
+
+msgid "Invite someone to this room"
+msgstr "Invite someone to this channel"
+
+msgid "_Invite to a Room…"
+msgstr "_Invite to a Channel…"
+
+msgid "R_emove from Room…"
+msgstr "R_emove from Channel…"
+
+msgid "The room was upgraded here"
+msgstr "The channel was upgraded here"
+
+msgid "Unsupported room event."
+msgstr "Unsupported channel event."
+
+msgid "{name} changed the room name"
+msgstr "{name} changed the channel name"
+
+msgid "{name} changed the room address"
+msgstr "{name} changed the channel address"
+
+msgid "{name} created the room"
+msgstr "{name} created the channel"
+
+msgid "{name} upgraded the room"
+msgstr "{name} upgraded the channel"
+
+msgid "{name} changed the rooms in this space"
+msgstr "{name} changed the channels in this workspace"
+
+msgid "{name} changed the space of this room"
+msgstr "{name} changed the workspace of this channel"
+
+msgid "{name} changed a room setting"
+msgstr "{name} changed a channel setting"
+
+msgid "Not sent. Someone in this room has a device or identity that isn't verified."
+msgstr "Not sent. Someone in this channel has a device or identity that isn't verified."
+
+msgid "Not sent. The file is too large for your homeserver."
+msgstr "Not sent. The file is too large for your provider."
+
+msgid "Not sent. The homeserver refused it."
+msgstr "Not sent. The provider refused it."
+
+msgid "Not sent. The homeserver is busy. Try again."
+msgstr "Not sent. The provider is busy. Try again."
+
+msgid "{n} room change"
+msgid_plural "{n} room changes"
+msgstr[0] "{n} channel change"
+msgstr[1] "{n} channel changes"
+
+msgid "Sends the message below so the bot removes {name} from the rooms it protects."
+msgstr "Sends the message below so the bot removes {name} from the channels it protects."
+
+msgid "Adds a rule in {room} to ban {name}. Bots watching this list will ban {name} in rooms they protect."
+msgstr "Adds a rule in {room} to ban {name}. Bots watching this list will ban {name} in channels they protect."
+
+msgid "No rule in {room} matches this exact ID. Remove any matching pattern rule in the list room."
+msgstr "No rule in {room} matches this exact ID. Remove any matching pattern rule in the list channel."
+
+msgid "Send Bot Ban is off in this room. Turn it on in Room Settings › Access and Moderation."
+msgstr "Send Bot Ban is off in this channel. Turn it on in Channel Settings › Access and Moderation."
+
+msgid "No ban bot configured. Set one up in Room Settings › Access and Moderation."
+msgstr "No ban bot configured. Set one up in Channel Settings › Access and Moderation."
+
+msgid "{room} isn't a room ID or a room address. Write it like #bots:example.org."
+msgstr "{room} isn't a channel ID or a channel address. Write it like #bots:example.org."
+
+msgid "No ban list configured. Set one up in Room Settings › Access and Moderation."
+msgstr "No ban list configured. Set one up in Channel Settings › Access and Moderation."
+
+msgid "Remove from Room"
+msgstr "Remove from Channel"
+
+msgid "{name} can't join the room again."
+msgstr "{name} can't join the channel again."
+
+msgid "Removed {name} from the room."
+msgstr "Removed {name} from the channel."
+
+msgid "The homeserver deleted every message from {name}."
+msgstr "The provider deleted every message from {name}."
+
+msgid "The homeserver accepted the request to delete every message from {name}."
+msgstr "The provider accepted the request to delete every message from {name}."
+
+msgid "The homeserver rejected {count} of them."
+msgstr "The provider rejected {count} of them."
+
+msgid "Breve can't remove {name} from the room."
+msgstr "Breve can't remove {name} from the channel."
+
+msgid "An admin has 100 and a moderator has 50. A new member has the room's default level."
+msgstr "An admin has 100 and a moderator has 50. A new member has the channel's default level."
+
+msgid "Change Room Permissions?"
+msgstr "Change Channel Permissions?"
+
+msgid "The moderation bot in this room will lose permissions it needs. It might stop working here."
+msgstr "The moderation bot in this channel will lose permissions it needs. It might stop working here."
+
+msgid "You can't change the permissions of this room."
+msgstr "You can't change the permissions of this channel."
+
+msgid "{name} is a room owner. An owner's power can't change."
+msgstr "{name} is a channel owner. An owner's power can't change."
+
+msgid "This room's permissions list an owner, which the homeserver rejects. Only an owner can fix it."
+msgstr "This channel's permissions list an owner, which the provider rejects. Only an owner can fix it."
+
+msgid "This room's permissions have reached the homeserver's size limit. Remove a person from the list first."
+msgstr "This channel's permissions have reached the provider's size limit. Remove a person from the list first."
+
+msgid "After this, nobody in this room can change permissions. Give someone else that permission first."
+msgstr "After this, nobody in this channel can change permissions. Give someone else that permission first."
+
+msgid "Couldn't change room permissions."
+msgstr "Couldn't change channel permissions."
+
+msgid "Room permissions updated."
+msgstr "Channel permissions updated."
+
+msgid "{name} can join the room again."
+msgstr "{name} can join the channel again."
+
+msgid "{name} can join the room again if they're in a space that the room allows."
+msgstr "{name} can join the channel again if they're in a workspace that the channel allows."
+
+msgid "{name} needs an invite to join the room again."
+msgstr "{name} needs an invite to join the channel again."
+
+msgid "{name} can ask to join the room again."
+msgstr "{name} can ask to join the channel again."
+
+msgid "{name} can join the room again if the room's rules allow it."
+msgstr "{name} can join the channel again if the channel's rules allow it."
+
+msgid "Report Room"
+msgstr "Report Channel"
+
+msgid "Report Space"
+msgstr "Report Workspace"
+
+msgid "Your homeserver's moderators receive the report and the reason."
+msgstr "Your provider's moderators receive the report and the reason."
+
+msgid "The homeserver didn't accept the report."
+msgstr "The provider didn't accept the report."
+
+msgid "A space groups rooms together. Add rooms to it after creating it."
+msgstr "A workspace groups channels together. Add channels to it after creating it."
+
+msgid "Anyone can find this space in the room directory"
+msgstr "Anyone can find this workspace in the channel directory"
+
+msgid "New Space"
+msgstr "New Workspace"
+
+msgid "Another room already has this address. Enter a different address."
+msgstr "Another channel already has this address. Enter a different address."
+
+msgid "Couldn't create the space"
+msgstr "Couldn't create the workspace"
+
+msgid "Anyone can find and join this room"
+msgstr "Anyone can find and join this channel"
+
+msgid "New Room"
+msgstr "New Channel"
+
+msgid "Created the room, but couldn't add it to the space."
+msgstr "Created the channel, but couldn't add it to the workspace."
+
+msgid "Couldn't create the room"
+msgstr "Couldn't create the channel"
+
+msgid "Off for a public room, because anyone can join and read the messages. You can't turn encryption off later."
+msgstr "Off for a public channel, because anyone can join and read the messages. You can't turn encryption off later."
+
+msgid "In the space"
+msgstr "In the workspace"
+
+msgid "Members of the space can join"
+msgstr "Members of the workspace can join"
+
+msgid "No space"
+msgstr "No workspace"
+
+msgid "Select a room picture"
+msgstr "Select a channel picture"
+
+msgid "Invite to a Room"
+msgstr "Invite to a Channel"
+
+msgid "Search rooms"
+msgstr "Search channels"
+
+msgid "No rooms you can invite them to"
+msgstr "No channels you can invite them to"
+
+msgid "Search spaces"
+msgstr "Search workspaces"
+
+msgid "No spaces"
+msgstr "No workspaces"
+
+msgid "Couldn't get this profile from the homeserver"
+msgstr "Couldn't get this profile from the provider"
+
+msgid "The homeserver doesn't show this profile"
+msgstr "The provider doesn't show this profile"
+
+msgid "Name in this room"
+msgstr "Name in this channel"
+
+msgid "Rooms you both share"
+msgstr "Channels you both share"
+
+msgid "Rooms in common"
+msgstr "Channels in common"
+
+msgid "Show More Rooms"
+msgstr "Show More Channels"
+
+msgid "Messages in this room"
+msgstr "Messages in this channel"
+
+msgid "All messages from this person in this room"
+msgstr "All messages from this person in this channel"
+
+msgid "Invite to a Room…"
+msgstr "Invite to a Channel…"
+
+msgid "Invite this person to a room you're in"
+msgstr "Invite this person to a channel you're in"
+
+msgid "Couldn't open the direct message"
+msgstr "Couldn't open the DM"
+
+msgid "The homeserver didn't accept the change."
+msgstr "The provider didn't accept the change."
+
+msgid "Remove from Room…"
+msgstr "Remove from Channel…"
+
+msgid "Remove from the room. They can join again."
+msgstr "Remove from the channel. They can join again."
+
+msgid "Remove from the room. They can't join again."
+msgstr "Remove from the channel. They can't join again."
+
+msgid "Let them join the room again"
+msgstr "Let them join the channel again"
+
+msgid "The bot bans this person in every room it protects"
+msgstr "The bot bans this person in every channel it protects"
+
+msgid "The bot removes this person from every room it protects"
+msgstr "The bot removes this person from every channel it protects"
+
+msgid "Power in this room"
+msgstr "Power in this channel"
+
+msgid "{level}, the room's default level"
+msgstr "{level}, the channel's default level"
+
+msgid "Search all rooms"
+msgstr "Search all channels"
+
+msgid "The homeserver has more results"
+msgstr "The provider has more results"
+
+msgid "The homeserver didn't answer the search. Try again."
+msgstr "The provider didn't answer the search. Try again."
+
+msgid "This homeserver doesn't support message search."
+msgstr "This provider doesn't support message search."
+
+msgid "The homeserver refused the search ({code})."
+msgstr "The provider refused the search ({code})."
+
+msgid "This person's messages in this room, newest first."
+msgstr "This person's messages in this channel, newest first."
+
+msgid "Get more history from the homeserver"
+msgstr "Get more history from the provider"
+
+msgid "The homeserver has no messages from {name} in this room."
+msgstr "The provider has no messages from {name} in this channel."
+
+msgid "This is all the history the homeserver has."
+msgstr "This is all the history the provider has."
+
+msgid "The homeserver didn't answer. Try again."
+msgstr "The provider didn't answer. Try again."
+
+msgid "The homeserver refused the request ({code})."
+msgstr "The provider refused the request ({code})."
+
+msgid "New Direct Message"
+msgstr "New DM"
+
+msgid "The homeserver didn't answer the search. Enter the full user ID, such as @name:example.org."
+msgstr "The provider didn't answer the search. Enter the full user ID, such as @name:example.org."
+
+msgid "Each row is a direct message or a room. Bold names and badges show unread messages. Select a row to open it."
+msgstr "Each row is a DM or a channel. Bold names and badges show unread messages. Select a row to open it."
+
+msgid "Start a direct message, or create or join a room."
+msgstr "Start a DM, or create or join a channel."
+
+msgid "Filter by Home, all chats, people, favorites, or unread. Select a space below to show only its rooms."
+msgstr "Filter by Home, all chats, people, favorites, or unread. Select a workspace below to show only its channels."
+
+msgid "Your spaces"
+msgstr "Your workspaces"
+
+msgid "Spaces group related rooms together. Select a space chip to filter unread messages to that space."
+msgstr "Workspaces group related channels together. Select a workspace chip to filter unread messages to that workspace."
+
+msgid "Direct messages with unread activity, showing status and active calls. Rooms appear below."
+msgstr "DMs with unread activity, showing status and active calls. Channels appear below."
+
+msgid "View this room's members, threads, and pinned messages."
+msgstr "View this channel's members, threads, and pinned messages."
+
+msgid "Room Menu"
+msgstr "Channel Menu"
+
+msgid "Access Search and History, Files and Widgets, Invite People, and Room Settings."
+msgstr "Access Search and History, Files and Widgets, Invite People, and Channel Settings."
+
+msgid "Encrypted room"
+msgstr "Encrypted channel"
+
+msgid "Threads keep replies separate from the main chat. Select this button to view all threads in this room."
+msgstr "Threads keep replies separate from the main chat. Select this button to view all threads in this channel."
+
+msgid "Messages in this room are encrypted. Verify this device with your recovery key or another device to read older history."
+msgstr "Messages in this channel are encrypted. Verify this device with your recovery key or another device to read older history."
+
+msgid "Widgets are web apps embedded in a room. Use Open Here to load a widget inside Breve."
+msgstr "Widgets are web apps embedded in a channel. Use Open Here to load a widget inside Breve."
+
+msgid "Review people asking to join this room. Select Invite to accept or Decline to reject, with any message shown below their name."
+msgstr "Review people asking to join this channel. Select Invite to accept or Decline to reject, with any message shown below their name."
+
+msgid "Each row is a direct message or a room. Bold names and counts mark unread messages, while quiet chats fade back. Sort by recent activity or by name."
+msgstr "Each row is a DM or a channel. Bold names and counts mark unread messages, while quiet chats fade back. Sort by recent activity or by name."
+
+msgid "Use the left strip to filter conversations. Your spaces appear below the filters. Select a space to show only its rooms."
+msgstr "Use the left strip to filter conversations. Your workspaces appear below the filters. Select a workspace to show only its channels."
+
+msgid "Use the plus button at the top of the list to message someone, create a room or space, or join by address."
+msgstr "Use the plus button at the top of the list to message someone, create a channel or workspace, or join by address."
+
+msgid "Search within a conversation or across all rooms, or jump to a specific date. Cached messages remain searchable offline."
+msgstr "Search within a conversation or across all channels, or jump to a specific date. Cached messages remain searchable offline."
+
+msgid "Room settings"
+msgstr "Channel settings"
+
+msgid "Configure each room's details, access rules, notifications, appearance, and permissions. Moderators can manage bans and log moderation reasons."
+msgstr "Configure each channel's details, access rules, notifications, appearance, and permissions. Moderators can manage bans and log moderation reasons."
+
+msgid "Customize notifications globally or per room, set highlight keywords, and choose sounds for different events."
+msgstr "Customize notifications globally or per channel, set highlight keywords, and choose sounds for different events."
+
+msgid "Choose a window layout, skin, message style, and interface size in Settings. Rooms can also use custom colors and backgrounds."
+msgstr "Choose a window layout, skin, message style, and interface size in Settings. Channels can also use custom colors and backgrounds."
+
+msgid "Discover the various parts of the conversation window, including the side panel, the room menu and the composer features."
+msgstr "Discover the various parts of the conversation window, including the side panel, the channel menu and the composer features."
+
+msgid "See all the Room Settings, who can join, the notifications, the room look and feel, and role powers."
+msgstr "See all the Channel Settings, who can join, the notifications, the channel look and feel, and role powers."
+
+msgid "Edit the room's name, topic, and picture, your room profile, and your power level."
+msgstr "Edit the channel's name, topic, and picture, your channel profile, and your power level."
+
+msgid "Select when this room sends notifications."
+msgstr "Select when this channel sends notifications."
+
+msgid "Customize text size, colors, skin, background, room events, and link previews for this room."
+msgstr "Customize text size, colors, skin, background, channel events, and link previews for this channel."
+
+msgid "Set notification triggers, highlight keywords, sounds, and homeserver notification rules."
+msgstr "Set notification triggers, highlight keywords, sounds, and provider notification rules."
+
+msgid "Set unread scroll position, media autoplay, room events, and the composer."
+msgstr "Set unread scroll position, media autoplay, channel events, and the composer."
+
+msgid "Users requesting to join rooms you moderate."
+msgstr "Users requesting to join channels you moderate."
+
+msgid "Rooms you asked to join."
+msgstr "Channels you asked to join."
+
+msgid "Direct messages only"
+msgstr "DMs only"
+
+msgid "New Room…"
+msgstr "New Channel…"
+
+msgid "New Space…"
+msgstr "New Workspace…"
+
+msgid "A collection of rooms, such as for a team or club."
+msgstr "A collection of channels, such as for a team or club."
+
+msgid "Direct message"
+msgstr "DM"
+
+msgid "The server hosting your account, such as matrix.org."
+msgstr "The provider hosting your account, such as matrix.org."
+
+msgid "One window that opens on your spaces and unread messages."
+msgstr "One window that opens on your workspaces and unread messages."
+
+msgid "Start a direct message or browse rooms to join."
+msgstr "Start a DM or browse channels to join."
+
+msgid "Join a Room"
+msgstr "Join a Channel"
+
+msgid "Browse public rooms or enter a room address"
+msgstr "Browse public channels or enter a channel address"
+
+msgid "Back up your encryption keys on your homeserver with a recovery key."
+msgstr "Back up your encryption keys on your provider with a recovery key."
+
+msgid "The words for rooms, spaces, direct messages and homeservers"
+msgstr "The words for channels, workspaces, DMs and providers"
+
+msgid "The space between messages"
+msgstr "The workspace between messages"
+
+msgid "The size of profile and room pictures"
+msgstr "The size of profile and channel pictures"
+
+msgid "Edit Spaces"
+msgstr "Edit Workspaces"
+
+msgid "Enabling the ability to drag, or pin spaces on the sidebar"
+msgstr "Enabling the ability to drag, or pin workspaces on the sidebar"
+
+msgid "Room pictures on tabs"
+msgstr "Channel pictures on tabs"
+
+msgid "In a window for each space"
+msgstr "In a window for each workspace"
+
+msgid "Calls in direct messages"
+msgstr "Calls in DMs"
+
+msgid "Show a notification when someone starts a call in a direct message"
+msgstr "Show a notification when someone starts a call in a DM"
+
+msgid "Count mentions in muted rooms"
+msgstr "Count mentions in muted channels"
+
+msgid "Used by rooms set to Account default. Synced across your devices."
+msgstr "Used by channels set to Account default. Synced across your devices."
+
+msgid "Mentions of the whole room"
+msgstr "Mentions of the whole channel"
+
+msgid "Messages that mention @room"
+msgstr "Messages that mention @channel"
+
+msgid "Open an unread room at the “New messages” line instead of the newest message"
+msgstr "Open an unread channel at the “New messages” line instead of the newest message"
+
+msgid "Show room names in links"
+msgstr "Show channel names in links"
+
+msgid "Show a room's name instead of its address. Hover over it to see the address."
+msgstr "Show a channel's name instead of its address. Hover over it to see the address."
+
+msgid "Room events"
+msgstr "Channel events"
+
+msgid "Joins, leaves, and room changes. Hidden by default; can be overridden per room in Room Settings."
+msgstr "Joins, leaves, and channel changes. Hidden by default; can be overridden per channel in Channel Settings."
+
+msgid "Other room events"
+msgstr "Other channel events"
+
+msgid "A change to the room topic, name or widgets"
+msgstr "A change to the channel topic, name or widgets"
+
+msgid "In private rooms"
+msgstr "In private channels"
+
+msgid "Show pictures for rooms you're invited to before joining. Synced with your account."
+msgstr "Show pictures for channels you're invited to before joining. Synced with your account."
+
+msgid "What your homeserver sees"
+msgstr "What your provider sees"
+
+msgid "Your homeserver fetches each linked page to build the preview, so it sees the addresses in your rooms"
+msgstr "Your provider fetches each linked page to build the preview, so it sees the addresses in your channels"
+
+msgid "Show link previews in encrypted rooms"
+msgstr "Show link previews in encrypted channels"
+
+msgid "Your homeserver then sees addresses that encryption would hide from it"
+msgstr "Your provider then sees addresses that encryption would hide from it"
+
+msgid "Discover map and call servers configured on your user ID's domain"
+msgstr "Discover map and call providers configured on your user ID's domain"
+
+msgid "When on, a video link shows a thumbnail, but the video site sees your IP address. When off, Breve asks only your homeserver."
+msgstr "When on, a video link shows a thumbnail, but the video site sees your IP address. When off, Breve asks only your provider."
+
+msgid "Ask the first time before opening a room widget's website"
+msgstr "Ask the first time before opening a channel widget's website"
+
+msgid "Room listings"
+msgstr "Channel listings"
+
+msgid "Join a Room can list rooms from these services. Your homeserver sends no request to a service until you select it in Join a Room."
+msgstr "Join a Channel can list channels from these services. Your provider sends no request to a service until you select it in Join a Channel."
+
+msgid "The homeserver temporarily refused some pictures. Ask again to load them."
+msgstr "The provider temporarily refused some pictures. Ask again to load them."
+
+msgid "Ask a question, report a bug or share an idea in Breve's Matrix room."
+msgstr "Ask a question, report a bug or share an idea in Breve's Matrix channel."
+
+msgid "Breve room"
+msgstr "Breve channel"
+
+msgid "Resets appearance, behavior, and keyboard shortcuts to defaults. Your account, conversations, per-room settings, and privacy/network settings won't change. Some changes apply after restart."
+msgstr "Resets appearance, behavior, and keyboard shortcuts to defaults. Your account, conversations, per-channel settings, and privacy/network settings won't change. Some changes apply after restart."
+
+msgid "Applies to the next room you open"
+msgstr "Applies to the next channel you open"
+
+msgid "Direct messages and rooms in separate sections"
+msgstr "DMs and channels in separate sections"
+
+msgid "Group conversation by type (direct message, room), space, or none"
+msgstr "Group conversation by type (DM, channel), workspace, or none"
+
+msgid "Spaces with their rooms"
+msgstr "Workspaces with their channels"
+
+msgid "Lists public room bridges from your homeserver without member messages"
+msgstr "Lists public channel bridges from your provider without member messages"
+
+msgid "Show room names"
+msgstr "Show channel names"
+
+msgid "Include the room name and picture"
+msgstr "Include the channel name and picture"
+
+msgid "Show space names"
+msgstr "Show workspace names"
+
+msgid "Show the room's space after the room name"
+msgstr "Show the channel's workspace after the channel name"
+
+msgid "An invite to a room or conversation"
+msgstr "An invite to a channel or conversation"
+
+msgid "Room calls"
+msgstr "Channel calls"
+
+msgid "Room invites"
+msgstr "Channel invites"
+
+msgid "@room mentions"
+msgstr "@channel mentions"
+
+msgid "Room upgrades"
+msgstr "Channel upgrades"
+
+msgid "Mute server access changes"
+msgstr "Mute provider access changes"
+
+msgid "Encrypted direct messages"
+msgstr "Encrypted DMs"
+
+msgid "Messages in rooms"
+msgstr "Messages in channels"
+
+msgid "Encrypted messages in rooms"
+msgstr "Encrypted messages in channels"
+
+msgid "Your homeserver's rules decide which events notify you, on each device."
+msgstr "Your provider's rules decide which events notify you, on each device."
+
+msgid "Server Rules"
+msgstr "Provider Rules"
+
+msgid "The homeserver returned no rules"
+msgstr "The provider returned no rules"
+
+msgid "Server rules"
+msgstr "Provider rules"
+
+msgid "On the homeserver"
+msgstr "On the provider"
+
+msgid "Role in this room"
+msgstr "Role in this channel"
+
+msgid "In this room since"
+msgstr "In this channel since"
+
+msgid "Edit My Room Profile…"
+msgstr "Edit My Channel Profile…"
+
+msgid "Direct Message"
+msgstr "DM"
+
+msgid "In this space: {names}"
+msgid_plural "In these spaces: {names}"
+msgstr[0] "In this workspace: {names}"
+msgstr[1] "In these workspaces: {names}"
+
+msgid "An encrypted room"
+msgstr "An encrypted channel"
+
+msgid "Room details aren't available from your homeserver"
+msgstr "Channel details aren't available from your provider"
+
+msgid "Couldn't load room details right now"
+msgstr "Couldn't load channel details right now"
+
+msgid "{n} invite from someone who is banned in one of your rooms or on a ban list"
+msgid_plural "{n} invites from people who are banned in one of your rooms or on a ban list"
+msgstr[0] "{n} invite from someone who is banned in one of your channels or on a ban list"
+msgstr[1] "{n} invites from people who are banned in one of your channels or on a ban list"
+
+msgid "Couldn't check {n} room"
+msgid_plural "Couldn't check {n} rooms"
+msgstr[0] "Couldn't check {n} channel"
+msgstr[1] "Couldn't check {n} channels"
+
+msgid "Spaces"
+msgstr "Workspaces"
+
+msgid "Requests to join rooms you moderate."
+msgstr "Requests to join channels you moderate."
+
+msgid "The homeserver refused the request. Try again."
+msgstr "The provider refused the request. Try again."
+
+msgid "Waiting for a room member to approve."
+msgstr "Waiting for a channel member to approve."
+
+msgid "You haven't asked to join any rooms"
+msgstr "You haven't asked to join any channels"
+
+msgid "Search rooms or type an address"
+msgstr "Search channels or type an address"
+
+msgid "The homeserver whose public rooms to list"
+msgstr "The provider whose public channels to list"
+
+msgid "Which kind of room to list"
+msgstr "Which kind of channel to list"
+
+msgid "Couldn't Load Rooms"
+msgstr "Couldn't Load Channels"
+
+msgid "No Public Rooms"
+msgstr "No Public Channels"
+
+msgid "No Rooms Match"
+msgstr "No Channels Match"
+
+msgid "Room Details"
+msgstr "Channel Details"
+
+msgid "Select a Room"
+msgstr "Select a Channel"
+
+msgid "Room details"
+msgstr "Channel details"
+
+msgid "A ban list that you joined names {room}. Its moderators think the room contains spam or abuse."
+msgstr "A ban list that you joined names {room}. Its moderators think the channel contains spam or abuse."
+
+msgid "Room ID copied"
+msgstr "Channel ID copied"
+
+msgid "Send a Direct Message?"
+msgstr "Send a DM?"
+
+msgid "Open or start a direct message with {person}?"
+msgstr "Open or start a DM with {person}?"
+
+msgid "Breve couldn't open the direct message."
+msgstr "Breve couldn't open the DM."
+
+msgid "Hide Replaced Rooms"
+msgstr "Hide Replaced Channels"
+
+msgid "{server} (Your Server)"
+msgstr "{server} (Your Provider)"
+
+msgid "Add a Server…"
+msgstr "Add a Provider…"
+
+msgid "Remove Server"
+msgstr "Remove Provider"
+
+msgid "Manage Your Rooms…"
+msgstr "Manage Your Channels…"
+
+msgid "Public rooms on {server}"
+msgstr "Public channels on {server}"
+
+msgid "Server name"
+msgstr "Provider name"
+
+msgid "Add a Server"
+msgstr "Add a Provider"
+
+msgid "Enter a server domain to list its public rooms."
+msgstr "Enter a provider domain to list its public channels."
+
+msgid "Report Room to {server}"
+msgstr "Report Channel to {server}"
+
+msgid "Only members can see room admins and moderators."
+msgstr "Only members can see channel admins and moderators."
+
+msgid "This homeserver lists no support contact."
+msgstr "This provider lists no support contact."
+
+msgid "Homeserver support contact"
+msgstr "Provider support contact"
+
+msgid "Join Old Room"
+msgstr "Join Old Channel"
+
+msgid "Copy Room ID"
+msgstr "Copy Channel ID"
+
+msgid "Report Room…"
+msgstr "Report Channel…"
+
+msgid "This room has been upgraded to a newer room."
+msgstr "This channel has been upgraded to a newer channel."
+
+msgid "You left this room."
+msgstr "You left this channel."
+
+msgid "You have an invite to this room."
+msgstr "You have an invite to this channel."
+
+msgid "Homeservers and Bridges"
+msgstr "Providers and Bridges"
+
+msgid "Room history is replicated across participating servers."
+msgstr "Channel history is replicated across participating providers."
+
+msgid "Only members can read this room's messages."
+msgstr "Only members can read this channel's messages."
+
+msgid "Rooms in This Space"
+msgstr "Channels in This Workspace"
+
+msgid "Breve couldn't load this space's rooms."
+msgstr "Breve couldn't load this workspace's channels."
+
+msgid "No rooms in this space."
+msgstr "No channels in this workspace."
+
+msgid "Get More Rooms"
+msgstr "Get More Channels"
+
+msgid "From Your Spaces"
+msgstr "From Your Workspaces"
+
+msgid "{n} of about {m} room"
+msgid_plural "{n} of about {m} rooms"
+msgstr[0] "{n} of about {m} channel"
+msgstr[1] "{n} of about {m} channels"
+
+msgid "Filters and sorting apply only to rooms that Breve has received."
+msgstr "Filters and sorting apply only to channels that Breve has received."
+
+msgid "That's a user ID, not a room. Use New Direct Message instead."
+msgstr "That's a user ID, not a channel. Use New DM instead."
+
+msgid "Breve couldn't load more rooms."
+msgstr "Breve couldn't load more channels."
+
+msgid "Couldn't get rooms from {server}. Its directory may be private."
+msgstr "Couldn't get channels from {server}. Its directory may be private."
+
+msgid "Matrix Rooms"
+msgstr "Matrix Channels"
+
+msgid "Photos, videos, audio and documents shared in this room appear here."
+msgstr "Photos, videos, audio and documents shared in this channel appear here."
+
+msgid "Photos, videos, audio, and documents shared in this room appear here."
+msgstr "Photos, videos, audio, and documents shared in this channel appear here."
+
+msgid "Room Settings"
+msgstr "Channel Settings"
+
+msgid "Search Room Settings"
+msgstr "Search Channel Settings"
+
+msgid "About this room"
+msgstr "About this channel"
+
+msgid "When off, your read receipts in this room stay private."
+msgstr "When off, your read receipts in this channel stay private."
+
+msgid "Messages on the homeserver"
+msgstr "Messages on the provider"
+
+msgid "Room ID"
+msgstr "Channel ID"
+
+msgid "Previous room"
+msgstr "Previous channel"
+
+msgid "This room replaced an older room version"
+msgstr "This channel replaced an older channel version"
+
+msgid "Open the previous room and its history"
+msgstr "Open the previous channel and its history"
+
+msgid "Your room profile"
+msgstr "Your channel profile"
+
+msgid "A name and picture for this room only. Your account profile doesn't change. If you set no name here, the room shows your account name."
+msgstr "A name and picture for this channel only. Your account profile doesn't change. If you set no name here, the channel shows your account name."
+
+msgid "Your display name in this room. Leave it empty to use your account name."
+msgstr "Your display name in this channel. Leave it empty to use your account name."
+
+msgid "Shown next to your messages in this room only"
+msgstr "Shown next to your messages in this channel only"
+
+msgid "Report to your homeserver's moderators"
+msgstr "Report to your provider's moderators"
+
+msgid "Leave Room…"
+msgstr "Leave Channel…"
+
+msgid "Forget Room…"
+msgstr "Forget Channel…"
+
+msgid "Keywords in this room"
+msgstr "Keywords in this channel"
+
+msgid "Words that notify you in this room only. Mute silences them."
+msgstr "Words that notify you in this channel only. Mute silences them."
+
+msgid "Text size in this room"
+msgstr "Text size in this channel"
+
+msgid "Room events in this room"
+msgstr "Channel events in this channel"
+
+msgid "Override which room events appear here. Default follows Settings › Conversations."
+msgstr "Override which channel events appear here. Default follows Settings › Conversations."
+
+msgid "Your homeserver fetches each link. Your account stores this choice, and Element reads it too. The switch on the Privacy and Network page of Settings takes priority."
+msgstr "Your provider fetches each link. Your account stores this choice, and Element reads it too. The switch on the Privacy and Network page of Settings takes priority."
+
+msgid "Recent room events"
+msgstr "Recent channel events"
+
+msgid "The room events this conversation doesn't show"
+msgstr "The channel events this conversation doesn't show"
+
+msgid "Guest accounts on the homeserver can read and join"
+msgstr "Guest accounts on the provider can read and join"
+
+msgid "List in the room directory"
+msgstr "List in the channel directory"
+
+msgid "People can find this room in your homeserver's directory"
+msgstr "People can find this channel in your provider's directory"
+
+msgid "The homeserver creates a new room and closes this one. Members see a link to the new room and must join it themselves. You can't undo an upgrade."
+msgstr "The provider creates a new channel and closes this one. Members see a link to the new channel and must join it themselves. You can't undo an upgrade."
+
+msgid "Breve can't change this room setting."
+msgstr "Breve can't change this channel setting."
+
+msgid "Members of a space"
+msgstr "Members of a workspace"
+
+msgid "People can join with any address the room shows. The main address comes first."
+msgstr "People can join with any address the channel shows. The main address comes first."
+
+msgid "The room stops showing this address. The name is free again on {server}, and another room can take it."
+msgstr "The channel stops showing this address. The name is free again on {server}, and another channel can take it."
+
+msgid "The room stops showing this address."
+msgstr "The channel stops showing this address."
+
+msgid "Addresses registered on your homeserver for this room. Unlisted addresses still work."
+msgstr "Addresses registered on your provider for this channel. Unlisted addresses still work."
+
+msgid "Your homeserver has no name for this room"
+msgstr "Your provider has no name for this channel"
+
+msgid "Your homeserver doesn't let you see these names"
+msgstr "Your provider doesn't let you see these names"
+
+msgid "Published on this room"
+msgstr "Published on this channel"
+
+msgid "The name no longer leads to this room, and another room can take it."
+msgstr "The name no longer leads to this channel, and another channel can take it."
+
+msgid "This is the main address. The room will have no main address after this."
+msgstr "This is the main address. The channel will have no main address after this."
+
+msgid "On your homeserver"
+msgstr "On your provider"
+
+msgid "Points to a different room"
+msgstr "Points to a different channel"
+
+msgid "Doesn't point to any room"
+msgstr "Doesn't point to any channel"
+
+msgid "Link to This Room"
+msgstr "Link to This Channel"
+
+msgid "Use a ban bot in this room"
+msgstr "Use a ban bot in this channel"
+
+msgid "The bot reads commands in the bot room. Custom commands can use {user}, {list}, {reason}, and {room}. Breve checks the bot account's power here before making changes."
+msgstr "The bot reads commands in the bot channel. Custom commands can use {user}, {list}, {reason}, and {room}. Breve checks the bot account's power here before making changes."
+
+msgid "The bot's Matrix ID. Breve checks its power in this room and asks before a change weakens it."
+msgstr "The bot's Matrix ID. Breve checks its power in this channel and asks before a change weakens it."
+
+msgid "The ban list and its room (such as #list:example.org) where Add to Ban List writes rules. Leave the list name blank to let the bot choose."
+msgstr "The ban list and its channel (such as #list:example.org) where Add to Ban List writes rules. Leave the list name blank to let the bot choose."
+
+msgid "Ban list room"
+msgstr "Ban list channel"
+
+msgid "The room that holds the ban list the bot watches, for example #list:example.org. Add to Ban List writes a rule there."
+msgstr "The channel that holds the ban list the bot watches, for example #list:example.org. Add to Ban List writes a rule there."
+
+msgid "Make sure you're in the bot room and can send messages there."
+msgstr "Make sure you're in the bot channel and can send messages there."
+
+msgid "Breve couldn't read the power levels of this room."
+msgstr "Breve couldn't read the power levels of this channel."
+
+msgid "{bot} has power level {level} in this room."
+msgstr "{bot} has power level {level} in this channel."
+
+msgid "Room ID or address"
+msgstr "Channel ID or address"
+
+msgid "Enter a room ID or an address, for example #bots:example.org."
+msgstr "Enter a channel ID or an address, for example #bots:example.org."
+
+msgid "Bot room"
+msgstr "Bot channel"
+
+msgid "Room where the bot listens for commands"
+msgstr "Channel where the bot listens for commands"
+
+msgid "Another room…"
+msgstr "Another channel…"
+
+msgid "The sound played for a message in this room"
+msgstr "The sound played for a message in this channel"
+
+msgid "Show each room event in full"
+msgstr "Show each channel event in full"
+
+msgid "Use the arrow above room events in the timeline to hide them"
+msgstr "Use the arrow above channel events in the timeline to hide them"
+
+msgid "Getting the room settings"
+msgstr "Getting the channel settings"
+
+msgid "Couldn't Load the Room Settings"
+msgstr "Couldn't Load the Channel Settings"
+
+msgid "This room isn't in any space yet. Add it to a space first."
+msgstr "This channel isn't in any workspace yet. Add it to a workspace first."
+
+msgid "Spaces whose members can join"
+msgstr "Workspaces whose members can join"
+
+msgid "You aren't in any space."
+msgstr "You aren't in any workspace."
+
+msgid "In this space"
+msgstr "In this workspace"
+
+msgid "Keep at least one space, or select another rule for who can join."
+msgstr "Keep at least one workspace, or select another rule for who can join."
+
+msgid "Breve can't forget the room. Try again."
+msgstr "Breve can't forget the channel. Try again."
+
+msgid "Notify everyone with @room"
+msgstr "Notify everyone with @channel"
+
+msgid "Change room addresses"
+msgstr "Change channel addresses"
+
+msgid "Upgrade room"
+msgstr "Upgrade channel"
+
+msgid "Manage rooms in the space"
+msgstr "Manage channels in the workspace"
+
+msgid "Breve couldn't read your power level in this room."
+msgstr "Breve couldn't read your power level in this channel."
+
+msgid "Show Older Room Events"
+msgstr "Show Older Channel Events"
+
+msgid "Select your picture for this room"
+msgstr "Select your picture for this channel"
+
+msgid "Servers"
+msgstr "Providers"
+
+msgid "Homeservers allowed in this room. Blocked servers can't send messages or join."
+msgstr "Providers allowed in this channel. Blocked providers can't send messages or join."
+
+msgid "Breve couldn't get the list of servers, so you can't change it now"
+msgstr "Breve couldn't get the list of providers, so you can't change it now"
+
+msgid "No server restrictions are set, so all homeservers can join"
+msgstr "No provider restrictions are set, so all providers can join"
+
+msgid "Allow a server, such as matrix.org or *.example.org"
+msgstr "Allow a provider, such as matrix.org or *.example.org"
+
+msgid "Block a server, such as example.org or *.example.org"
+msgstr "Block a provider, such as example.org or *.example.org"
+
+msgid "Servers using IP addresses"
+msgstr "Providers using IP addresses"
+
+msgid "Allow servers that have an IP address and no name"
+msgstr "Allow providers that have an IP address and no name"
+
+msgid "Show More Servers"
+msgstr "Show More Providers"
+
+msgid "Blocking your own homeserver would lock you out of the room."
+msgstr "Blocking your own provider would lock you out of the channel."
+
+msgid "Not in any space."
+msgstr "Not in any workspace."
+
+msgid "Add to Space…"
+msgstr "Add to Workspace…"
+
+msgid "Main space"
+msgstr "Main workspace"
+
+msgid "Make _Main Space"
+msgstr "Make _Main Workspace"
+
+msgid "_Remove from Space…"
+msgstr "_Remove from Workspace…"
+
+msgid "Remove this room from {space}?"
+msgstr "Remove this channel from {space}?"
+
+msgid "The room and its members stay. The space no longer lists the room."
+msgstr "The channel and its members stay. The workspace no longer lists the channel."
+
+msgid "Breve can't change this space."
+msgstr "Breve can't change this workspace."
+
+msgid "Add to Space"
+msgstr "Add to Workspace"
+
+msgid "Room menu"
+msgstr "Channel menu"
+
+msgid "Encrypted. Only room members can read the messages."
+msgstr "Encrypted. Only channel members can read the messages."
+
+msgid "Open space"
+msgstr "Open workspace"
+
+msgid "Back to Room"
+msgstr "Back to Channel"
+
+msgid "Calls aren't built in yet. Open Call launches this room's call in your browser."
+msgstr "Calls aren't built in yet. Open Call launches this channel's call in your browser."
+
+msgid "Back to room"
+msgstr "Back to channel"
+
+msgid "Your homeserver doesn't support following threads"
+msgstr "Your provider doesn't support following threads"
+
+msgid "Nobody has added a widget to this room yet."
+msgstr "Nobody has added a widget to this channel yet."
+
+msgid "Must use a secure (https) address. Only you can see this widget across your rooms."
+msgstr "Must use a secure (https) address. Only you can see this widget across your channels."
+
+msgid "Must use a secure (https) address. Visible to everyone in this room."
+msgstr "Must use a secure (https) address. Visible to everyone in this channel."
+
+msgid "This removes the widget from all your rooms, for you only."
+msgstr "This removes the widget from all your channels, for you only."
+
+msgid "This removes the widget for everybody in the room."
+msgstr "This removes the widget for everybody in the channel."
+
+msgid "Sticker picker · All your rooms"
+msgstr "Sticker picker · All your channels"
+
+msgid "All your rooms"
+msgstr "All your channels"
+
+msgid "Your homeserver refused the change to your widgets. Check that you're connected, then try again."
+msgstr "Your provider refused the change to your widgets. Check that you're connected, then try again."
+
+msgid "Your homeserver refused the change. Your power level in this room might be too low."
+msgstr "Your provider refused the change. Your power level in this channel might be too low."
+
+msgid "No widgets in this room yet."
+msgstr "No widgets in this channel yet."
+
+msgid "No widgets in this room yet. You can add a personal widget for all your rooms."
+msgstr "No widgets in this channel yet. You can add a personal widget for all your channels."
+
+msgid "This room is encrypted, but widgets are external and aren't encrypted."
+msgstr "This channel is encrypted, but widgets are external and aren't encrypted."
+
+msgid "_New Direct Message…"
+msgstr "_New DM…"
+
+msgid "N_ew Room…"
+msgstr "N_ew Channel…"
+
+msgid "Ne_w Space…"
+msgstr "Ne_w Workspace…"
+
+msgid "_Join a Room…"
+msgstr "_Join a Channel…"
+
+msgid "_Manage Your Rooms…"
+msgstr "_Manage Your Channels…"
+
+msgid "Open this space's page"
+msgstr "Open this workspace's page"
+
+msgid "Start a conversation or browse public rooms."
+msgstr "Start a conversation or browse public channels."
+
+msgid "Breve couldn't load your conversations from the homeserver."
+msgstr "Breve couldn't load your conversations from the provider."
+
+msgid "Server Notices"
+msgstr "Provider Notices"
+
+msgid "Direct Messages"
+msgstr "DMs"
+
+msgid "Start a conversation or find a room. Your conversations appear here."
+msgstr "Start a conversation or find a channel. Your conversations appear here."
+
+msgid "Recovery backs up your encryption keys on your homeserver with a recovery key so new devices can read your message history."
+msgstr "Recovery backs up your encryption keys on your provider with a recovery key so new devices can read your message history."
+
+msgid "L_eave Room…"
+msgstr "L_eave Channel…"
+
+msgid "L_eave Space…"
+msgstr "L_eave Workspace…"
+
+msgid "_Add to Space…"
+msgstr "_Add to Workspace…"
+
+msgid "Couldn't add the room to the space"
+msgstr "Couldn't add the channel to the workspace"
+
+msgid "Couldn't Load This Part of the Space"
+msgstr "Couldn't Load This Part of the Workspace"
+
+msgid "Couldn't join the room"
+msgstr "Couldn't join the channel"
+
+msgid "Show More Spaces"
+msgstr "Show More Workspaces"
+
+msgid "Join all remaining rooms in this space one at a time. You can cancel anytime."
+msgstr "Join all remaining channels in this workspace one at a time. You can cancel anytime."
+
+msgid "These rooms will be skipped:"
+msgstr "These channels will be skipped:"
+
+msgid "Join {n} Room?"
+msgid_plural "Join {n} Rooms?"
+msgstr[0] "Join {n} Channel?"
+msgstr[1] "Join {n} Channels?"
+
+msgid "Remove this room from the space?"
+msgstr "Remove this channel from the workspace?"
+
+msgid "The room and its members won't be affected, but it will no longer appear in this space."
+msgstr "The channel and its members won't be affected, but it will no longer appear in this workspace."
+
+msgid "Ban from All Space Rooms…"
+msgstr "Ban from All Workspace Channels…"
+
+msgid "Banned here, but a member of another room in the space"
+msgstr "Banned here, but a member of another channel in the workspace"
+
+msgid "Open Room Settings"
+msgstr "Open Channel Settings"
+
+msgid "Ban {name} in the Space?"
+msgstr "Ban {name} in the Workspace?"
+
+msgid "Ban in {count} Rooms"
+msgstr "Ban in {count} Channels"
+
+msgid "The homeserver didn't delete {count} of the messages."
+msgstr "The provider didn't delete {count} of the messages."
+
+msgid "Banned {name} in {count} rooms."
+msgstr "Banned {name} in {count} channels."
+
+msgid "Banned in {done} of {all} Rooms"
+msgstr "Banned in {done} of {all} Channels"
+
+msgid "The ban of {name} didn't go through in {n} room."
+msgid_plural "The ban of {name} didn't go through in {n} rooms."
+msgstr[0] "The ban of {name} didn't go through in {n} channel."
+msgstr[1] "The ban of {name} didn't go through in {n} channels."
+
+msgid "You no longer have permission to ban members in this space."
+msgstr "You no longer have permission to ban members in this workspace."
+
+msgid "No members in this space"
+msgstr "No members in this workspace"
+
+msgid "Only admins and moderators are in this space"
+msgstr "Only admins and moderators are in this workspace"
+
+msgid "Wait until the current change to a space finishes."
+msgstr "Wait until the current change to a workspace finishes."
+
+msgid "Spaces haven't finished loading yet. Try again in a moment."
+msgstr "Workspaces haven't finished loading yet. Try again in a moment."
+
+msgid "Breve couldn't change the rooms of this space. Try again later."
+msgstr "Breve couldn't change the channels of this workspace. Try again later."
+
+msgid "Breve couldn't change {n} room. Try again later."
+msgid_plural "Breve couldn't change {n} rooms. Try again later."
+msgstr[0] "Breve couldn't change {n} channel. Try again later."
+msgstr[1] "Breve couldn't change {n} channels. Try again later."
+
+msgid "Other Rooms"
+msgstr "Other Channels"
+
+msgid "Unknown room"
+msgstr "Unknown channel"
+
+msgid "Show Only Room Events"
+msgstr "Show Only Channel Events"
+
+msgid "The homeserver didn't answer. Check your network connection."
+msgstr "The provider didn't answer. Check your network connection."
+
+msgid "The homeserver doesn't let you read this room's history."
+msgstr "The provider doesn't let you read this channel's history."
+
+msgid "The homeserver couldn't find this room's history."
+msgstr "The provider couldn't find this channel's history."
+
+msgid "Couldn't load message history from the homeserver ({code})."
+msgstr "Couldn't load message history from the provider ({code})."
+
+msgid "This homeserver can't jump to an end date. Results start from the newest message."
+msgstr "This provider can't jump to an end date. Results start from the newest message."
+
+msgid "{name} changed the server access list"
+msgstr "{name} changed the provider access list"
+
+msgid "The homeserver didn't send older messages"
+msgstr "The provider didn't send older messages"
+
+msgid "The homeserver can't read the text of an encrypted room."
+msgstr "The provider can't read the text of an encrypted channel."
+
+msgid "This device keeps the messages it has received. Get older messages from the homeserver to add more."
+msgstr "This device keeps the messages it has received. Get older messages from the provider to add more."
+
+msgid "Search messages on the homeserver"
+msgstr "Search messages on the provider"
+
+msgid "Load older messages from your homeserver"
+msgstr "Load older messages from your provider"
+
+msgid "Not connected to the homeserver"
+msgstr "Not connected to the provider"
+
+msgid "Waiting for the connection to the homeserver"
+msgstr "Waiting for the connection to the provider"
+
+msgid "Uses your recovery key once without storing it so your homeserver can hold an offline device for incoming keys."
+msgstr "Uses your recovery key once without storing it so your provider can hold an offline device for incoming keys."
+
+msgid "Deletes the offline device on your homeserver. Any unread message keys stored only there will be lost."
+msgstr "Deletes the offline device on your provider. Any unread message keys stored only there will be lost."
+
+msgid "Offline device removed from your homeserver."
+msgstr "Offline device removed from your provider."
+
+msgid "Deletes your key backup and creates new encryption keys. This device has no encrypted rooms, but your backup may hold keys from other devices. You'll need to verify your other devices again."
+msgstr "Deletes your key backup and creates new encryption keys. This device has no encrypted channels, but your backup may hold keys from other devices. You'll need to verify your other devices again."
+
+msgid "Deletes the key backup on your homeserver. New devices won't be able to read your older encrypted messages."
+msgstr "Deletes the key backup on your provider. New devices won't be able to read your older encrypted messages."
+
+msgid "The homeserver has a backup, but this account has no recovery key for it. Replace it with a new backup and a new recovery key."
+msgstr "The provider has a backup, but this account has no recovery key for it. Replace it with a new backup and a new recovery key."
+
+msgid "Leave Space…"
+msgstr "Leave Workspace…"
+
+msgid "Report Space…"
+msgstr "Report Workspace…"
+
+msgid "Forget Space…"
+msgstr "Forget Workspace…"
+
+msgid "_Leave Room…"
+msgstr "_Leave Channel…"
+
+msgid "_Leave Space…"
+msgstr "_Leave Workspace…"
+
+msgid "Leave This Room?"
+msgstr "Leave This Channel?"
+
+msgid "Leave This Space?"
+msgstr "Leave This Workspace?"
+
+msgid "Leave Room “{name}”?"
+msgstr "Leave Channel “{name}”?"
+
+msgid "Leave Space “{name}”?"
+msgstr "Leave Workspace “{name}”?"
+
+msgid "You'll leave this space. Its rooms stay in your buddy list."
+msgstr "You'll leave this workspace. Its channels stay in your buddy list."
+
+msgid "You'll stop getting its messages. You can join again from its space."
+msgstr "You'll stop getting its messages. You can join again from its workspace."
+
+msgid "Leave and Forget This Room?"
+msgstr "Leave and Forget This Channel?"
+
+msgid "You'll leave the room and remove it from your buddy list. Rejoin it anytime to see it again."
+msgstr "You'll leave the channel and remove it from your buddy list. Rejoin it anytime to see it again."
+
+msgid "Leave and Forget This Space?"
+msgstr "Leave and Forget This Workspace?"
+
+msgid "You'll leave the space and remove it from your buddy list. Rejoin it anytime to see it again."
+msgstr "You'll leave the workspace and remove it from your buddy list. Rejoin it anytime to see it again."
+
+msgid "Forget This Room?"
+msgstr "Forget This Channel?"
+
+msgid "Removes this room from your buddy list. Rejoin it anytime to see it again."
+msgstr "Removes this channel from your buddy list. Rejoin it anytime to see it again."
+
+msgid "Forget This Space?"
+msgstr "Forget This Workspace?"
+
+msgid "Removes this space from your buddy list. Rejoin it anytime to see it again."
+msgstr "Removes this workspace from your buddy list. Rejoin it anytime to see it again."
+
+msgid "Couldn't leave the room"
+msgstr "Couldn't leave the channel"
+
+msgid "Couldn't leave some of the space's rooms"
+msgstr "Couldn't leave some of the workspace's channels"
+
+msgid "Leave Space"
+msgstr "Leave Workspace"
+
+msgid "Leave Space and {n} Room"
+msgid_plural "Leave Space and {n} Rooms"
+msgstr[0] "Leave Workspace and {n} Channel"
+msgstr[1] "Leave Workspace and {n} Channels"
+
+msgid "The homeserver admin has locked this account. Ask the admin to unlock it."
+msgstr "The provider admin has locked this account. Ask the admin to unlock it."
+
+msgid "The homeserver admin has suspended this account. You can read messages but can't send them."
+msgstr "The provider admin has suspended this account. You can read messages but can't send them."
+
+msgid "Couldn't find a homeserver at this address. Check that the address is correct."
+msgstr "Couldn't find a provider at this address. Check that the address is correct."
+
+msgid "Couldn't connect to the homeserver. Check your network connection."
+msgstr "Couldn't connect to the provider. Check your network connection."
+
+msgid "The homeserver received too many attempts. Wait a minute, then try again."
+msgstr "The provider received too many attempts. Wait a minute, then try again."
+
+msgid "This homeserver doesn't allow this sign-in method. Use another method."
+msgstr "This provider doesn't allow this sign-in method. Use another method."
+
+msgid "Enter a homeserver."
+msgstr "Enter a provider."
+
+msgid "This homeserver doesn't reset passwords by email. Ask the people who run it."
+msgstr "This provider doesn't reset passwords by email. Ask the people who run it."
+
+msgid "The homeserver doesn't accept this email address."
+msgstr "The provider doesn't accept this email address."
+
+msgid "Breve couldn't reset your password. Your homeserver may not allow a reset from here, or the connection failed. Check the homeserver address, then try again."
+msgstr "Breve couldn't reset your password. Your provider may not allow a reset from here, or the connection failed. Check the provider address, then try again."
+
+msgid "Enter the email address of your account and a new password. Your homeserver sends a link to that address."
+msgstr "Enter the email address of your account and a new password. Your provider sends a link to that address."
+
+msgid "Open the link in the email that your homeserver sent to {email}. Then choose Change Password."
+msgstr "Open the link in the email that your provider sent to {email}. Then choose Change Password."
+
+msgid "Go to parent space"
+msgstr "Go to parent workspace"
+
+msgid "Space menu"
+msgstr "Workspace menu"
+
+msgid "Your rooms"
+msgstr "Your channels"
+
+msgid "You're not in any room in this space."
+msgstr "You're not in any channel in this workspace."
+
+msgid "Rooms you can join"
+msgstr "Channels you can join"
+
+msgid "Add Existing Rooms…"
+msgstr "Add Existing Channels…"
+
+msgid "Add Existing Space…"
+msgstr "Add Existing Workspace…"
+
+msgid "Space members"
+msgstr "Workspace members"
+
+msgid "People banned in one room but members of another. Also people on a ban list you follow."
+msgstr "People banned in one channel but members of another. Also people on a ban list you follow."
+
+msgid "◆ Power   ● Member   ◐ Muted   ○ Invited   ⊘ Banned   Empty: not in the room"
+msgstr "◆ Power   ● Member   ◐ Muted   ○ Invited   ⊘ Banned   Empty: not in the channel"
+
+msgid "This room has no threads yet."
+msgstr "This channel has no threads yet."
+
+msgid "The address must use https. Everyone in the room can see it."
+msgstr "The address must use https. Everyone in the channel can see it."
+
+msgid "This room"
+msgstr "This channel"
+
+msgid "Find your homeserver's call servers"
+msgstr "Find your provider's call providers"
+
+msgid "Read messages in this room"
+msgstr "Read messages in this channel"
+
+msgid "Read reactions in this room"
+msgstr "Read reactions in this channel"
+
+msgid "Read stickers in this room"
+msgstr "Read stickers in this channel"
+
+msgid "Read room name"
+msgstr "Read channel name"
+
+msgid "Read room topic"
+msgstr "Read channel topic"
+
+msgid "Read room members"
+msgstr "Read channel members"
+
+msgid "Read room picture"
+msgstr "Read channel picture"
+
+msgid "Read room setting {}"
+msgstr "Read channel setting {}"
+
+msgid "Change room name"
+msgstr "Change channel name"
+
+msgid "Change room topic"
+msgstr "Change channel topic"
+
+msgid "Change room picture"
+msgstr "Change channel picture"
+
+msgid "Invite, remove, and ban people in this room as you"
+msgstr "Invite, remove, and ban people in this channel as you"
+
+msgid "Change permissions in this room"
+msgstr "Change permissions in this channel"
+
+msgid "Change who can join this room"
+msgstr "Change who can join this channel"
+
+msgid "Change room setting {}"
+msgstr "Change channel setting {}"

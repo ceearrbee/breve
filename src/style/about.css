@@ -1,0 +1,68 @@
+/* SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* About: a lead paragraph, a pill, and bullet lists for the changes and features. */
+.about-lead {
+  font-size: 1.1em;
+}
+
+.about-pill {
+  font-size: 0.8em;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background-color: alpha(@breve_fill, 0.14);
+  color: @breve_ink;
+}
+
+.about-news {
+  padding: 16px 18px;
+}
+
+.about-version {
+  padding: 2px 12px;
+}
+
+.about-bullets.card {
+  padding: 6px 0;
+}
+
+.about-bullet {
+  padding: 5px 14px;
+}
+
+.about-news .about-bullet,
+.about-bullets:not(.card) .about-bullet {
+  padding: 3px 0;
+}
+
+/* The fixes sit in a row of a boxed list: inset as in a card. */
+.about-bullets.fixed .about-bullet {
+  padding: 5px 12px;
+}
+
+.about-dot {
+  color: @breve_ink;
+  font-weight: 800;
+}
+
+.about-bullets.fixed .about-dot {
+  color: alpha(currentColor, 0.55);
+}
+
+/* The Contents list is an index: dense rows. */
+row.about-index {
+  min-height: 40px;
+}
+
+row.about-index > box.header {
+  min-height: 0;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+/* Read in the Manual sits flush with the list over it. */
+button.about-manual {
+  margin-left: -10px;
+  color: @breve_ink;
+}

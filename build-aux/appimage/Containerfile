@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The build host of the AppImage. The AppImage carries the glibc and the dynamic
+# loader of this image, thus the glibc of the machine of the user does not
+# matter. Fedora 43 holds glibc 2.42, and it is the oldest Fedora with
+# libadwaita 1.8. container.sh builds and runs it.
+FROM registry.fedoraproject.org/fedora:43
+
+RUN dnf -y install --setopt=install_weak_deps=False \
+        gcc gcc-c++ make cmake perl git curl file findutils binutils patchelf \
+        meson ninja-build pkgconf-pkg-config \
+        gtk4 gtk4-devel libadwaita-devel gtksourceview5-devel libspelling-devel libseccomp-devel \
+        enchant2-devel librsvg2 blueprint-compiler \
+        gettext desktop-file-utils appstream yelp-tools \
+        gstreamer1 gstreamer1-devel gstreamer1-plugins-base gstreamer1-plugins-base-devel \
+        gstreamer1-plugins-good gstreamer1-plugins-bad-free \
+        gstreamer1-plugin-openh264 gstreamer1-plugin-dav1d \
+        webkitgtk6.0-devel dconf glib-networking xorg-x11-server-Xvfb \
+        ImageMagick libheif-tools libjxl-utils \
+    && dnf clean all
+
+# rustup, because Fedora 43 ships an older Rust than `rust-version`. CARGO_HOME
+# stays unset: build-aux/cargo.sh keeps the crates in the build folder.
+ENV RUSTUP_HOME=/opt/rustup PATH=/opt/cargo/bin:$PATH
+RUN curl -fsSL https://sh.rustup.rs | CARGO_HOME=/opt/cargo sh -s -- -y \
+        --profile minimal --default-toolchain stable --no-modify-path \
+        -c rustfmt,clippy,llvm-tools-preview

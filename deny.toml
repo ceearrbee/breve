@@ -1,0 +1,90 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# cargo-deny policy: dependency advisories, license allow-list, and source bans.
+
+[advisories]
+version = 2
+yanked = "deny"
+ignore = [
+    # Unmaintained, all versions affected; matrix-sdk-ui and oauth2 depend on it.
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained; transitive via matrix-sdk-ui and oauth2, no known vuln, no upgrade available" },
+    # Merged into zbus 6; oo7 and ashpd still require zbus 5.
+    { id = "RUSTSEC-2026-0370", reason = "zvariant unmaintained; transitive via oo7/ashpd on zbus 5" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names unmaintained; transitive via oo7/ashpd on zbus 5" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive unmaintained; transitive via oo7/ashpd on zbus 5" },
+    { id = "RUSTSEC-2024-0436", reason = "paste unmaintained; proc-macro through glycin-common, no known vuln" },
+]
+
+[licenses]
+version = 2
+# AGPL for our own code; the rest are licenses actually present in the dep tree.
+# A crate whose license is not listed here fails `cargo deny check`. Expand this
+# list when a new dependency brings a new license: `cargo deny check` names
+# what to add.
+allow = [
+    "AGPL-3.0-or-later",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "MPL-2.0",
+    "BSL-1.0",
+    "CC0-1.0",
+    "CDLA-Permissive-2.0",
+    "Zlib",
+    # jpeg-encoder, through glycin-image-rs: permissive, FSF free.
+    "IJG",
+    "Unicode-3.0",
+    "Unlicense",
+]
+confidence-threshold = 0.9
+
+[bans]
+multiple-versions = "deny"
+wildcards = "deny"
+# A path dependency in this repository carries no version requirement, thus it
+# reads as a wildcard. `crates/gettextrs` is ours, and it is not from a
+# registry, therefore a version requirement would state nothing.
+allow-wildcard-paths = true
+
+# Duplicate versions of today (2026-12-04). Each entry is debt: drop it when the
+# duplicate goes, and a new duplicate fails the audit.
+skip = [
+    { crate = "heck@0.4.1", reason = "ouroboros_macro through gufo-exif and glycin" },
+    { crate = "aes", reason = "transitive duplicate" },
+    { crate = "ashpd", reason = "transitive duplicate" },
+    { crate = "base64", reason = "transitive duplicate" },
+    { crate = "block-buffer", reason = "transitive duplicate" },
+    { crate = "block-padding", reason = "transitive duplicate" },
+    { crate = "cbc", reason = "transitive duplicate" },
+    { crate = "cipher", reason = "transitive duplicate" },
+    { crate = "cpufeatures", reason = "transitive duplicate" },
+    { crate = "crypto-common", reason = "transitive duplicate" },
+    { crate = "deadpool", reason = "transitive duplicate" },
+    { crate = "deadpool-runtime", reason = "transitive duplicate" },
+    { crate = "digest", reason = "transitive duplicate" },
+    { crate = "getrandom", reason = "transitive duplicate" },
+    { crate = "gloo-timers", reason = "transitive duplicate" },
+    { crate = "hkdf", reason = "transitive duplicate" },
+    { crate = "hmac", reason = "transitive duplicate" },
+    { crate = "inout", reason = "transitive duplicate" },
+    { crate = "itertools", reason = "transitive duplicate" },
+    { crate = "miniz_oxide", reason = "transitive duplicate" },
+    { crate = "pbkdf2", reason = "transitive duplicate" },
+    { crate = "rand", reason = "transitive duplicate" },
+    { crate = "rand_chacha", reason = "transitive duplicate" },
+    { crate = "rand_core", reason = "transitive duplicate" },
+    { crate = "r-efi", reason = "transitive duplicate" },
+    { crate = "sha2", reason = "transitive duplicate" },
+    { crate = "syn", reason = "transitive duplicate" },
+    { crate = "system-deps", reason = "transitive duplicate" },
+    { crate = "thiserror", reason = "transitive duplicate" },
+    { crate = "thiserror-impl", reason = "transitive duplicate" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

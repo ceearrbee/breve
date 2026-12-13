@@ -1,0 +1,899 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+using GtkSource 5;
+
+// The chat pane: shows the activated room's timeline, or a placeholder with no room open.
+template $ChatView: Adw.Bin {
+  Adw.ToastOverlay toasts {
+  Gtk.Box {
+  orientation: vertical;
+
+  Gtk.Stack stack {
+  vexpand: true;
+    // Gentle crossfade between loading / empty / chat (GTK skips it automatically under the
+    // desktop's reduced-motion preference).
+    transition-type: crossfade;
+
+    Gtk.StackPage {
+      name: "empty";
+
+      child: Adw.StatusPage {
+        icon-name: "chat-message-new-symbolic";
+        title: _("No Conversation Open");
+        description: _("Open a conversation from the buddy list, or start a new one.");
+
+        styles ["breve-welcome"]
+
+        // The actions work with an empty buddy list too: the same `app.*` actions as the roster's
+        // first-run welcome.
+        child: Gtk.Box {
+          orientation: vertical;
+          spacing: 8;
+          halign: center;
+
+          Gtk.Button {
+            // A long name wraps at a large text size.
+            child: Gtk.Label {
+              label: _("New Direct Message…");
+              wrap: true;
+              justify: center;
+            };
+            action-name: "app.new-dm";
+            halign: center;
+
+            styles ["pill", "suggested-action"]
+          }
+
+          Gtk.Button {
+            // A long name wraps at a large text size.
+            child: Gtk.Label {
+              label: _("Join a Room…");
+              wrap: true;
+              justify: center;
+            };
+            action-name: "app.join-room";
+            halign: center;
+
+            styles ["pill"]
+          }
+        };
+      };
+    }
+
+    Gtk.StackPage {
+      name: "loading";
+
+      child: Adw.StatusPage {
+        title: _("Opening Conversation…");
+
+        Adw.Spinner {
+          width-request: 32;
+          height-request: 32;
+          halign: center;
+        }
+      };
+    }
+
+    Gtk.StackPage {
+      name: "no-content";
+
+      child: Adw.StatusPage {
+        icon-name: "mail-read-symbolic";
+        title: _("No Messages Yet");
+        description: _("Send the first message.");
+
+        styles ["breve-welcome"]
+
+        Gtk.Button show_technical_button {
+          visible: false;
+          label: _("Show Room Events");
+          halign: center;
+
+          styles [
+            "pill",
+            "suggested-action",
+          ]
+        }
+      };
+    }
+
+    Gtk.StackPage {
+      name: "load-failed";
+
+      child: Adw.StatusPage {
+        icon-name: "dialog-warning-symbolic";
+        title: _("Couldn't Load Messages");
+        description: _("Breve couldn't load this room's history. Try again.");
+
+        Gtk.Button retry_load_button {
+          label: _("Try Again");
+          halign: center;
+
+          styles [
+            "pill",
+            "suggested-action",
+          ]
+        }
+      };
+    }
+
+    Gtk.StackPage {
+      name: "chat";
+
+      child: Gtk.Box {
+        orientation: vertical;
+
+        styles ["chat-column"]
+
+        Gtk.Overlay {
+          vexpand: true;
+
+          Gtk.ScrolledWindow scrolled {
+            vexpand: true;
+            hscrollbar-policy: never;
+
+            // The pane that a per-room background picture paints on. The list inside is as tall as
+            // its messages, so a picture placed there would stretch over that height and scroll
+            // away with it.
+            styles ["chat-canvas"]
+
+            Gtk.ListView timeline_list {
+              styles ["message-list", "focus-region"]
+            }
+          }
+
+          [overlay]
+          Gtk.Revealer jump_revealer {
+            halign: end;
+            valign: end;
+            margin-end: 12;
+            margin-bottom: 12;
+            transition-type: crossfade;
+            reveal-child: false;
+
+            Gtk.Button jump_button {
+              icon-name: "go-bottom-symbolic";
+              tooltip-text: _("Go to newest");
+
+              accessibility {
+                label: _("Go to Newest");
+              }
+
+              styles ["circular", "osd"]
+            }
+          }
+
+          // A page of history loads: a pill on the timeline, which doesn't move it
+          // (`chat/backfill.rs`).
+          [overlay]
+          Gtk.Revealer backfill_revealer {
+            halign: center;
+            valign: start;
+            margin-top: 12;
+            can-target: false;
+            transition-type: crossfade;
+            reveal-child: false;
+
+            Gtk.Box {
+              spacing: 8;
+
+              styles ["osd", "pill", "backfill-pill"]
+
+              Adw.Spinner {}
+
+              Gtk.Label backfill_label {
+                // The label can shrink in a narrow pane.
+                ellipsize: end;
+              }
+            }
+          }
+
+          // New-activity notice. It replaces the plain jump arrow after new messages arrive while
+          // you are scrolled up. Click to jump to them.
+          [overlay]
+          Gtk.Revealer new_activity_revealer {
+            halign: center;
+            valign: start;
+            margin-top: 12;
+            transition-type: slide_down;
+            reveal-child: false;
+
+            Gtk.Button new_activity_button {
+              tooltip-text: _("Go to newest");
+
+              accessibility {
+                label: _("New messages. Go to Newest.");
+              }
+
+              styles ["osd", "pill", "new-activity"]
+
+              child: Adw.ButtonContent {
+                icon-name: "go-bottom-symbolic";
+                label: _("Go to Newest");
+                can-shrink: true;
+              };
+            }
+          }
+
+          // The first unread message is above the view: jump back to it. The room opens at the
+          // newest message, so without this the user scrolls to find where they left off.
+          [overlay]
+          Gtk.Revealer unread_jump_revealer {
+            halign: center;
+            valign: start;
+            margin-top: 12;
+            transition-type: slide_down;
+            reveal-child: false;
+
+            Gtk.Button unread_jump_button {
+              tooltip-text: _("Jump to the first unread message");
+
+              styles ["osd", "pill"]
+
+              child: Adw.ButtonContent {
+                icon-name: "go-up-symbolic";
+                label: _("First Unread");
+                can-shrink: true;
+              };
+            }
+          }
+
+          // After the timeline opened at a message (a pin, a search result): the way back to the
+          // earlier place, and to the newest message (`chat/place/return_place.rs`).
+          [overlay]
+          Gtk.Revealer return_revealer {
+            halign: center;
+            valign: end;
+            margin-bottom: 12;
+            transition-type: crossfade;
+            reveal-child: false;
+
+            Gtk.Box {
+              spacing: 6;
+
+              Gtk.Button return_back {
+                visible: false;
+                tooltip-text: _("Go back to where you were in the conversation");
+
+                styles ["osd", "pill"]
+
+                child: Adw.ButtonContent {
+                  icon-name: "go-previous-symbolic";
+                  label: _("Return to Previous Position");
+                  can-shrink: true;
+                };
+              }
+
+              Gtk.Button return_newest {
+                visible: false;
+                tooltip-text: _("Go to newest");
+
+                styles ["osd", "pill"]
+
+                child: Adw.ButtonContent {
+                  icon-name: "go-bottom-symbolic";
+                  label: _("Go to Newest");
+                  can-shrink: true;
+                };
+              }
+            }
+          }
+
+          // Shown while files are dragged over the chat, so the drop target is clear.
+          [overlay]
+          Gtk.Revealer drop_revealer {
+            halign: center;
+            valign: center;
+            can-target: false;
+            transition-type: crossfade;
+            reveal-child: false;
+
+            Adw.Bin {
+              styles ["drop-hint"]
+
+              // An icon and a label, not an `Adw.ButtonContent`: that one looks for the button it
+              // belongs to when it is rooted, and this hint has none. libadwaita then asks GTK
+              // about a widget that isn't there, which is a critical on every conversation that
+              // opens.
+              Gtk.Box {
+                spacing: 8;
+                halign: center;
+
+                Gtk.Image {
+                  icon-name: "mail-attachment-symbolic";
+                }
+
+                Gtk.Label {
+                  label: _("Drop to attach");
+                }
+              }
+            }
+          }
+        }
+
+      };
+    }
+  }
+
+  // Below the stack, so a room page with nothing to show can still take a message. `ChatView` shows
+  // it only for a room that has opened.
+  Gtk.Box composer_column {
+    orientation: vertical;
+    visible: false;
+
+    Gtk.Revealer editing_banner {
+      reveal-child: false;
+
+      Gtk.Box {
+        spacing: 8;
+        margin-start: 12;
+        margin-end: 8;
+        margin-top: 4;
+        margin-bottom: 4;
+
+        // Picture of the message being replied to.
+        Gtk.Picture reply_banner_thumb {
+          visible: false;
+          content-fit: cover;
+          width-request: 36;
+          height-request: 36;
+          valign: center;
+          overflow: hidden;
+          styles ["reply-banner-thumb"]
+        }
+
+        Gtk.Box {
+          orientation: vertical;
+          hexpand: true;
+          valign: center;
+
+          Gtk.Box {
+            spacing: 4;
+
+            Gtk.Label compose_banner_label {
+              label: _("Editing message");
+              xalign: 0;
+              styles ["dimmed", "caption-heading"]
+            }
+
+            Gtk.Label reply_banner_name {
+              visible: false;
+              xalign: 0;
+              ellipsize: end;
+              styles ["caption-heading", "message-sender"]
+            }
+          }
+
+          Gtk.Label reply_banner_preview {
+            visible: false;
+            xalign: 0;
+            ellipsize: end;
+            single-line-mode: true;
+            styles ["dimmed", "caption"]
+          }
+        }
+
+        // On: a text reply notifies the person it answers. A file, a voice message and a location
+        // always do, as the SDK sends them. A reply to your own message shows no switch.
+        Gtk.ToggleButton reply_mention_toggle {
+          visible: false;
+          active: true;
+          valign: center;
+          focus-on-click: false;
+          label: _("Mention");
+          tooltip-text: _("A text reply notifies the sender. A file, voice message or location always notifies them.");
+          styles ["flat"]
+        }
+
+        Gtk.Button editing_cancel {
+          label: _("Cancel");
+          styles ["flat"]
+        }
+      }
+    }
+
+    // Link preview for the URL currently in the composer, so you can see what you are about to
+    // paste before sending it. Fetched from the homeserver's `preview_url` endpoint, as a sent
+    // message's card is.
+    Gtk.Revealer composer_preview_revealer {
+      reveal-child: false;
+      transition-type: slide_up;
+
+      Gtk.Box {
+        spacing: 8;
+        margin-start: 12;
+        margin-end: 8;
+        margin-top: 4;
+        margin-bottom: 4;
+
+        styles ["composer-preview"]
+
+        // A fixed 48px square, measured by the spacer rather than by the Picture (same pattern as
+        // `chat_row.blp`): a Picture's natural size is the fetched image's intrinsic size, which
+        // lets a big OpenGraph image size the whole strip.
+        Gtk.Overlay composer_preview_thumb {
+          visible: false;
+          valign: center;
+
+          child: Gtk.Box {
+            width-request: 48;
+            height-request: 48;
+          };
+
+          [overlay]
+          Gtk.Picture composer_preview_image {
+            content-fit: cover;
+            can-shrink: true;
+
+            styles ["composer-preview-thumb"]
+          }
+        }
+
+        Gtk.Box {
+          orientation: vertical;
+          hexpand: true;
+          valign: center;
+
+          Gtk.Label composer_preview_site {
+            xalign: 0;
+            ellipsize: end;
+            styles ["dimmed", "caption-heading"]
+          }
+
+          Gtk.Label composer_preview_title {
+            xalign: 0;
+            ellipsize: end;
+            styles ["caption", "breve-ink"]
+          }
+        }
+
+        Gtk.Button composer_preview_dismiss {
+          icon-name: "window-close-symbolic";
+          valign: center;
+          tooltip-text: _("Close this preview");
+
+          styles ["flat", "circular"]
+
+          accessibility {
+            label: _("Close this preview");
+          }
+        }
+      }
+    }
+
+    // The first time a room opens after joining through the sheet: the room's risks and where to
+    // leave, block or report. Shown once (chat/start_note.rs).
+    $BreveNotice start_note {
+      styles ["notice-card"]
+    }
+
+    // A person in the room has a new encryption identity: one person at a time, a verified one
+    // first. Placed above the message box, because the risk affects the next message.
+    $BreveNotice identity_note {
+      styles ["notice-attached"]
+    }
+
+    // The composer: one box with attach, the text, emoji, format and send. The status bar under it
+    // holds the typing notice.
+    Gtk.Box composer_bar {
+      orientation: vertical;
+      spacing: 2;
+
+      styles ["composer"]
+
+      // The field takes a line of its own where the buttons leave it too few characters
+      // (`chat/composer_row.rs`).
+      $ComposerRow composer_box {
+        styles ["composer-box"]
+
+        Gtk.MenuButton attach_button {
+          icon-name: "mail-attachment-symbolic";
+          tooltip-text: _("Attach");
+          direction: up;
+          valign: end;
+
+          accessibility {
+            label: _("Attach");
+          }
+
+          popover: Gtk.Popover {
+          Gtk.Box {
+            orientation: vertical;
+            spacing: 2;
+
+            Gtk.Button attach_media_button {
+              child: Adw.ButtonContent {
+                icon-name: "image-x-generic-symbolic";
+                label: _("Photo or Video…");
+                halign: start;
+              };
+
+              styles ["flat"]
+            }
+
+            Gtk.Button attach_document_button {
+              child: Adw.ButtonContent {
+                icon-name: "x-office-document-symbolic";
+                label: _("Document…");
+                halign: start;
+              };
+
+              styles ["flat"]
+            }
+
+            Gtk.Button attach_file_button {
+              child: Adw.ButtonContent {
+                icon-name: "mail-attachment-symbolic";
+                label: _("Any File…");
+                halign: start;
+              };
+
+              styles ["flat"]
+            }
+
+            Gtk.Button poll_button {
+              child: Adw.ButtonContent {
+                icon-name: "view-list-symbolic";
+                label: _("Poll…");
+                halign: start;
+              };
+
+              styles ["flat"]
+            }
+
+            // This device's location, through the location portal (chat/location.rs).
+            Gtk.Button location_button {
+              child: Adw.ButtonContent {
+                icon-name: "find-location-symbolic";
+                label: _("Location…");
+                halign: start;
+              };
+
+              styles ["flat"]
+            }
+          }
+        };
+
+        styles ["flat", "action-attach"]
+      }
+
+        // The input field, with a placeholder over it while it is empty. The label takes no input.
+        // A `GtkSourceView` provides the spell check.
+        Gtk.Overlay {
+          hexpand: true;
+
+          // The height cap, in lines (`chat/composer_field.rs`).
+          Adw.Bin composer_field {
+            hexpand: true;
+
+            // External: an automatic scrollbar sets a two-line minimum height.
+            Gtk.ScrolledWindow {
+              hexpand: true;
+              hscrollbar-policy: never;
+              vscrollbar-policy: external;
+              propagate-natural-height: true;
+
+              styles ["composer-input"]
+
+              // Input hints: suggestions, corrections and a capital at the start of a sentence.
+              GtkSource.View message_entry {
+                input-hints: spellcheck | word_completion | uppercase_sentences;
+                wrap-mode: word_char;
+                accepts-tab: false;
+                styles ["focus-region"]
+
+                accessibility {
+                  label: _("Message");
+                }
+              }
+            }
+          }
+
+          [overlay]
+          Gtk.Label composer_placeholder {
+            halign: start;
+            valign: start;
+            can-target: false;
+            ellipsize: end;
+            label: _("Write a message…");
+
+            styles ["composer-placeholder"]
+          }
+        }
+
+        // Emoji, GIFs, stickers and search, in one tabbed popover (`chat.rs`).
+        Gtk.MenuButton expression_button {
+          icon-name: "face-smile-symbolic";
+          tooltip-text: _("Emoji, GIFs, stickers and search");
+          direction: up;
+          valign: end;
+
+          accessibility {
+            label: _("Emoji, GIFs, stickers and search");
+          }
+
+          styles ["flat", "action-emoji"]
+        }
+
+        Gtk.MenuButton format_button {
+          icon-name: "format-text-rich-symbolic";
+          tooltip-text: _("Format text");
+          direction: up;
+          valign: end;
+
+          accessibility {
+            label: _("Format text");
+          }
+
+          popover: Gtk.Popover {
+            Gtk.Box {
+              spacing: 2;
+
+              Gtk.Button format_bold_button {
+                icon-name: "format-text-bold-symbolic";
+                tooltip-text: _("Bold");
+
+                accessibility {
+                  label: _("Bold");
+                }
+
+                styles ["flat"]
+              }
+
+              Gtk.Button format_italic_button {
+                icon-name: "format-text-italic-symbolic";
+                tooltip-text: _("Italic");
+
+                accessibility {
+                  label: _("Italic");
+                }
+
+                styles ["flat"]
+              }
+
+              Gtk.Button format_strikethrough_button {
+                icon-name: "format-text-strikethrough-symbolic";
+                tooltip-text: _("Strikethrough");
+
+                accessibility {
+                  label: _("Strikethrough");
+                }
+
+                styles ["flat"]
+              }
+
+              Gtk.Button format_code_button {
+                label: "</>";
+                tooltip-text: _("Code block");
+
+                accessibility {
+                  label: _("Code");
+                }
+
+                styles ["flat", "monospace"]
+              }
+
+              Gtk.Button format_underline_button {
+                icon-name: "format-text-underline-symbolic";
+                tooltip-text: _("Underline");
+
+                accessibility {
+                  label: _("Underline");
+                }
+
+                styles ["flat"]
+              }
+
+              // Hidden until the user selects it, as `/spoiler` sends.
+              Gtk.Button format_spoiler_button {
+                icon-name: "view-conceal-symbolic";
+                tooltip-text: _("Spoiler");
+
+                accessibility {
+                  label: _("Spoiler");
+                }
+
+                styles ["flat"]
+              }
+
+              Gtk.Button format_quote_button {
+                icon-name: "format-indent-more-symbolic";
+                tooltip-text: _("Quote");
+
+                accessibility {
+                  label: _("Quote");
+                }
+
+                styles ["flat"]
+              }
+
+              // Text color: the swatch grid is built in Rust (`chat/composer.rs`) from the same
+              // palette as the sender colors.
+              Gtk.MenuButton format_color_button {
+                icon-name: "color-select-symbolic";
+                tooltip-text: _("Text color");
+
+                accessibility {
+                  label: _("Text color");
+                }
+
+                styles ["flat"]
+              }
+            }
+          };
+
+          styles ["flat", "action-format"]
+        }
+
+        // A voice message (`chat/voice`).
+        Gtk.Button voice_button {
+          icon-name: "audio-input-microphone-symbolic";
+          tooltip-text: _("Record a voice message");
+          valign: end;
+
+          accessibility {
+            label: _("Record a voice message");
+          }
+
+          styles ["flat", "action-voice"]
+        }
+
+        // Insensitive while blank (`can_submit`).
+        Gtk.Button send_button {
+          icon-name: "breve-send-symbolic";
+          tooltip-text: _("Send");
+          valign: end;
+          sensitive: false;
+
+          accessibility {
+            label: _("Send");
+          }
+
+          styles ["suggested-action", "composer-send"]
+        }
+      }
+
+      // The recording UI, which replaces the message box while the microphone records: time,
+      // levels, Delete (Escape) and Stop (Enter). After the stop it offers Play, Delete and Send.
+      Gtk.Box voice_bar {
+        visible: false;
+        spacing: 6;
+
+        styles ["composer-box", "voice-bar"]
+
+        Gtk.Image {
+          icon-name: "media-record-symbolic";
+          valign: center;
+          margin-start: 6;
+          accessible-role: presentation;
+
+          styles ["voice-dot"]
+        }
+
+        Gtk.Label voice_time {
+          label: "0:00";
+          valign: center;
+
+          styles ["numeric"]
+        }
+
+        Gtk.DrawingArea voice_wave {
+          hexpand: true;
+          accessible-role: presentation;
+        }
+
+        // Shown after the recording stops, so the user can listen before Send.
+        Gtk.Button voice_play_button {
+          visible: false;
+          icon-name: "media-playback-start-symbolic";
+          tooltip-text: _("Play the recording");
+          valign: center;
+
+          accessibility {
+            label: _("Play the recording");
+          }
+
+          styles ["flat"]
+        }
+
+        Gtk.Button voice_delete_button {
+          icon-name: "user-trash-symbolic";
+          tooltip-text: _("Delete the recording");
+          valign: center;
+
+          accessibility {
+            label: _("Delete the recording");
+          }
+
+          styles ["flat"]
+        }
+
+        Gtk.Button voice_send_button {
+          icon-name: "breve-send-symbolic";
+          tooltip-text: _("Send the voice message");
+          valign: center;
+
+          accessibility {
+            label: _("Send the voice message");
+          }
+
+          styles ["suggested-action", "composer-send"]
+        }
+      }
+
+      // A fixed height, so a notice never moves the composer.
+      Gtk.Box {
+        spacing: 6;
+
+        styles ["composer-status"]
+
+        Gtk.Box {
+          hexpand: true;
+
+          // "… is typing": three animated dots and the names. Hidden, with
+          // the dots idle, while nobody types.
+          Gtk.Box typing_bar {
+            visible: false;
+            valign: center;
+            halign: start;
+            spacing: 7;
+            styles ["typing-bar"]
+
+            Gtk.Box {
+              valign: center;
+              spacing: 2;
+              styles ["typing-dots"]
+
+              Gtk.Box {
+                styles ["typing-dot"]
+              }
+
+              Gtk.Box {
+                styles ["typing-dot"]
+              }
+
+              Gtk.Box {
+                styles ["typing-dot"]
+              }
+            }
+
+            // Built in code: each name is a control (a click copies the username, a double click
+            // opens the profile).
+            Gtk.Box typing_names {
+              valign: center;
+            }
+
+            // The text after the names. Its accessible name is the whole phrase, for the live
+            // region.
+            Gtk.Label typing_label {
+              xalign: 0;
+              ellipsize: end;
+              styles ["dimmed", "caption"]
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Replaces the message box when the user can't write here: the room was replaced, or another
+  // person removed or banned the user. Outside the stack and the composer column, so a timeline
+  // that didn't load still shows it. No markup, because the title contains a name and a reason.
+  $BreveNotice successor_card {
+    styles ["notice-card"]
+  }
+
+  $BreveNotice removal_card {
+    styles ["notice-card"]
+  }
+
+  // A server notices room: the server writes, the user can't reply.
+  $BreveNotice server_notice_card {
+    styles ["notice-card"]
+  }
+  }
+  }
+}

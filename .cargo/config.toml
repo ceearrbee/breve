@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Incremental compilation is off for this crate. Its cache grows without a
+# bound, and a full `just check` costs about three minutes without it.
+# `just prune` deletes what is left of it.
+#
+# The tools of tools/ and crates/ build into the target/ of this repository, as
+# Breve does, thus the gates compile a shared dependency one time.
+[build]
+incremental = false
+target-dir = "target"

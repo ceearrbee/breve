@@ -50,7 +50,7 @@ if ! command -v yelp-build > /dev/null; then
     exit 2
 fi
 # The app's manual window files each page under a group of index.page; Mallard lists a section's
-# topics only from links to that section, so a copy points each group at its section.
+# topics only from links to that section; a copy points each group at its section.
 pages=$(mktemp -d)
 trap 'rm -f "$root/site/.hugo_build.lock"; rm -rf "$pages"' EXIT
 cp "$root"/help/C/*.page "$pages/"
@@ -76,8 +76,8 @@ for name in tabs threads expression fold profile verification room-settings appe
 done
 
 # Each local src and href must name a file, and a #fragment must match an id on that page. A link
-# that starts with / would miss the /Breve/ prefix of the host, so it fails. One reference per
-# line, so a space in a name doesn't split it.
+# that starts with / would miss the /Breve/ prefix of the host; it fails. One reference per
+# line; a space in a name doesn't split it.
 missing=0
 html=$(find "$out" -name '*.html' | sort)
 while IFS= read -r page; do

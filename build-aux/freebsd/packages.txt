@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Packages to build and test Breve on FreeBSD. CI and build-aux/freebsd/vm.sh read it.
+bash git just meson ninja pkgconf blueprint-compiler
+rust cmake perl5 gettext-tools gettext-runtime
+gtk4 libadwaita gtksourceview5 libspelling enchant2
+gstreamer1 gstreamer1-plugins gstreamer1-plugins-good
+desktop-file-utils fontconfig dbus
+# The display, the GL and the fonts of the widget tests.
+xorg-vfbserver mesa-dri dejavu

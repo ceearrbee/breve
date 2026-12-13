@@ -18,7 +18,15 @@ path = [
     "Cargo.lock",
     "tools/strings/Cargo.lock",
     "crates/ste/Cargo.lock",
+    "tools/audit-baseline.txt",
 ]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 ceearrbee <hello@breve.im>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+# Rust sources carry no per-file header.
+path = ["src/**/*.rs"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 ceearrbee <hello@breve.im>"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
@@ -48,8 +56,8 @@ SPDX-FileCopyrightText = "2026 ceearrbee <hello@breve.im>"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
 [[annotations]]
-# The posts of News, and the domain file of GitHub Pages: neither has a place for a header.
-path = ["site/content/news/**", "site/CNAME"]
+# The posts of News, the domain file of GitHub Pages and the signing key: none has a place for a header.
+path = ["site/content/news/**", "site/CNAME", "site/breve.asc"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 ceearrbee <hello@breve.im>"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
@@ -101,3 +109,9 @@ path = ["src/brand/giphy/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "GIPHY, Inc."
 SPDX-License-Identifier = "LicenseRef-GIPHY-Attribution"
+
+[[annotations]]
+path = ["THIRD-PARTY-NOTICES"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 ceearrbee <hello@breve.im>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"

@@ -1,0 +1,20 @@
+[Desktop Entry]
+Name=Breve
+GenericName=Matrix Instant Messenger
+Comment=Instant messenger for Matrix
+Categories=GTK;GNOME;Network;InstantMessaging;Chat;
+Keywords=matrix;chat;im;messaging;messenger;
+Icon=io.github.ceearrbee.Breve
+Exec=breve %u
+Terminal=false
+Type=Application
+StartupNotify=true
+StartupWMClass=io.github.ceearrbee.Breve
+DBusActivatable=true
+X-GNOME-UsesNotifications=true
+MimeType=x-scheme-handler/matrix;
+Actions=new-profile;
+
+[Desktop Action new-profile]
+Name=New Profile
+Exec=breve --profile-picker

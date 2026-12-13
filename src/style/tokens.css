@@ -1,0 +1,70 @@
+/* SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* Only these two lines read the libadwaita accent. A pick in Breve sets both. */
+@define-color breve_fill @accent_bg_color;
+/* Text on a fill. */
+@define-color breve_fill_fg @accent_fg_color;
+@define-color breve_ink oklab(from @breve_fill min(l, 0.5) a b);
+/* Text on an ink fill. */
+@define-color breve_ink_fg #ffffff;
+
+/* Secondary text at 78% gives 4.5:1 (WCAG AA). The dark and HC sheets set their own. */
+/* The faint level is for a muted thing and a resting control, not for text to read. */
+:root {
+  --dim-opacity: 78%;
+  --faint-opacity: 55%;
+}
+
+/* The list, the timeline and the bars share the view color. Hairlines divide them. */
+.breve-main {
+  background-color: @view_bg_color;
+}
+
+.breve-main tabbar:not(.inline) .box {
+  background-color: transparent;
+  box-shadow: inset 0 -1px alpha(currentColor, 0.1);
+}
+
+/* The tabs in the bar of a pane take the width of the bar, with no strip. */
+tabbar.inline .box {
+  background: none;
+  box-shadow: none;
+}
+
+/* The info line under the bar of a conversation: one dense row, a hairline below. */
+.room-info {
+  min-height: calc(28px * var(--breve-scale, 1));
+  padding: 0 calc(8px * var(--breve-scale, 1));
+  border-bottom: 1px solid alpha(currentColor, 0.15);
+}
+
+.room-info button {
+  min-height: calc(24px * var(--breve-scale, 1));
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Read by appearance::accent::fill_rgba. */
+.breve-fill-probe {
+  color: @breve_fill;
+}
+
+/*
+ * Cooler and grayer than the sender set (`space_color::SENDER_LIGHT`), so no space looks like a
+ * person.
+ */
+@define-color space_c0 #4a6fa5;
+@define-color space_c1 #3f8f8f;
+@define-color space_c2 #5f7d3a;
+@define-color space_c3 #7a6bbf;
+@define-color space_c4 #a86aa4;
+@define-color space_c5 #4f8dbf;
+@define-color space_c6 #8a7f4a;
+@define-color space_c7 #9a6b7a;
+
+/*
+ * Radii: 9px for a control, a row or an image, and 12px for a card. A badge, a dot or a person's
+ * picture has the pill radius. A room's picture is a square with 6px corners (`roster.css`).
+ */
+/* Durations: 100ms for a press, 150ms for a hover, 200ms for an entrance, 300ms for a travel. */

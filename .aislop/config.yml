@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Structure lint (https://github.com/scanaislop/aislop), run by `just lint-extra`.
+
+exclude:
+  - "target/**"
+  - "_build/**"
+  - "po/**"
+
+# Expected warnings: the hardcoded-URL rule flags `.example` test fixtures.
+
+ci:
+  failBelow: 85
+
+# No usage reports. It also keeps aislop from writing ~/.aislop, which root without the DAC
+# capabilities can't create in the CI container.
+telemetry:
+  enabled: false

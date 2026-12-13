@@ -1,0 +1,263 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// The Files tab of Files and Widgets (`room_files/browser.rs`, which holds
+// the header). Everything shared in one room, as a browsable gallery: filter
+// tabs by kind, a free-text search, a sort, and a grid/list toggle. Selecting a file reveals an
+// end panel with a preview, the shared details pane, and the actions that tie
+// it back to the conversation (show the message, quote it, start a thread).
+template $RoomFilesView: Adw.Bin {
+  Adw.ToolbarView {
+    [top]
+    Gtk.Box filter_row {
+      spacing: 6;
+      margin-start: 12;
+      margin-end: 12;
+      margin-top: 6;
+      margin-bottom: 6;
+
+      // Gallery or list: the same files, denser or with more detail per row.
+      Gtk.Box {
+        styles ["linked"]
+
+        Gtk.ToggleButton grid_toggle {
+          icon-name: "view-grid-symbolic";
+          active: true;
+          tooltip-text: _("Gallery");
+
+          accessibility {
+            label: _("Show files as a gallery");
+          }
+        }
+
+        Gtk.ToggleButton {
+          icon-name: "view-list-symbolic";
+          group: grid_toggle;
+          tooltip-text: _("List");
+
+          accessibility {
+            label: _("Show files as a list");
+          }
+        }
+      }
+
+      Gtk.SearchEntry search_entry {
+        hexpand: true;
+        placeholder-text: _("Search by name, address, sender or type");
+
+        accessibility {
+          label: _("Search files");
+        }
+      }
+
+      Gtk.DropDown sort_dropdown {
+        tooltip-text: _("Sort");
+
+        accessibility {
+          label: _("Sort files");
+        }
+      }
+
+      // Built in code from the senders of the files.
+      Gtk.DropDown sender_dropdown {
+        visible: false;
+        tooltip-text: _("Show files from one person");
+
+        accessibility {
+          label: _("Show files from one person");
+        }
+      }
+    }
+
+    // Kind filters (All / Images / GIFs / Video / Audio / Files / Links), built in
+    // code from the file kinds so a new kind is one enum row, not a template edit.
+    [top]
+    Gtk.Box kind_filters {
+      halign: center;
+      margin-bottom: 6;
+
+      styles ["linked"]
+    }
+
+    content: Adw.OverlaySplitView split {
+      sidebar-position: end;
+      show-sidebar: false;
+      max-sidebar-width: 340;
+      min-sidebar-width: 280;
+
+      content: Gtk.Stack content_stack {
+        Gtk.StackPage {
+          name: "loading";
+
+          child: Adw.StatusPage {
+            title: _("Looking for shared files…");
+
+            child: Adw.Spinner {
+              width-request: 32;
+              height-request: 32;
+              halign: center;
+            };
+          };
+        }
+
+        Gtk.StackPage {
+          name: "empty";
+
+          child: Adw.StatusPage empty_page {
+            icon-name: "folder-symbolic";
+            title: _("No files yet");
+            description: _("Photos, videos, audio and documents shared in this room appear here.");
+          };
+        }
+
+        // A scan that failed before any file arrived.
+        Gtk.StackPage {
+          name: "error";
+
+          child: Adw.StatusPage error_page {
+            icon-name: "dialog-warning-symbolic";
+            title: _("Couldn't Load Files");
+            description: _("Check your connection and try again.");
+
+            child: Gtk.Button retry_button {
+              label: _("Try Again");
+              halign: center;
+
+              styles ["pill", "suggested-action"]
+            };
+          };
+        }
+
+        Gtk.StackPage {
+          name: "files";
+
+          child: Gtk.Stack view_stack {
+            Gtk.StackPage {
+              name: "grid";
+
+              child: Gtk.ScrolledWindow {
+                hscrollbar-policy: never;
+                vexpand: true;
+
+                child: Gtk.GridView files_grid {
+                  max-columns: 8;
+                  min-columns: 2;
+                  single-click-activate: true;
+                  margin-start: 12;
+                  margin-end: 12;
+                  margin-bottom: 12;
+
+                  styles ["files-grid"]
+                };
+              };
+            }
+
+            Gtk.StackPage {
+              name: "list";
+
+              child: Gtk.ScrolledWindow {
+                hscrollbar-policy: never;
+                vexpand: true;
+
+                child: Gtk.ListView files_list {
+                  single-click-activate: true;
+
+                  styles ["navigation-sidebar"]
+                };
+              };
+            }
+
+            // The Links chip: one row for each web address, built in code.
+            Gtk.StackPage {
+              name: "links";
+
+              child: Gtk.ScrolledWindow {
+                hscrollbar-policy: never;
+                vexpand: true;
+
+                child: Gtk.ListView links_list {
+                  single-click-activate: true;
+
+                  styles ["navigation-sidebar"]
+                };
+              };
+            }
+          };
+        }
+      };
+
+      [sidebar]
+      Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {
+          show-start-title-buttons: false;
+          show-end-title-buttons: false;
+          title-widget: Gtk.Label {
+            label: _("Details");
+
+            styles ["heading"]
+          };
+
+          [end]
+          Gtk.Button detail_close {
+            icon-name: "window-close-symbolic";
+            tooltip-text: _("Close details");
+
+            styles ["flat"]
+
+            accessibility {
+              label: _("Close details");
+            }
+          }
+        }
+
+        // Filled in code: the preview, the file's details, and the actions
+        // that lead back into the conversation.
+        content: Gtk.ScrolledWindow {
+          hscrollbar-policy: never;
+
+          child: Gtk.Box detail_box {
+            orientation: vertical;
+            spacing: 10;
+            margin-start: 12;
+            margin-end: 12;
+            margin-top: 12;
+            margin-bottom: 12;
+          };
+        };
+      }
+    };
+
+    // Says plainly when the gallery only covers recent history, rather than
+    // implying it holds every file the room ever had.
+    // Get Older Files asks the homeserver for the history before the scan.
+    [bottom]
+    Gtk.Box {
+      spacing: 6;
+      margin-start: 12;
+      margin-end: 12;
+      margin-top: 4;
+      margin-bottom: 6;
+
+      Gtk.Label coverage_label {
+        visible: false;
+        hexpand: true;
+        wrap: true;
+        xalign: 0;
+
+        styles ["dimmed", "caption"]
+      }
+
+      Gtk.Button load_older_button {
+        visible: false;
+        valign: center;
+        label: _("Load Older Files");
+
+        styles ["flat"]
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# The mechanical ASD-STE100 checks. The prose gate (tests/ste) and the string
+# editor (tools/strings/editor) both use them.
+[package]
+name = "breve-ste"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[workspace]
+
+[lib]
+name = "ste"
+
+[dependencies]

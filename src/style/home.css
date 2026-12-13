@@ -1,0 +1,140 @@
+/* SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* Home is one page, the catch-up page. What is new is the one object that lifts. */
+/* The page has the view color, as the list and the timeline. */
+.home-page {
+  background-color: @view_bg_color;
+}
+
+/* Every section heading sits on the column origin, including its label. */
+.home-page .roster-section-header {
+  padding: calc(4px * var(--breve-scale, 1)) calc(12px * var(--breve-scale, 1));
+  margin-top: 0;
+  min-height: calc(22px * var(--breve-scale, 1));
+}
+
+/* A list of the page takes no fill of its own. A row has the corners of a control. */
+.home-list,
+.home-invites {
+  background: none;
+}
+
+.home-list > row {
+  border-radius: 9px;
+}
+
+/* The call of a room: the ink, as the call mark of the buddy list. */
+.home-call {
+  color: @breve_ink;
+}
+
+/* A chip of the space filter: a pill, with the accent while it is chosen. */
+.space-chip-filter {
+  border-radius: 9999px;
+  padding: calc(2px * var(--breve-scale, 1)) calc(10px * var(--breve-scale, 1));
+}
+
+.space-chip-filter:checked {
+  background-color: alpha(@breve_fill, 0.16);
+  box-shadow: inset 0 0 0 1px @breve_fill;
+}
+
+/* The mention bar: a 3px accent edge. The badge and the row also say that a message named you. */
+.mention-bar {
+  background-color: @breve_fill;
+  border-radius: 9999px;
+}
+
+/* The names stage of the fold: a column as wide as the name of each conversation. */
+.roster-column.names-only {
+  min-width: calc(118px * var(--breve-scale, 1));
+}
+
+.roster-column.names-only .roster-name {
+  font-size: 0.95em;
+}
+
+/* At this width a section header is a word over a rule. */
+.roster-column.names-only expander label {
+  font-size: 0.85em;
+}
+
+/* The avatars stage of the fold: a column as wide as one avatar, with a count on the corner. */
+.roster-column.icons-only {
+  min-width: calc(52px * var(--breve-scale, 1));
+}
+
+/* One avatar for each row, centered in the column. */
+.roster-column.icons-only row {
+  padding: calc(2px * var(--breve-scale, 1)) 0;
+}
+
+/* With no section words, the expander is a rule across the column and an arrow. */
+.roster-column.icons-only expander {
+  border-top: 1px solid alpha(currentColor, 0.15);
+  padding-top: calc(2px * var(--breve-scale, 1));
+}
+
+/* The count on the corner of an avatar is small, so it does not cover the avatar. */
+.roster-column.icons-only .unread-badge {
+  padding: 0 calc(3px * var(--breve-scale, 1));
+  min-width: calc(8px * var(--breve-scale, 1));
+  font-size: 0.7em;
+}
+
+/* What is new: the quietest object, with no accent fill, no icon and no suggested action. */
+.whats-new {
+  padding: calc(12px * var(--breve-scale, 1));
+  border-radius: 12px;
+  background-color: alpha(currentColor, 0.04);
+  box-shadow: inset 0 0 0 1px alpha(currentColor, 0.083);
+}
+
+/* The first steps (checklist_card.rs): a button step and a word step take one padding. */
+.first-steps .step {
+  padding: calc(4px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1));
+  min-height: calc(24px * var(--breve-scale, 1));
+}
+
+/* One focus vocabulary for everything Home makes reachable. */
+.home-list > row:focus-visible,
+.space-chip-filter:focus-visible,
+.whats-new button:focus-visible {
+  outline: 2px solid @breve_ink;
+  outline-offset: 2px;
+}
+
+/* The people who asked to join (requests/knock_banner.rs): a banner with a 4% lift and a hairline. */
+.knock-banner {
+  background-color: alpha(currentColor, 0.04);
+  border-bottom: 1px solid alpha(currentColor, 0.09);
+  padding-bottom: calc(4px * var(--breve-scale, 1));
+}
+
+.knock-banner > label {
+  padding: 0 calc(4px * var(--breve-scale, 1));
+}
+
+/* The list of the banner takes the lift of the banner, not a surface of its own. */
+.knock-list {
+  background: none;
+}
+
+.knock-row {
+  padding: calc(2px * var(--breve-scale, 1)) calc(4px * var(--breve-scale, 1));
+  border-radius: 9px;
+}
+
+/* The name and reason of a knock: a flat button with the text at its start. */
+.knock-profile {
+  padding: calc(2px * var(--breve-scale, 1)) calc(4px * var(--breve-scale, 1));
+  font-weight: inherit;
+}
+
+/* Your own avatar in the identity card: a button at the size of the picture, with no padding. */
+.identity-avatar {
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+}

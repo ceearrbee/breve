@@ -58,7 +58,7 @@
     <gui>About</gui> bio, <gui>Status</gui> line, pronouns, and other fields
     published by their client. If they share a time zone, <gui>Time zone</gui>
     shows their local time. You can share your own time zone from your account
-    settings (<link xref="account#profile"/>); Breve doesn't set a bio because
+    settings (<link xref="account#profile"/>). Breve doesn't set a bio because
     Matrix has no standard field for one.</p>
   </section>
 
@@ -67,7 +67,7 @@
     <p>Breve doesn't join voice or video calls directly yet, but it shows when
     people are in one. Active room calls show <gui>In a call</gui> with the
     participant count in the header bar, a headset icon in the buddy list, and
-    <gui>In the call</gui> in the member list; if the room has a call widget,
+    <gui>In the call</gui> in the member list. If the room has a call widget,
     <gui>Open Call</gui> launches it in your browser.</p>
 
     <p>When a direct message contact is in a call, you'll see a phone icon,
@@ -96,8 +96,7 @@
 
     <p>To split a group, right-click the member row and choose <gui>Keep These
     Accounts Apart</gui>, or separate one account with <gui>Not the Same
-    Person</gui> / <gui>Keep this account apart</gui> (reversible with <gui>Let
-    This Account Group Again</gui>).</p>
+    Person</gui> / <gui>Keep this account apart</gui> (reversible with <gui>Allow Grouping This Account</gui>).</p>
   </section>
 
   <section id="requests">
@@ -111,14 +110,14 @@
     room, moderators see a banner above the member list with <gui>Invite</gui>
     and <gui>Decline</gui>. To knock on a room yourself, type <cmd>/knock</cmd>
     followed by its address, or select <gui>Ask to Join</gui> in the directory
-    and include a <gui>Message to the room's members</gui>.</p>
+    and include a <gui>Message to the room's members (optional)</gui>.</p>
   </section>
 
   <section id="invite">
     <title>Inviting people</title>
     <p>Select <gui>Invite People…</gui> from the room menu, member list, Room
     Settings, or a space page (or type <cmd>/invite</cmd>). Search by name or
-    user ID, pick who you want, and click <gui>Invite …</gui>; if any invite
+    user ID, pick who you want, and click <gui>Invite …</gui>. If any invite
     fails, those people stay selected with the reason shown so you can retry.
     You can also type <cmd>/invite</cmd> followed by a user ID or exact name,
     or choose <gui>Invite to a Room…</gui> from someone's profile or direct

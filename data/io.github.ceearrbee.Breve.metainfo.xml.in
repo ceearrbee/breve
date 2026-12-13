@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> -->
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application" xmlns="https://specifications.freedesktop.org/metainfo/1.0">
+  <id>io.github.ceearrbee.Breve</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-or-later</project_license>
+
+  <name>Breve</name>
+  <summary>Instant messenger for Matrix</summary>
+
+  <requires>
+    <internet>always</internet>
+    <display_length compare="ge">360</display_length>
+  </requires>
+
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>touch</control>
+  </supports>
+
+  <description>
+    <p>
+      Breve is a GTK Matrix Instant Messenger inspired by classic instant
+      messengers.
+    </p>
+    <p>
+      Keep contacts, rooms, and spaces organized in a buddy list. Open
+      conversations in separate windows, tabs, or a single docked window.
+    </p>
+    <ul>
+      <li>End-to-end encryption, device verification, and key backup</li>
+      <li>Threads, replies, reactions, edits, polls, and pinned messages</li>
+      <li>Stickers, emoji, GIF search, and per-room appearance</li>
+      <li>Moderation tools with audit reasons and change logs</li>
+      <li>Full keyboard navigation, high-contrast support, and reduced motion</li>
+    </ul>
+  </description>
+
+  <!-- `just screenshots` draws these from the real window. A test of tests/smoke.rs
+       holds this list to the files in data/screenshots/. -->
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/ceearrbee/Breve/main/data/screenshots/conversation-light.png</image>
+      <caption>Buddy list and conversation in one window</caption>
+    </screenshot>
+    <screenshot environment="gnome:dark">
+      <image>https://raw.githubusercontent.com/ceearrbee/Breve/main/data/screenshots/conversation-dark.png</image>
+      <caption>Buddy list and conversation in one window</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/ceearrbee/Breve/main/data/screenshots/verification-light.png</image>
+      <caption>Device verification with emoji</caption>
+    </screenshot>
+    <screenshot environment="gnome:dark">
+      <image>https://raw.githubusercontent.com/ceearrbee/Breve/main/data/screenshots/verification-dark.png</image>
+      <caption>Device verification with emoji</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/ceearrbee/Breve/main/data/screenshots/settings-light.png</image>
+      <caption>Settings with live appearance preview</caption>
+    </screenshot>
+    <screenshot environment="gnome:dark">
+      <image>https://raw.githubusercontent.com/ceearrbee/Breve/main/data/screenshots/settings-dark.png</image>
+      <caption>Settings with live appearance preview</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/ceearrbee/Breve/main/data/screenshots/home-light.png</image>
+      <caption>Home view showing unread messages, people, and spaces</caption>
+    </screenshot>
+    <screenshot environment="gnome:dark">
+      <image>https://raw.githubusercontent.com/ceearrbee/Breve/main/data/screenshots/home-dark.png</image>
+      <caption>Home view showing unread messages, people, and spaces</caption>
+    </screenshot>
+  </screenshots>
+
+  <launchable type="desktop-id">io.github.ceearrbee.Breve.desktop</launchable>
+  <provides>
+    <binary>breve</binary>
+  </provides>
+  <translation type="gettext">breve</translation>
+
+  <developer id="io.github.ceearrbee">
+    <name>ceearrbee</name>
+  </developer>
+
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-chat">intense</content_attribute>
+    <content_attribute id="social-audio">intense</content_attribute>
+    <content_attribute id="social-location">intense</content_attribute>
+    <content_attribute id="social-contacts">intense</content_attribute>
+  </content_rating>
+
+  <!-- The addresses equal those of src/config.rs.in. A test of About holds them together. -->
+  <url type="homepage">https://breve.im/</url>
+  <url type="bugtracker">https://github.com/ceearrbee/Breve/issues</url>
+  <url type="vcs-browser">https://github.com/ceearrbee/Breve</url>
+  <url type="contact">https://matrix.to/#/%23breve:mozilla.org</url>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#99c1f1</color>
+    <color type="primary" scheme_preference="dark">#1a5fb4</color>
+  </branding>
+
+  <!-- The release notes are not for translation: they are a log. -->
+  <releases translate="no">
+    <release version="0.2.0" date="2026-12-13">
+      <description translate="no">
+        <p>First Public Release</p>
+        <ul>
+          <li>Buddy list, tabs, split panes and a window for each conversation</li>
+          <li>Four layouts, from one window to one window per conversation</li>
+          <li>Several accounts at once, each in its own profile</li>
+          <li>Encryption, key backup, a recovery key, and verification by emoji or QR code</li>
+          <li>Threads, replies, reactions, edits, pins and polls</li>
+          <li>Spaces, room directory, and moderation with ban lists and bots</li>
+          <li>Voice messages, video player, picture viewer, GIFs and stickers</li>
+          <li>Skins, accent color, density and four message styles</li>
+          <li>High contrast, reduced motion and interface size follow the system</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+</component>

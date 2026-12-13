@@ -1,0 +1,512 @@
+/* SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* A row sizes by its liveliness (roster/liveliness.rs). A dormant row is one dim line. */
+.resting .roster-name {
+  opacity: var(--dim-opacity);
+  transition: opacity 150ms ease-out;
+}
+
+.resting:hover .roster-name {
+  opacity: 1;
+}
+
+/* The current conversation, in the shape of a hover. The tab strip marks the other open rooms. */
+.room-current {
+  background-color: alpha(currentColor, 0.1);
+  border-radius: 9px;
+}
+
+/* With no tab strip, the list marks the open rooms. */
+.roster-nav .room-current {
+  background-color: alpha(currentColor, 0.14);
+  box-shadow: inset 3px 0 0 @breve_fill;
+}
+
+/* Other open rooms: a faint accent edge. */
+.roster-nav .room-open:not(.room-current) {
+  box-shadow: inset 3px 0 0 alpha(@breve_fill, 0.45);
+}
+
+.roster-nav .room-current:dir(rtl) {
+  box-shadow: inset -3px 0 0 @breve_fill;
+}
+
+.roster-nav .room-open:not(.room-current):dir(rtl) {
+  box-shadow: inset -3px 0 0 alpha(@breve_fill, 0.45);
+}
+
+/* A conversation open in a window of its own: the same edge, as the open-window marker. */
+.room-open-apart:not(.room-current) {
+  box-shadow: inset 3px 0 0 alpha(@breve_fill, 0.45);
+}
+
+.room-open-apart:not(.room-current):dir(rtl) {
+  box-shadow: inset -3px 0 0 alpha(@breve_fill, 0.45);
+}
+
+/*
+ * Recency: one tint down the rows of the last six hours (`time.rs`, `activity_step`). It fades out
+ * across each row and a little more at each step. The rows join, so no corner. At 24% or less, text
+ * at 78% keeps the WCAG AA contrast.
+ */
+.recency-active .recency-tint.activity-step-0 { --activity: 0.24; }
+.recency-active .recency-tint.activity-step-1 { --activity: 0.2; }
+.recency-active .recency-tint.activity-step-2 { --activity: 0.17; }
+.recency-active .recency-tint.activity-step-3 { --activity: 0.14; }
+.recency-active .recency-tint.activity-step-4 { --activity: 0.11; }
+.recency-active .recency-tint.activity-step-5 { --activity: 0.08; }
+.recency-active .recency-tint.activity-step-6 { --activity: 0.05; }
+.recency-active .recency-tint:not(.activity-step-7) { background-image: linear-gradient(to right, alpha(@breve_fill, var(--activity)), alpha(@breve_fill, 0)); }
+.recency-active .recency-tint:not(.activity-step-7):dir(rtl) { background-image: linear-gradient(to left, alpha(@breve_fill, var(--activity)), alpha(@breve_fill, 0)); }
+
+/* The open conversation stands out of the tint, in the neutral fill alone. */
+.recency-active .recency-tint.room-current { background-image: none; border-radius: 0; }
+
+/* Room lists: flush rows. The room row fills its list row and carries the inset. */
+.room-list > row {
+  padding: 0;
+  margin-bottom: 0;
+}
+
+/* A group heading of the grouped buddy list is a row of the list. It keeps the
+   metrics of a heading over a list of its own: 6px between groups, and the 2px
+   padding of a sidebar list at each end. It does not move under the pointer. */
+.room-list > row.group-heading {
+  min-height: 0;
+  margin: calc(8px * var(--breve-scale, 1)) 0 calc(2px * var(--breve-scale, 1));
+  background: none;
+  transform: none;
+}
+
+/* The invitations take the 6px under their title and the inset of a sidebar row. */
+.room-list > row.group-heading.plain {
+  margin-bottom: calc(8px * var(--breve-scale, 1));
+}
+
+.room-list > row.group-invite {
+  padding: calc(3px * var(--breve-scale, 1)) calc(6px * var(--breve-scale, 1));
+  margin-bottom: calc(2px * var(--breve-scale, 1));
+}
+
+/* The first heading brings its own 8px. */
+.room-list.grouped {
+  padding-top: 0;
+}
+
+.room-row-content {
+  margin: calc(3px * var(--breve-scale, 1)) calc(6px * var(--breve-scale, 1));
+}
+
+/* Fresh: an accent edge for a room that spoke a moment ago. 2400ms x 3 = ARRIVAL_MS. */
+.recency-fresh {
+  box-shadow: inset 2px 0 0 alpha(@breve_fill, 0.35);
+}
+
+.recency-fresh:dir(rtl) {
+  box-shadow: inset -2px 0 0 alpha(@breve_fill, 0.35);
+}
+
+.recency-arrive {
+  animation: recency-pulse 2400ms ease-in-out 3;
+}
+
+.recency-arrive:dir(rtl) {
+  animation-name: recency-pulse-rtl;
+}
+
+@keyframes recency-pulse {
+  0% {
+    box-shadow: inset 2px 0 0 alpha(@breve_fill, 0.35);
+  }
+
+  50% {
+    box-shadow: inset 2px 0 0 alpha(@breve_fill, 0.65);
+  }
+
+  100% {
+    box-shadow: inset 2px 0 0 alpha(@breve_fill, 0.35);
+  }
+}
+
+@keyframes recency-pulse-rtl {
+  0% {
+    box-shadow: inset -2px 0 0 alpha(@breve_fill, 0.35);
+  }
+
+  50% {
+    box-shadow: inset -2px 0 0 alpha(@breve_fill, 0.65);
+  }
+
+  100% {
+    box-shadow: inset -2px 0 0 alpha(@breve_fill, 0.35);
+  }
+}
+
+/* The long-pause marker shares the divider rule above. */
+
+/* A resting row springs to a full row on the arrival of a message. */
+@keyframes row-wake {
+  0% {
+    opacity: var(--faint-opacity);
+    transform: translateY(2px) scale(0.97);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1.01);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.waking {
+  animation: row-wake 300ms ease-out;
+}
+
+/* Plain unread is a quiet neutral pill. The accent is for a mention. */
+.unread-badge {
+  background-color: alpha(currentColor, 0.14);
+  color: inherit;
+  border-radius: 9999px;
+  padding: 0 calc(6px * var(--breve-scale, 1));
+  min-width: calc(16px * var(--breve-scale, 1));
+  font-size: 0.78em;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+/* Mention: ink fill (5.5:1) and an "@" prefix (roster/row.rs). */
+.unread-badge.mention {
+  background-color: @breve_ink;
+  color: @breve_ink_fg;
+  opacity: 1;
+  font-weight: 700;
+  box-shadow: 0 1px 2px alpha(black, 0.25);
+}
+
+/* A room marked unread (MSC2867) with no count: a small dot. */
+.unread-badge.dot {
+  min-width: 0;
+  padding: 0 calc(4px * var(--breve-scale, 1));
+  font-size: 0.6em;
+}
+
+/* `.entering` is on a badge only for a count that goes from 0. */
+@keyframes badge-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.unread-badge.entering {
+  animation: badge-in 200ms ease-out;
+}
+
+/* The OpenGraph card under a message: flat, and clipped to the radius of the card. */
+.url-preview {
+  padding: 0;
+  border-radius: 12px;
+}
+
+.url-preview > box {
+  border-radius: 12px;
+}
+
+.url-preview:hover {
+  background-color: alpha(currentColor, 0.05);
+}
+
+/* A card that waits for its preview holds the height of the row, with no fill and no hover. */
+.url-preview.loading,
+.url-preview.loading:hover {
+  background: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+/* The link preview in the composer: lighter than the card of a message. */
+.composer-preview {
+  padding: calc(4px * var(--breve-scale, 1)) calc(4px * var(--breve-scale, 1)) calc(4px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1));
+  border-radius: 9px;
+  background-color: alpha(currentColor, 0.05);
+}
+
+.composer-preview-thumb {
+  border-radius: 9px;
+}
+
+/* The picture of the message a reply answers, in the banner over the composer. */
+.reply-banner-thumb {
+  border-radius: 6px;
+}
+
+/* A video before its play: a dark frame, like a player, under the poster. */
+.video-card {
+  background-color: alpha(black, 0.85);
+  border-radius: 12px;
+}
+
+/* The video player: the picture on the dark of its card, the bar over its foot. */
+.video-player {
+  background-color: alpha(black, 0.85);
+  border-radius: 12px;
+}
+
+.video-controls {
+  margin: calc(6px * var(--breve-scale, 1));
+  padding: 2px calc(4px * var(--breve-scale, 1));
+  border-radius: 9px;
+}
+
+.video-controls scale highlight {
+  background-color: @breve_fill;
+}
+
+/* The length and the size of a video, in the corner of its card. */
+.video-card-meta {
+  background-color: alpha(black, 0.6);
+  color: white;
+  border-radius: 6px;
+  padding: 1px calc(6px * var(--breve-scale, 1));
+}
+
+/* The strip of the pictures and the videos of a room, under the viewer. */
+.viewer-strip {
+  padding: calc(6px * var(--breve-scale, 1));
+  background-color: @view_bg_color;
+}
+
+.viewer-strip > row {
+  padding: calc(2px * var(--breve-scale, 1));
+  border-radius: 9px;
+}
+
+.viewer-thumb {
+  border-radius: 6px;
+}
+
+/* The play badge on the thumbnail of a video site. */
+.video-play-overlay {
+  background-color: alpha(black, 0.55);
+  color: white;
+  border-radius: 9999px;
+  padding: calc(6px * var(--breve-scale, 1));
+}
+
+/* The recovery key: a monospace card that is easy to read and copy. */
+.recovery-key {
+  padding: calc(12px * var(--breve-scale, 1));
+  border-radius: 9px;
+}
+
+/* The not sent line of a message: the error color in each skin, one caption high. */
+.send-error {
+  color: @error_color;
+}
+
+.send-error button {
+  min-height: 0;
+  padding: 0 calc(6px * var(--breve-scale, 1));
+}
+
+/* The body of a message that did not go is dimmed, as it is not in the room. */
+.send-failed {
+  opacity: var(--dim-opacity);
+}
+
+/* A Home section header has padding for the recency tint. */
+.roster-section-header {
+  padding: calc(2px * var(--breve-scale, 1)) calc(4px * var(--breve-scale, 1));
+  margin-top: calc(2px * var(--breve-scale, 1));
+}
+
+/* The shared files: a card behind each thumbnail, so a transparent PNG is a tile. */
+.files-grid child {
+  padding: calc(6px * var(--breve-scale, 1));
+  border-radius: 9px;
+}
+
+.files-grid child:hover {
+  background-color: @card_bg_color;
+}
+
+.file-thumb,
+.file-preview {
+  border-radius: 9px;
+  background-color: @card_bg_color;
+}
+
+.file-preview {
+  border: 1px solid alpha(currentColor, 0.15);
+  padding: calc(6px * var(--breve-scale, 1));
+}
+
+/* The text color swatches: the hues of the sender palette as fills. Identity accents, so hex. */
+.color-swatch {
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px alpha(currentColor, 0.25);
+  padding: 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* The .swatch-N rules come from space_color::swatch_css. */
+
+/* `.tabs-tiny`: past tab-tiny-after rooms, a tab gets narrower and its title ellipsizes. */
+.tabs-tiny tab {
+  min-width: calc(44px * var(--breve-scale, 1));
+  padding-left: calc(4px * var(--breve-scale, 1));
+  padding-right: calc(4px * var(--breve-scale, 1));
+}
+
+/* A picture reaction chip needs less padding than a glyph chip. */
+.reaction.reaction-image {
+  padding: 1px calc(5px * var(--breve-scale, 1));
+}
+
+/* Split panes: a line under the bar of the pane with the focus, and the part
+   of a pane where a dragged tab goes. */
+.split-pane.pane-active .pane-header headerbar {
+  box-shadow: inset 0 -2px 0 0 @breve_ink;
+}
+
+.pane-drop-hint {
+  background-color: alpha(@breve_ink, 0.18);
+  box-shadow: inset 0 0 0 2px alpha(@breve_ink, 0.6);
+  border-radius: 12px;
+  margin: 6px;
+}
+
+/* A row of Settings that a search result opened, for a moment. */
+row.search-hit {
+  background-color: alpha(@breve_fill, 0.22);
+}
+
+/* Join a Room. A tag is a small pill, and a ban list takes the error tone. */
+.directory-tag {
+  padding: 0 6px;
+  border-radius: 9px;
+  background-color: alpha(currentColor, 0.1);
+}
+
+.directory-tag-ban {
+  background-color: alpha(@error_color, 0.15);
+  color: @error_color;
+}
+
+.directory-choice-dot {
+  color: @breve_ink;
+  font-weight: bold;
+}
+
+.directory-heading {
+  opacity: var(--dim-opacity);
+}
+
+/* Each section of the details pane has a hairline over it. */
+.directory-section {
+  padding-top: 12px;
+  border-top: 1px solid alpha(currentColor, 0.15);
+}
+
+.directory-fact {
+  padding: 2px 0;
+}
+
+.directory-banner {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background-color: alpha(currentColor, 0.06);
+}
+
+.directory-banner-ban {
+  background-color: alpha(@error_color, 0.12);
+  color: @error_color;
+}
+
+.directory-peek {
+  padding: 4px 0;
+  border-bottom: 1px solid alpha(currentColor, 0.08);
+}
+
+/* A notice at the place it applies (support/notice.rs), at the size of the text around it. */
+.notice {
+  padding: 6px 10px;
+}
+
+.notice .notice-title {
+  font-weight: normal;
+}
+
+/* A quiet second choice: the accent color with no button fill. */
+button.notice-link {
+  color: @accent_color;
+  font-weight: bold;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+/* On the message box: a warm tint, joined to the box under it. */
+.notice.notice-attached {
+  margin: 0 6px;
+  border-radius: 9px 9px 0 0;
+  background-color: alpha(@warning_color, 0.12);
+  box-shadow: inset 0 0 0 1px alpha(@warning_color, 0.3);
+}
+
+/* In place of the message box, or a row over the buddy list: a card. */
+.notice.notice-card {
+  margin: 6px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background-color: @card_bg_color;
+  box-shadow: 0 0 0 1px @card_shade_color;
+}
+
+.notice.notice-card .notice-title {
+  font-weight: bold;
+}
+
+/* A line of a list: dim text, no fill. */
+.notice.notice-line .notice-title {
+  opacity: 0.7;
+}
+
+/* The connection chip in a header bar: a short warning word in a pill, and Try Now beside it. */
+.connection-chip .connection-word {
+  padding: 1px 9px;
+  border-radius: 99px;
+  font-weight: bold;
+  color: @warning_fg_color;
+  background-color: @warning_bg_color;
+}
+
+/* The main menu button while a newer version waits: a dot of the accent at its top end. */
+menubutton.update-waiting > button {
+  background-image: radial-gradient(circle at 80% 22%, @accent_bg_color 3px, transparent 3.5px);
+}
+
+/* The arrow of a grouped person is a 32 px hit target; padding keeps the glyph at 16 px. */
+.member-expander > expander {
+  padding: 0 8px;
+}
+
+/* The indent matches, so rows with and without an arrow align. */
+.member-expander > indent {
+  min-width: 32px;
+}

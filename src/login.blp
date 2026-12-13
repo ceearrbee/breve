@@ -1,0 +1,182 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// The login form. Lives as the "login" page of the main window's stack. On a successful login it
+// hands the SDK client back to the application via the `on-logged-in` callback (see `login.rs`),
+// and the window swaps to the session page.
+template $LoginView: Adw.Bin {
+  styles ["breve-signin"]
+
+  // On a short screen the form scrolls, so it sets no minimum height on the window.
+  Gtk.ScrolledWindow {
+    hscrollbar-policy: never;
+
+    Adw.Clamp {
+      maximum-size: 400;
+
+      Gtk.Box {
+        orientation: vertical;
+        spacing: 14;
+        valign: center;
+        margin-start: 12;
+        margin-end: 12;
+        margin-top: 12;
+        margin-bottom: 12;
+
+        Gtk.Image app_icon {
+          icon-name: "io.github.ceearrbee.Breve";
+          margin-bottom: 4;
+        }
+
+        // Every line here wraps: at twice the text size a line that doesn't would widen the window.
+        Gtk.Label {
+          label: _("Welcome to Breve");
+          wrap: true;
+          justify: center;
+          styles ["title-1"]
+        }
+
+        Gtk.Label {
+          label: _("Enter your Matrix homeserver to see its sign-in options.");
+          wrap: true;
+          justify: center;
+          xalign: 0.5;
+          max-width-chars: 34;
+          styles ["dimmed"]
+        }
+
+        Adw.PreferencesGroup {
+          title: _("Your homeserver");
+          description: _("The service that hosts your account, such as matrix.org or your own server. You can also enter your full user ID, like @you:example.org.");
+
+          // An address and an account name get no autocorrect and no automatic capitals.
+          Adw.EntryRow homeserver_row {
+            title: _("Homeserver");
+            input-purpose: url;
+            input-hints: no_spellcheck | lowercase;
+          }
+        }
+
+        // Hidden where the homeserver takes no password.
+        Adw.PreferencesGroup account_group {
+          title: _("Your account");
+
+          Adw.EntryRow username_row {
+            title: _("Username");
+            input-hints: no_spellcheck | lowercase;
+          }
+
+          Adw.PasswordEntryRow password_row {
+            title: _("Password");
+          }
+        }
+
+        // Asks for the email address and a new password (shell/login_reset.rs). Hidden with the
+        // account fields.
+        Gtk.Button forgot_button {
+          halign: center;
+          styles ["flat", "dimmed", "text-button"]
+
+          child: Gtk.Label {
+            label: _("_Forgot Password?");
+            use-underline: true;
+            mnemonic-widget: forgot_button;
+            wrap: true;
+            justify: center;
+          };
+        }
+
+        // If the homeserver doesn't accept passwords, the form has no account fields, and this
+        // label explains why instead of letting the page seem to jump.
+        Gtk.Label browser_note {
+          visible: false;
+          wrap: true;
+          justify: center;
+          xalign: 0.5;
+          label: _("This homeserver signs you in through your browser. If you don't have an account, you can usually create one on that page.");
+          styles ["dimmed"]
+        }
+
+        Gtk.Label error_label {
+          visible: false;
+          wrap: true;
+          xalign: 0;
+          styles ["error"]
+        }
+
+        Gtk.Button keyring_button {
+          label: _("Show S_teps");
+          use-underline: true;
+          visible: false;
+          halign: start;
+          action-name: "app.keyring-setup";
+
+          styles ["pill"]
+        }
+
+        Gtk.Button login_button {
+          label: _("_Sign In");
+          use-underline: true;
+          styles ["suggested-action", "pill"]
+        }
+
+        Gtk.Button sso_button {
+          styles ["pill"]
+
+          // It wraps; at twice the text size a label that doesn't would widen the page.
+          child: Gtk.Label sso_label {
+            label: _("Sign In With _Browser");
+            use-underline: true;
+            mnemonic-widget: sso_button;
+            wrap: true;
+            justify: center;
+          };
+        }
+
+        // An OAuth homeserver makes an account on its own page (prompt=create).
+        Gtk.Button create_button {
+          visible: false;
+          styles ["flat", "pill"]
+
+          child: Gtk.Label {
+            label: _("Create _Account");
+            use-underline: true;
+            mnemonic-widget: create_button;
+            wrap: true;
+            justify: center;
+          };
+        }
+
+        Adw.Spinner spinner {
+          visible: false;
+          height-request: 24;
+
+          accessibility {
+            label: _("Waiting for the homeserver");
+          }
+        }
+
+        Gtk.Button cancel_button {
+          label: _("_Stop Waiting");
+          use-underline: true;
+          visible: false;
+          styles ["flat", "pill"]
+        }
+
+        Gtk.Button homeserver_link {
+          halign: center;
+          styles ["flat", "dimmed", "text-button"]
+
+          child: Gtk.Label {
+            label: _("New to Matrix? Find a homeserver.");
+            wrap: true;
+            justify: center;
+          };
+        }
+      }
+    }
+  }
+}

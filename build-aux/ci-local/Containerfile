@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The image of the check job of .github/workflows/ci.yml. run.sh passes the package list of that
+# job and the Rust release of rust-toolchain.toml, so a change to either rebuilds this image.
+FROM registry.fedoraproject.org/fedora:43
+
+ARG PACKAGES
+ARG RUST
+RUN dnf -y install --setopt=install_weak_deps=False $PACKAGES rsync && dnf clean all
+
+ENV RUSTUP_HOME=/opt/rustup PATH=/opt/cargo/bin:$PATH
+RUN curl -fsSL https://sh.rustup.rs | CARGO_HOME=/opt/cargo sh -s -- -y \
+        --profile minimal --default-toolchain "$RUST" --no-modify-path -c rustfmt,clippy
+
+# CI installs these with taiki-e/install-action, which takes prebuilt binaries.
+RUN curl -fsSL https://github.com/cargo-bins/cargo-binstall/releases/latest/download/cargo-binstall-x86_64-unknown-linux-musl.tgz \
+        | tar -xz -C /opt/cargo/bin \
+    && CARGO_HOME=/opt/cargo cargo binstall -y --locked \
+        cargo-nextest cargo-deny cargo-machete typos-cli

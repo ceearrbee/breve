@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+[toolchain]
+# Pinned, thus CI lints with the clippy of this machine. Nightly also lints
+# with the newest stable (job stable-lints), and a move to it is on purpose.
+channel = "1.98.1"
+components = ["rustfmt", "clippy", "llvm-tools-preview"]

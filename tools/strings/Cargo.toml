@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# The string review workflow: `just strings` and `just strings-apply`. It is a workspace of its
+# own, so it builds in seconds and adds nothing to the application.
+[package]
+name = "breve-strings"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[workspace]
+members = ["editor"]
+
+[dependencies]
+# The help pages are Mallard XML. Read-only, with no dependency of its own.
+roxmltree = "0.21"
+# The prose gate's ASD-STE100 checks, which the editor reuses.
+ste = { package = "breve-ste", path = "../../crates/ste" }
+
+[dev-dependencies]
+tempfile = "3"

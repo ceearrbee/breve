@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The dependencies of the Breve package that pkg.sh makes. Each one is installed in
+# the build VM (vm.sh dist), because pkg.sh reads its origin and version there.
+gtk4 libadwaita gtksourceview5 libspelling enchant2 glib gettext-runtime
+gstreamer1 gstreamer1-plugins gstreamer1-plugins-good
+dbus fontconfig desktop-file-utils adwaita-icon-theme
+# The Secret Service that keeps the session token. Left out of packages.txt, so the tests
+# see no keyring.
+gnome-keyring

@@ -1,0 +1,818 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// The buddy list: a vertical spaces icon strip on the left, then the main column: signed-in
+// identity, a recovery banner, find/sort, and the scrollable Invites / Direct Messages / Rooms
+// sections. The dense messenger styling comes from the base sheet, `src/style/`.
+//
+// The compose menu: every "start something" action in one place. Search has a button of its own
+// beside it.
+menu compose_menu {
+  section {
+    item {
+      label: _("_New Direct Message…");
+      action: "app.new-dm";
+    }
+
+    item {
+      label: _("N_ew Room…");
+      action: "app.new-room";
+    }
+
+    item {
+      label: _("Ne_w Space…");
+      action: "app.new-space";
+    }
+  }
+
+  section {
+    item {
+      label: _("_Join a Room…");
+      action: "app.join-room";
+    }
+
+    item {
+      label: _("_Manage Your Rooms…");
+      action: "app.manage-rooms";
+    }
+  }
+}
+
+template $RosterView: Adw.Bin {
+  Gtk.Box {
+    orientation: horizontal;
+    spacing: 0;
+
+    // The always-visible sidebar: a scrollable icon strip ("All" plus one icon per joined space;
+    // selecting one filters the lists) with a collapse control pinned at the bottom.
+    Gtk.Box icon_strip {
+      orientation: vertical;
+
+      styles ["rail-head"]
+
+      Gtk.ScrolledWindow {
+      vexpand: true;
+      hscrollbar-policy: never;
+      // No visible vertical scrollbar on the narrow icon strip: it overlaps the tiles. Wheel and kinetic
+      // drag still scroll a list of spaces that overflows.
+      vscrollbar-policy: external;
+      propagate-natural-width: true;
+
+      Gtk.Box {
+        orientation: vertical;
+        spacing: 6;
+        margin-start: 6;
+        margin-end: 6;
+        margin-top: 8;
+        margin-bottom: 8;
+        vexpand: true;
+
+        styles ["spaces-rail"]
+
+        // The roster's own actions, as icon strip tiles. Shown only while the buddy list is collapsed away:
+        // the identity header holds all of them whenever it is on screen, and a second copy beside
+        // it is noise.
+        Gtk.Box icon_strip_actions {
+          visible: false;
+          orientation: vertical;
+          spacing: 6;
+
+          Gtk.Button {
+            action-name: "app.account";
+            tooltip-text: _("Account");
+
+            accessibility {
+              label: _("Account");
+            }
+
+            styles ["flat"]
+
+            child: Adw.Avatar icon_strip_identity_avatar {
+              show-initials: true;
+            };
+          }
+
+          Gtk.Button {
+            icon-name: "system-search-symbolic";
+            action-name: "app.search";
+            tooltip-text: _("Search messages");
+
+            accessibility {
+              label: _("Search messages");
+            }
+
+            styles ["flat"]
+          }
+
+          Gtk.MenuButton {
+            icon-name: "list-add-symbolic";
+            menu-model: compose_menu;
+            tooltip-text: _("New conversation");
+
+            accessibility {
+              label: _("New conversation");
+            }
+
+            styles ["flat"]
+          }
+
+          Gtk.Button icon_strip_requests_button {
+            action-name: "app.requests";
+            tooltip-text: _("Requests");
+
+            accessibility {
+              label: _("Requests");
+            }
+
+            styles ["flat", "action-requests"]
+
+            child: Gtk.Box {
+              orientation: vertical;
+              spacing: 2;
+
+              Gtk.Image {
+                icon-name: "breve-requests-symbolic";
+              }
+
+              Gtk.Label icon_strip_requests_count {
+                visible: false;
+                halign: center;
+
+                styles ["numeric", "requests-count"]
+              }
+            };
+          }
+
+          // Messages that name the user, which a busy room buries.
+        Gtk.ToggleButton mentions_filter_button {
+          group: all_button;
+          tooltip-text: _("Conversations with mentions");
+
+          child: Gtk.Label {
+            label: "@";
+          };
+
+          accessibility {
+            label: _("Conversations with mentions");
+          }
+
+          styles ["flat", "image-button", "at-glyph"]
+        }
+
+        Gtk.Separator {
+            margin-top: 3;
+            margin-bottom: 3;
+          }
+        }
+
+        // A launcher, not a view selector, and the only way in: Home is a page of the window's tab
+        // view that lives only while it is on screen, so no tab in the strip is a second entrance.
+        // The button is out of the icon strip's radio group and has a `.selected` class that follows
+        // the page.
+        Gtk.Button home_button {
+          visible: false;
+          icon-name: "user-home-symbolic";
+          tooltip-text: _("Home");
+
+          accessibility {
+            label: _("Home");
+          }
+
+          styles ["flat"]
+        }
+
+        Gtk.ToggleButton all_button {
+          icon-name: "view-grid-symbolic";
+          active: true;
+          tooltip-text: _("All");
+
+          accessibility {
+            label: _("All");
+          }
+
+          styles ["flat"]
+        }
+
+        // Quick-filter tiles: focus the buddy list on a category (a radio with the space tiles
+        // below: picking a filter or a space chooses the view).
+        Gtk.ToggleButton dms_button {
+          group: all_button;
+          icon-name: "system-users-symbolic";
+          tooltip-text: _("People");
+
+          accessibility {
+            label: _("People");
+          }
+
+          styles ["flat"]
+        }
+
+        Gtk.ToggleButton favourites_button {
+          group: all_button;
+          icon-name: "starred-symbolic";
+          tooltip-text: _("Favorites");
+
+          accessibility {
+            label: _("Favorites");
+          }
+
+          styles ["flat"]
+        }
+
+        Gtk.ToggleButton unread_button {
+          group: all_button;
+          icon-name: "mail-unread-symbolic";
+          tooltip-text: _("Unread");
+
+          accessibility {
+            label: _("Unread");
+          }
+
+          styles ["flat"]
+        }
+
+        Gtk.Separator {
+          margin-top: 3;
+          margin-bottom: 3;
+        }
+
+        Gtk.Box space_buttons {
+          orientation: vertical;
+          spacing: 6;
+        }
+
+        // Otherwise the icon strip holds filters and spaces only. The roster's actions (new, search,
+        // threads, settings) live in the identity header.
+      }
+      }
+
+      // Pinned to the bottom of the always-visible icon strip: collapses and expands the buddy list
+      // beside it (single-window docked mode only). Styled as an icon strip tile so it reads as part of
+      // the sidebar, not floating header chrome.
+      Gtk.Box {
+        orientation: vertical;
+        margin-start: 6;
+        margin-end: 6;
+        margin-bottom: 8;
+
+        styles ["spaces-rail"]
+
+        Gtk.ToggleButton sidebar_toggle {
+          visible: false;
+          icon-name: "sidebar-show-symbolic";
+          tooltip-text: _("Collapse list");
+
+          accessibility {
+            label: _("Collapse list");
+          }
+
+          styles ["flat", "rail-fold"]
+        }
+      }
+    }
+
+    Gtk.Separator icon_strip_separator {}
+
+    // Main column: a contiguous stack of flush strips (identity, find/sort, then the buddy-list
+    // surface).
+    Gtk.Box roster_list {
+      orientation: vertical;
+      spacing: 0;
+      hexpand: true;
+
+      styles ["roster-column"]
+
+      // Signed-in user: avatar, display name and status (user ID), the self header at the top of
+      // the buddy list: your display picture with a presence orb, your name, a presence control and
+      // an editable personal message. The header is the draggable top of the sidebar beside a
+      // docked conversation.
+      Gtk.WindowHandle {
+        Gtk.Box identity_card {
+          orientation: vertical;
+
+          styles ["identity-card"]
+
+          // The avatar, the name, the actions and the menu on one line. A narrow column puts the
+          // actions on a second line (`roster/header_layout.rs`).
+          $BreveHeaderRow identity_row {
+            // Window buttons at the start, while the header is the top of the sidebar
+            // (`window/chrome.rs`).
+            Gtk.WindowControls header_start_controls {
+              side: start;
+              visible: false;
+            }
+
+            // The avatar is the way to your own name and picture.
+            Gtk.Button {
+              valign: center;
+              action-name: "app.account";
+              tooltip-text: _("Edit your name and picture");
+
+              accessibility {
+                label: _("Edit your name and picture");
+              }
+
+              styles ["flat", "circular", "identity-avatar"]
+
+              Gtk.Overlay {
+                valign: center;
+
+                Adw.Avatar identity_avatar {
+                  size: 48;
+                  show-initials: true;
+                }
+
+                // The orb of your own state. Each sliding-sync request sends a `set_presence`
+                // value, and the pill below chooses it. A conversation row still has no orb,
+                // because the app asks for nobody else's presence.
+                [overlay]
+                Gtk.Box presence_orb {
+                  halign: end;
+                  valign: end;
+                  margin-end: 1;
+                  margin-bottom: 1;
+
+                  styles ["presence", "online", "self-orb"]
+                }
+              }
+            }
+
+            Gtk.Box {
+              orientation: vertical;
+              valign: center;
+              hexpand: true;
+
+              // The date of today above the name ("Friday, October 16"), set as the buddy list
+              // loads. Hidden until the date is set.
+              Gtk.Label day_label {
+                xalign: 0;
+                visible: false;
+                styles ["dimmed", "caption", "identity-day"]
+              }
+
+              Gtk.Label identity_name {
+                xalign: 0;
+                hexpand: true;
+                ellipsize: end;
+                // A width floor so the action cluster can't squeeze the name to nothing; past this
+                // it ellipsizes instead of vanishing. Four characters, because six widened the
+                // column at twice the text size.
+                width-chars: 4;
+                styles ["heading", "identity-name"]
+              }
+
+              // The pill publishes classic presence: every sync request sends a state, so the
+              // user chooses which one.
+              Gtk.MenuButton presence_button {
+                halign: start;
+                tooltip-text: _("Set your state: available, away or hidden");
+
+                // The label is a child of ours so it can ellipsize. A menu button's own `label`
+                // measures the whole word, and that minimum pushed the icon strip beside it out of
+                // place.
+                Gtk.Label presence_label {
+                  label: _("Available");
+                  ellipsize: end;
+                  width-chars: 3;
+                  xalign: 0;
+                }
+
+                styles ["flat", "presence-pill"]
+              }
+
+            }
+
+            // The roster's actions live here beside the identity, not duplicated in the icon strip foot
+            // or the find bar: search messages, all threads, a new conversation, and settings.
+            Gtk.Box {
+              valign: center;
+              styles ["header-actions"]
+
+              Gtk.Button {
+                icon-name: "system-search-symbolic";
+                action-name: "app.search";
+                tooltip-text: _("Search messages");
+
+                accessibility {
+                  label: _("Search messages");
+                }
+
+                styles ["flat", "action-search"]
+              }
+
+              Gtk.Button {
+                icon-name: "breve-threads-symbolic";
+                action-name: "app.all-threads";
+                tooltip-text: _("All threads");
+
+                accessibility {
+                  label: _("All threads");
+                }
+
+                styles ["flat"]
+              }
+
+              Gtk.Button mentions_button {
+                child: Gtk.Label {
+                  label: "@";
+                };
+
+                action-name: "app.mentions";
+                tooltip-text: _("Recent mentions");
+
+                accessibility {
+                  label: _("Recent mentions");
+                }
+
+                styles ["flat", "image-button", "mentions-button", "action-mentions", "at-glyph"]
+              }
+
+              Gtk.MenuButton compose_button {
+                icon-name: "list-add-symbolic";
+                menu-model: compose_menu;
+                tooltip-text: _("New conversation");
+
+                accessibility {
+                  label: _("New conversation");
+                }
+
+                styles ["flat", "action-new"]
+              }
+
+              // Requests to join, in both directions. Also in the main menu. The count is of
+              // requests waiting for your answer.
+              Gtk.Button requests_button {
+                action-name: "app.requests";
+                tooltip-text: _("Requests");
+
+                accessibility {
+                  label: _("Requests");
+                }
+
+                styles ["flat", "image-button", "action-requests"]
+
+                child: Gtk.Box {
+                  spacing: 4;
+
+                  Gtk.Image {
+                    icon-name: "breve-requests-symbolic";
+                  }
+
+                  Gtk.Label requests_count {
+                    visible: false;
+                    valign: center;
+
+                    styles ["numeric", "requests-count"]
+                  }
+                };
+              }
+            }
+
+            // The main menu, while the header is the top of the sidebar.
+            Adw.Bin header_menu_slot {
+              visible: false;
+              valign: center;
+            }
+          }
+
+          // The status line and its emoji publish `m.status` (MSC4426), which is a profile field
+          // and works where presence is off. Both hide on a homeserver that doesn't accept profile
+          // fields. The line has its own row: in the name's column it set the minimum width of the
+          // whole buddy list.
+          Gtk.Box status_box {
+            visible: false;
+            spacing: 2;
+            // Under the name: the avatar is 48 wide, and the row spaces it by 11.
+            margin-start: 59;
+
+            Gtk.MenuButton status_emoji_button {
+              can-shrink: true;
+              tooltip-text: _("Choose an emoji for your status");
+              label: "🙂";
+
+              accessibility {
+                label: _("Status emoji");
+              }
+
+              styles ["flat", "status-emoji"]
+            }
+
+            Gtk.Entry personal_message {
+              hexpand: true;
+              input-hints: spellcheck | word_completion | uppercase_sentences;
+              width-chars: 6;
+              placeholder-text: _("Set a status message…");
+              xalign: 0;
+
+              accessibility {
+                label: _("Status message");
+              }
+
+              styles ["flat", "personal-message"]
+            }
+          }
+        }
+      }
+
+      // A row over the list for a session that can't read encrypted history yet (secrets
+      // missing). Its button asks for the recovery key, or opens Encryption. See `identity.rs`.
+      $BreveNotice recovery_note {
+        styles ["notice-card"]
+      }
+
+      // Find-as-you-type filter and the section sort order. The compose, search and threads actions
+      // live in the identity header above.
+      Gtk.Box search_bar {
+        spacing: 4;
+
+        styles ["search-bar"]
+
+        Gtk.SearchEntry search_entry {
+          hexpand: true;
+          valign: center;
+          placeholder-text: _("Search conversations");
+
+          accessibility {
+            label: _("Search conversations");
+          }
+        }
+
+        Gtk.DropDown sort_dropdown {
+          valign: center;
+          tooltip-text: _("Sort order");
+          model: Gtk.StringList {
+            strings [_("Activity"), _("Name")]
+          };
+
+          accessibility {
+            label: _("Sort order");
+          }
+        }
+
+      }
+
+      // The selected space above its rooms: avatar, name and counts. Opens the space's page. Code
+      // sets the name to the space's name (`roster/spaces.rs`).
+      Gtk.Button space_details_button {
+        visible: false;
+        tooltip-text: _("Open this space's page");
+
+        // Code replaces it with the space's name.
+        accessibility {
+          label: _("Space");
+        }
+
+        child: Gtk.Box {
+          spacing: 9;
+
+          Adw.Avatar space_heading_avatar {
+            show-initials: true;
+            valign: center;
+          }
+
+          Gtk.Box {
+            orientation: vertical;
+            valign: center;
+            hexpand: true;
+
+            Gtk.Label space_heading_name {
+              xalign: 0;
+              ellipsize: end;
+              styles ["heading"]
+            }
+
+            Gtk.Label space_heading_stats {
+              visible: false;
+              xalign: 0;
+              ellipsize: end;
+              styles ["dimmed", "caption", "numeric"]
+            }
+          }
+
+          Gtk.Image {
+            valign: center;
+            icon-name: "go-next-symbolic";
+            styles ["dimmed"]
+          }
+        };
+
+        styles ["flat", "space-heading"]
+      }
+
+      // The unread button: compact and low-emphasis, shown only while something is unread. Its
+      // label states what it will do: jump to the rooms waiting on you, mentions first. Wrapped in
+      // a revealer so it slides in and out rather than popping.
+      Gtk.Revealer catch_up_revealer {
+        reveal-child: false;
+
+        Gtk.Button catch_up_button {
+          halign: start;
+
+          child: Adw.ButtonContent catch_up_content {
+            icon-name: "go-jump-symbolic";
+            label: _("Open Next Unread");
+            // The label grows with the unread count ("Open Next Unread · 12 conversations").
+            // Without shrinking, that width becomes the revealer's minimum and a narrow (or
+            // collapsing) roster pane can't allocate it: GTK warns on every measure.
+            can-shrink: true;
+          };
+
+          styles ["flat", "catch-up-compact"]
+        }
+      }
+
+      // When searching, offers to find a person by that term (Matrix user directory) and start a
+      // DM. Shown only while there is a search term.
+      Gtk.Revealer user_search_revealer {
+        reveal-child: false;
+
+        Gtk.Button user_search_button {
+          margin-start: 8;
+          margin-end: 8;
+          margin-top: 2;
+          margin-bottom: 4;
+
+          child: Adw.ButtonContent user_search_content {
+            icon-name: "contact-new-symbolic";
+            label: _("Find People");
+            // The label holds the search term ("Find people matching “…”"), so without shrinking
+            // it sets the revealer's minimum width and a narrow (or collapsing) roster pane can't
+            // allocate it: GTK warns on every measure while you type.
+            can-shrink: true;
+          };
+
+          styles ["flat"]
+        }
+      }
+
+      // When a quick filter or search leaves nothing to show, say so instead of presenting a void.
+      Gtk.Label empty_line {
+        visible: false;
+        xalign: 0;
+        margin-top: 12;
+        margin-start: 8;
+        label: _("No conversations in this list.");
+
+        styles ["dimmed", "empty-line"]
+      }
+
+      // Shown while the room list is loading, so an account that has rooms isn't greeted as a new
+      // one.
+      Adw.StatusPage loading_page {
+        visible: false;
+        vexpand: true;
+        title: _("Loading your conversations…");
+
+        styles ["compact"]
+
+        child: Adw.Spinner {
+          width-request: 32;
+          height-request: 32;
+          halign: center;
+        };
+      }
+
+      // First-run welcome: a signed-in account with no conversations yet gets an actionable
+      // starting point rather than a bare dim line. The buttons trigger the existing `app.*`
+      // actions.
+      Adw.StatusPage first_run_page {
+        visible: false;
+        vexpand: true;
+        icon-name: "chat-message-new-symbolic";
+        title: _("No Conversations");
+        description: _("Start a conversation or browse public rooms.");
+
+        styles ["compact", "breve-welcome"]
+
+        child: Gtk.Box {
+          orientation: vertical;
+          spacing: 8;
+          halign: center;
+
+          Gtk.Button {
+            // A long name wraps at a large text size.
+            child: Gtk.Label {
+              label: _("New Direct Message…");
+              wrap: true;
+              justify: center;
+            };
+            action-name: "app.new-dm";
+            halign: center;
+
+            styles ["pill", "suggested-action"]
+          }
+
+          Gtk.Button {
+            // A long name wraps at a large text size.
+            child: Gtk.Label {
+              label: _("Join a Room…");
+              wrap: true;
+              justify: center;
+            };
+            action-name: "app.join-room";
+            halign: center;
+
+            styles ["pill"]
+          }
+
+          Gtk.Button {
+            // A long name wraps at a large text size.
+            child: Gtk.Label {
+              label: _("New Room…");
+              wrap: true;
+              justify: center;
+            };
+            action-name: "app.new-room";
+            halign: center;
+
+            styles ["pill"]
+          }
+        };
+      }
+
+      // A sync that didn't start leaves the list empty. That isn't an account with no
+      // conversations, so it has a page of its own.
+      Adw.StatusPage sync_failed_page {
+        visible: false;
+        vexpand: true;
+        icon-name: "dialog-warning-symbolic";
+        title: _("Couldn't Load Conversations");
+        description: _("Breve couldn't load your conversations from the homeserver.");
+
+        styles ["compact"]
+
+        child: Gtk.Button {
+          label: _("Try Again");
+          action-name: "app.reconnect";
+          halign: center;
+
+          styles ["pill", "suggested-action"]
+        };
+      }
+
+      // Open conversations. Shown only when the buddy list *is* the room switcher
+      // (`chat-navigation=roster`, no tab strip): then it's the only list of what you have open.
+      // Pinned above the scrolling list (it is a switcher, not part of the roster) and outside
+      // `content_stack` so every layout has it. Ignores the space, search and quick filters. See
+      // `Roster::open_model`.
+      Gtk.Box open_section {
+        visible: false;
+        orientation: vertical;
+        spacing: 6;
+        margin-start: 4;
+        margin-end: 4;
+        margin-bottom: 6;
+
+        Gtk.Label {
+          label: _("Open");
+          xalign: 0;
+          styles ["roster-section", "breve-ink"]
+        }
+
+        // A scroller, so each open conversation doesn't raise the window's minimum height. It grows
+        // to about five rows.
+        Gtk.ScrolledWindow {
+          hscrollbar-policy: never;
+          propagate-natural-height: true;
+          max-content-height: 200;
+
+          Gtk.ListView open_list {
+            styles ["navigation-sidebar", "room-list"]
+          }
+        }
+      }
+
+      // The list of rooms. The page of a space shows in the pane or its own window
+      // (`roster/space_home.rs`).
+      Gtk.Stack content_stack {
+        styles ["focus-region"]
+
+        vexpand: true;
+        transition-type: crossfade;
+        // Measure the page on screen, not the widest of them all, or a wide hidden page sets the
+        // floor of the buddy-list column and the names stage can't narrow to the names.
+        hhomogeneous: false;
+
+        Gtk.StackPage {
+          name: "rooms";
+
+          // Every layout puts its model on `unified_list`, the *direct* child: a `GtkListView`
+          // binds rows only as the child of its scrolled window. In a box it binds about 200 rows,
+          // and the rooms after them stay blank. See `src/roster/grouped.rs`.
+          child: Gtk.ScrolledWindow list_scroller {
+            hscrollbar-policy: never;
+
+            styles ["roster-list"]
+
+            Gtk.ListView unified_list {
+              styles ["navigation-sidebar", "room-list"]
+            }
+          };
+        }
+      }
+    }
+  }
+}

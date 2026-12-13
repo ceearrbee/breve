@@ -1,0 +1,83 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// The quick switcher (Ctrl+K): a search field over the conversations, invitations and spaces,
+// with the most recently opened room first. `src/dialogs/quick_switcher.rs` fills the list.
+template $QuickSwitcher: Adw.Dialog {
+  title: _("Switch Conversation");
+  content-width: 420;
+  content-height: 480;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Gtk.Box {
+      orientation: vertical;
+
+      Gtk.SearchEntry search {
+        placeholder-text: _("Jump to a conversation, or type an address…");
+
+        accessibility {
+          label: _("Find a conversation");
+        }
+
+        margin-top: 8;
+        margin-bottom: 8;
+        margin-start: 8;
+        margin-end: 8;
+      }
+
+      Gtk.ScrolledWindow {
+        hscrollbar-policy: never;
+        vexpand: true;
+
+        Gtk.ListBox list {
+          selection-mode: single;
+
+          styles [
+            "navigation-sidebar",
+          ]
+        }
+      }
+
+      // Below the rooms, while the field has text: a search of all rooms' messages for that text
+      // (app.search-for).
+      Gtk.ListBox search_all {
+        visible: false;
+        selection-mode: none;
+        margin-start: 8;
+        margin-end: 8;
+        margin-bottom: 8;
+
+        styles [
+          "boxed-list",
+        ]
+
+        // A typed `#alias:server` or `@user:server` opens the room or the direct message.
+        Adw.ActionRow open_id_row {
+          visible: false;
+          activatable: true;
+
+          [prefix]
+          Gtk.Image {
+            icon-name: "go-next-symbolic";
+          }
+        }
+
+        Adw.ActionRow search_all_row {
+          activatable: true;
+          title: _("Search messages");
+
+          [prefix]
+          Gtk.Image {
+            icon-name: "system-search-symbolic";
+          }
+        }
+      }
+    };
+  };
+}

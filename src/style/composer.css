@@ -1,0 +1,307 @@
+/* SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* The typing line, in the status bar. `.stopped` fades it before it hides. */
+.typing-bar {
+  transition: opacity 300ms ease-in;
+}
+
+.typing-bar.stopped {
+  opacity: 0;
+}
+
+/* A typist name is a frameless control in the bar, at the dim level of the words around it. */
+.typing-name {
+  min-height: 0;
+  min-width: 0;
+  padding: 0 calc(2px * var(--breve-scale, 1));
+  background: none;
+  box-shadow: none;
+  opacity: var(--dim-opacity);
+}
+
+.typing-name:hover,
+.typing-name:focus-visible {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+/* Three dots that bounce in sequence while a person types. */
+.typing-dot {
+  min-width: calc(5px * var(--breve-scale, 1));
+  min-height: calc(5px * var(--breve-scale, 1));
+  border-radius: 9999px;
+  background-color: alpha(@breve_fill, 0.7);
+  /* GTK steps the whole cycle: three opacity levels, one lit. The window redraws only at a step. */
+  animation: typing-bounce 1.3s infinite steps(3, end);
+}
+
+.typing-dot:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.typing-dot:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+@keyframes typing-bounce {
+  0% {
+    opacity: 0.3;
+  }
+
+  35% {
+    opacity: 1;
+  }
+
+  70% {
+    opacity: 0.3;
+  }
+
+  100% {
+    opacity: 0.3;
+  }
+}
+
+.composer {
+  padding: calc(6px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1)) 0 calc(8px * var(--breve-scale, 1));
+}
+
+/* One box: attach, the text, emoji, format and send. */
+.composer-box {
+  padding: 0.2em;
+  border-radius: 9px;
+  background-color: alpha(currentColor, 0.08);
+}
+
+.composer-box entry {
+  outline-color: transparent;
+}
+
+/* The entry hides its own ring, so the box takes one as firm: 2px of the ink. */
+.composer-box.focused {
+  box-shadow: inset 0 0 0 2px @breve_ink;
+}
+
+/* In em, so the room zoom applies: a 1.2em line and two 0.5em insets equal a 2.2em button. */
+.composer-box > button,
+.composer-box > menubutton > button {
+  min-width: 2.2em;
+  min-height: 2.2em;
+  padding: 0;
+  border-radius: 9px;
+  -gtk-icon-size: 1.1em;
+}
+
+/* The recording bar takes the place of the box, at the height of its buttons. */
+.voice-bar {
+  min-height: 2.2em;
+}
+
+.voice-bar > button {
+  min-width: 2.2em;
+  min-height: 2.2em;
+  padding: 0;
+  border-radius: 9px;
+}
+
+.voice-dot {
+  color: @error_color;
+}
+
+/* Text inset, as the placeholder. A length sets the line in every avatar, a factor does not. */
+.composer-input {
+  background: none;
+  padding: 0;
+}
+
+.composer-input textview {
+  padding: 0.5em 0.55em;
+  line-height: 1.2em;
+}
+
+/* The completion list sits inside the text view, so composer and skin rules reach it. It takes the
+   popover colors, and its rows draw no fill of their own. */
+popover.completion-popover > contents {
+  background-color: @popover_bg_color;
+  color: @popover_fg_color;
+}
+
+popover.completion-popover button:not(.completion-selected) {
+  color: inherit;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+
+popover.completion-popover button:hover:not(.completion-selected) {
+  background-color: alpha(currentColor, 0.07);
+}
+
+/* Status bar: fixed height, in em for the room zoom. */
+.composer-status {
+  min-height: max(calc(26px * var(--breve-scale, 1)), 1.5em);
+  padding: 0 0 calc(2px * var(--breve-scale, 1)) calc(4px * var(--breve-scale, 1));
+  font-size: 0.88em;
+}
+
+/* Typing names: 24px targets. */
+.composer-status button {
+  min-width: calc(24px * var(--breve-scale, 1));
+  min-height: calc(24px * var(--breve-scale, 1));
+  padding: 0 calc(4px * var(--breve-scale, 1));
+  border-radius: 9px;
+  font-weight: 400;
+}
+
+/* GtkSourceView paints a fill and an ink from its scheme. The field shows through, with our ink. */
+.composer-input textview,
+.composer-input textview text {
+  background-color: transparent;
+  background-image: none;
+  color: @view_fg_color;
+  caret-color: @view_fg_color;
+}
+
+/* Composer buttons: a spring on hover and on press. */
+.composer-box > button,
+.composer-box > menubutton > button {
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.composer-box > menubutton:hover > button {
+  transform: scale(1.12);
+}
+
+.composer-box > button:active,
+.composer-box > menubutton > button:active {
+  transform: scale(0.92);
+}
+
+/* The New messages notice over the composer: an accent pill. */
+.new-activity {
+  background-color: @breve_fill;
+  color: @breve_fill_fg;
+  font-weight: 700;
+  box-shadow: 0 1px 4px alpha(black, 0.3);
+}
+
+/* Placeholder at the text inset, on the line of the text. */
+.composer-placeholder {
+  margin: 0.5em 0.55em;
+  line-height: 1.2em;
+  opacity: var(--dim-opacity);
+}
+
+/* The avatars of the receipt readers overlap, each with a ring in the color of the view. */
+.receipt-avatar {
+  border: 1px solid @view_bg_color;
+}
+
+.receipt-avatar:not(:first-child) {
+  margin-left: calc(-4px * var(--breve-scale, 1));
+}
+
+/*
+ * The +N where more people read than the avatars show: a badge the size of an avatar, which
+ * overlaps as an avatar does, so the column keeps its width. A click shows the other readers.
+ */
+.receipt-overflow {
+  margin-left: calc(-4px * var(--breve-scale, 1));
+}
+
+.receipt-avatar:not(:first-child):dir(rtl),
+.receipt-overflow:dir(rtl) {
+  margin-left: 0;
+  margin-right: calc(-4px * var(--breve-scale, 1));
+}
+
+.receipt-overflow > button {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: 9999px;
+  background-color: alpha(currentColor, 0.15);
+  font-size: 0.6em;
+  font-weight: 700;
+}
+
+/* A new message rises into place with a small overshoot, once and never on a recycle. */
+@keyframes message-arrive {
+  0% {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.message-row.just-arrived .msg-body,
+.message-row.just-arrived .poll {
+  animation: message-arrive 200ms ease-out;
+}
+
+/* Catch-up: a small accent pill, not a full-width bar. */
+.catch-up-compact {
+  color: @breve_ink;
+  font-weight: 700;
+  border-radius: 9px;
+  padding: calc(2px * var(--breve-scale, 1)) calc(10px * var(--breve-scale, 1));
+  margin: calc(3px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1));
+  background-color: alpha(@breve_fill, 0.10);
+}
+
+/* Member menu: at the secondary level until its row is hovered or focused. */
+.member-menu {
+  opacity: var(--faint-opacity);
+}
+
+row:hover .member-menu,
+row:focus-within .member-menu,
+.member-menu:checked {
+  opacity: 1;
+}
+
+/* Side panel of a room: the view surface, as the timeline. */
+.room-side-split > .sidebar-pane {
+  background-color: @view_bg_color;
+  color: @view_fg_color;
+}
+
+/* Space heading: the selected space over its rooms. */
+.space-heading {
+  margin: 0 calc(8px * var(--breve-scale, 1)) calc(6px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1));
+  padding: calc(6px * var(--breve-scale, 1));
+  font-weight: 400;
+}
+
+/* Mentions bell: a soft accent glow while unseen mentions wait in the timeline. */
+/* "@" at the weight of a symbolic icon. */
+button.at-glyph {
+  font-weight: 700;
+  font-size: 1.15em;
+}
+
+.mentions-button.has-mentions {
+  color: @breve_ink;
+  background-color: alpha(@breve_fill, 0.15);
+}
+
+/* The empty line: shown after a filter or a search leaves nothing. */
+.empty-line {
+  font-size: 0.86em;
+  opacity: var(--dim-opacity);
+}
+
+/* A receipt reader past the seen-by avatars: the avatar, the name and the account. */
+.readers-popover .reader-row {
+  padding: 4px 8px;
+  border-radius: 9px;
+}

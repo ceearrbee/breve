@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+[D-BUS Service]
+Name=@app_id@
+Exec=@bindir@/breve --gapplication-service

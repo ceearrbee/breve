@@ -36,14 +36,14 @@
     open.</p>
 
     <p>A thread icon before the preview means the latest message is inside a
-    thread rather than the main timeline; rooms with threads show an arrow you
+    thread rather than the main timeline. Rooms with threads show an arrow you
     can click to expand them. Timestamps sit on the first line, with mute icons
     and unread counts below them (or on the single line when there are no new
     messages).</p>
 
     <p>Three dots after the name mean someone is typing (or small dots over the
-    picture when collapsed to pictures only; animation stops if reduced motion
-    is enabled). Rooms use rounded squares and people use round pictures. Direct
+    picture when collapsed to pictures only). The dots stop moving when reduced
+    motion is on. Rooms use rounded squares and people use round pictures. Direct
     messages show the person's status line, a phone icon if they're in a call, or
     a headset icon for active room calls. Your own latest messages start with
     <gui>You</gui>, and <gui>Draft</gui> marks unsent text (see
@@ -105,18 +105,17 @@
     </terms>
 
     <p>Below those filters, each space has its own icon. Selecting a space shows
-    only its rooms, with a header displaying its room and member counts; click
+    only its rooms, with a header displaying its room and member counts. Click
     that header to open the space's page (see
     <link xref="rooms-spaces-threads#spaces"/>). Rooms inside a space also show
     the space name at the end of their row.</p>
 
-    <p>Your spaces act as a single <key>Tab</key> stop; use <key>Up</key>,
+    <p>Your spaces act as a single <key>Tab</key> stop. Use <key>Up</key>,
     <key>Down</key>, <key>Home</key>, and <key>End</key> to move between them.
     Right-click any space icon for <gui>Space Settings</gui>, <gui>Mark All as
     Read</gui> (for rooms and sub-spaces, leaving direct messages untouched),
     <gui>Pin to Top</gui>, <gui>Move Up</gui>, <gui>Move Down</gui> (which turns
-    on <gui>Edit Spaces</gui> so you can drag them too), <gui>Notifications for
-    Its Rooms</gui> (<gui>Account Default</gui>, <gui>All Messages</gui>,
+    on <gui>Edit Spaces</gui> so you can drag them too), <gui>Room Notifications</gui> (<gui>Account Default</gui>, <gui>All Messages</gui>,
     <gui>Mentions and Keywords</gui>, or <gui>Mute</gui>), or <gui>Leave
     Space…</gui>.</p>
   </section>
@@ -145,7 +144,7 @@
 
   <section id="you">
     <title>Your name, picture, and state</title>
-    <p>Your picture and name sit at the top of the buddy list; click them to
+    <p>Your picture and name sit at the top of the buddy list. Click them to
     update what others see.</p>
 
     <p>The <gui>Available</gui> button switches your state between available,

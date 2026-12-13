@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!--
+SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+What of the metainfo is for translation: the texts of the software store.
+The release notes are not: CHANGELOG.md is their source, and it is a log.
+-->
+<its:rules xmlns:its="http://www.w3.org/2005/11/its"
+           xmlns:m="https://specifications.freedesktop.org/metainfo/1.0"
+           version="2.0">
+  <its:translateRule selector="/m:component" translate="no"/>
+  <its:translateRule selector="/m:component/m:name |
+                               /m:component/m:summary |
+                               /m:component/m:description |
+                               /m:component/m:developer/m:name |
+                               /m:component/m:developer_name |
+                               /m:component/m:keywords/m:keyword |
+                               /m:component/m:screenshots/m:screenshot/m:caption"
+                     translate="yes"/>
+  <its:withinTextRule withinText="yes"
+                      selector="/m:component//m:description//m:em |
+                                /m:component//m:description//m:code"/>
+</its:rules>

@@ -1,0 +1,564 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// Per-room settings, opened from a chat window's header. It has the Settings shape (a 960-wide
+// window with a sidebar of pages), so the two read as one product. See
+// `src/dialogs/sidebar_window.rs`, which builds the rows from the pages and gives the same shell to
+// the surfaces that have no markup of their own.
+//
+// The Permissions page shows once the room is known, and the Moderation page where the power levels
+// let you ban. A hidden page has no sidebar row.
+template $RoomSettingsWindow: Adw.Window {
+  title: _("Room Settings");
+  default-width: 960;
+  default-height: 720;
+
+  Adw.Breakpoint {
+    condition ("max-width: 700sp")
+
+    setters {
+      split.collapsed: true;
+    }
+  }
+
+  // Two buttons side by side need more width than the window has at larger text sizes, so each pair
+  // stacks.
+  Adw.Breakpoint {
+    condition ("max-width: 400sp")
+
+    setters {
+      split.collapsed: true;
+      avatar_buttons.orientation: vertical;
+      my_avatar_buttons.orientation: vertical;
+    }
+  }
+
+  content: Adw.ToastOverlay toasts {
+    child: Adw.NavigationSplitView split {
+      sidebar-width-fraction: 0.22;
+      min-sidebar-width: 180;
+      max-sidebar-width: 260;
+
+      sidebar: Adw.NavigationPage {
+        title: _("Room Settings");
+
+        child: Adw.ToolbarView {
+          [top]
+          Adw.HeaderBar {
+            // Runs the walk of this window again. See `onboarding::walks`.
+            [end]
+            Gtk.Button walk_button {
+              icon-name: "dialog-question-symbolic";
+              tooltip-text: _("Show me around");
+
+              accessibility {
+                label: _("Window guide");
+              }
+            }
+          }
+
+          // A search over the rows of every page (dialogs/sidebar_search.rs).
+          [top]
+          Gtk.SearchEntry settings_search {
+            placeholder-text: _("Search Room Settings");
+            margin-start: 8;
+            margin-end: 8;
+            margin-bottom: 6;
+
+            accessibility {
+              label: _("Search Room Settings");
+            }
+          }
+
+          content: Gtk.ScrolledWindow {
+            hscrollbar-policy: never;
+
+            Gtk.Box {
+              orientation: vertical;
+
+              Gtk.ListBox sidebar_list {
+                selection-mode: single;
+
+                styles ["navigation-sidebar"]
+              }
+
+              Gtk.ListBox search_results {
+                visible: false;
+                selection-mode: none;
+
+                styles ["navigation-sidebar"]
+              }
+
+              Gtk.Label search_empty {
+                visible: false;
+                wrap: true;
+                margin-top: 12;
+                margin-start: 12;
+                margin-end: 12;
+                label: _("No settings match your search");
+
+                styles ["dimmed"]
+              }
+            }
+          };
+        };
+      };
+
+      content: Adw.NavigationPage content_page {
+        title: _("General");
+
+        child: Adw.ToolbarView {
+          [top]
+          Adw.HeaderBar {}
+
+          content: Adw.ViewStack stack {
+        // A test in `room_settings/pages.rs` holds the order of the pages.
+        Adw.ViewStackPage {
+          title: _("General");
+          icon-name: "dialog-information-symbolic";
+
+          // `room_page.rs` adds the state line at the head and fills the rows.
+          child: Adw.PreferencesPage room_page {
+
+          Adw.PreferencesGroup {
+            Gtk.Box {
+              orientation: vertical;
+              spacing: 10;
+              halign: center;
+              margin-top: 8;
+              margin-bottom: 8;
+
+              Adw.Avatar avatar {
+                show-initials: true;
+              }
+
+              // Hidden if the power levels don't allow a new picture.
+              Gtk.Box avatar_buttons {
+                spacing: 8;
+                halign: center;
+
+                Gtk.Button change_avatar_button {
+                  visible: false;
+                  label: _("Change Picture…");
+                  styles ["pill"]
+                }
+
+                // Shows only for a room with a picture.
+                Gtk.Button remove_avatar_button {
+                  visible: false;
+                  label: _("Remove Picture");
+                  styles ["pill"]
+                }
+              }
+            }
+          }
+
+          // Each field has an entry row and a text row. Only one of the two shows, depending on the
+          // power levels.
+          Adw.PreferencesGroup name_group {
+            title: _("Name and topic");
+            description: _("The address is public, like #team:example.org. Change it on the Access and Moderation page.");
+
+            Adw.EntryRow name_row {
+              title: _("Name");
+              show-apply-button: true;
+            }
+
+            Adw.ActionRow name_text {
+              visible: false;
+              title: _("Name");
+              use-markup: false;
+              subtitle-selectable: true;
+              styles ["property"]
+            }
+
+            Adw.EntryRow topic_row {
+              title: _("Topic");
+              input-hints: spellcheck | word_completion | uppercase_sentences;
+              show-apply-button: true;
+            }
+
+            Adw.ActionRow topic_text {
+              visible: false;
+              title: _("Topic");
+              use-markup: false;
+              subtitle-lines: 0;
+              subtitle-selectable: true;
+              styles ["property"]
+            }
+
+            Adw.ActionRow main_alias_text {
+              title: _("Address");
+              use-markup: false;
+              subtitle-selectable: true;
+              styles ["property"]
+            }
+          }
+
+          // The spaces of the room, the main one first. See `room_settings/spaces.rs`.
+          Adw.PreferencesGroup spaces_group {
+            visible: false;
+            title: _("Spaces");
+          }
+
+          // A space only: its place in the buddy list (the room tags).
+          Adw.PreferencesGroup place_group {
+            visible: false;
+            title: _("Place in the buddy list");
+
+            Adw.SwitchRow favourite_row {
+              title: _("Favorite");
+            }
+
+            Adw.SwitchRow low_priority_row {
+              title: _("Low priority");
+            }
+          }
+
+          Adw.PreferencesGroup about_group {
+            title: _("About this room");
+
+            Adw.ActionRow members_row {
+              title: _("Members");
+              styles ["property"]
+            }
+
+            // This room only; the sheet before a join sets it (room_settings/spaces.rs).
+            Adw.SwitchRow receipts_row {
+              title: _("Send read receipts");
+              subtitle: _("When off, your read receipts in this room stay private.");
+            }
+
+            // The networks that bridge this room (MSC2346). See `room_page.rs`.
+            Adw.ActionRow bridges_row {
+              visible: false;
+              title: _("Bridges");
+              use-markup: false;
+              subtitle-lines: 0;
+              styles ["property"]
+            }
+
+            // The switch is only on the Access page. This row says so and links there.
+            Adw.ActionRow encryption_row {
+              title: _("Encryption");
+              activatable: true;
+              styles ["property"]
+
+              [suffix]
+              Gtk.Label {
+                label: _("Access");
+                styles ["dimmed"]
+              }
+
+              [suffix]
+              Gtk.Image {
+                icon-name: "go-next-symbolic";
+              }
+            }
+
+            // What the homeserver retains (MSC1763). Hidden if it states no policy, or doesn't
+            // answer the question at all.
+            Adw.ActionRow retention_row {
+              visible: false;
+              title: _("Messages on the homeserver");
+              subtitle-lines: 0;
+              styles ["property"]
+            }
+
+            // A room ID can contain `<` and `&`: the subtitle is text, not markup.
+            Adw.ActionRow room_id_row {
+              title: _("Room ID");
+              use-markup: false;
+              subtitle-selectable: true;
+              styles ["property"]
+            }
+
+            // Shown for a room that continues an upgraded one. See earlier.rs.
+            Adw.ActionRow earlier_row {
+              visible: false;
+              title: _("Previous room");
+              subtitle: _("This room replaced an older room version");
+              activatable-widget: earlier_button;
+
+              [suffix]
+              Gtk.Button earlier_button {
+                valign: center;
+                label: _("Open");
+                tooltip-text: _("Open the previous room and its history");
+              }
+            }
+          }
+
+          Adw.PreferencesGroup {
+            title: _("Your room profile");
+            description: _("A name and picture for this room only. Your account profile doesn't change. If you set no name here, the room shows your account name.");
+
+            Adw.EntryRow my_nick_row {
+              title: _("Display name");
+              input-purpose: name;
+              show-apply-button: true;
+              tooltip-text: _("Your display name in this room. Leave it empty to use your account name.");
+
+              accessibility {
+                description: _("Your display name in this room. Leave it empty to use your account name.");
+              }
+            }
+
+            Adw.ActionRow {
+              title: _("Picture");
+              subtitle: _("Shown next to your messages in this room only");
+
+              [suffix]
+              Gtk.Box my_avatar_buttons {
+                spacing: 6;
+                valign: center;
+
+                Gtk.Button my_avatar_change_button {
+                  label: _("Change…");
+                  valign: center;
+                  styles ["flat"]
+                }
+
+                Gtk.Button my_avatar_clear_button {
+                  label: _("Reset");
+                  valign: center;
+                  styles ["flat"]
+                }
+              }
+            }
+          }
+
+          // `profile.rs` loads and shows your power level here.
+          Adw.PreferencesGroup profile_head_group {}
+
+          Adw.PreferencesGroup caps_group {
+            title: _("Your power level");
+          }
+
+          Adw.PreferencesGroup {
+            title: _("Export, leave or report");
+
+            Adw.ActionRow export_row {
+              title: _("Export conversation…");
+              subtitle: _("Save this conversation as a web page, Markdown, text or JSON");
+              activatable: true;
+
+              [suffix]
+              Gtk.Image {
+                icon-name: "go-next-symbolic";
+              }
+            }
+
+            // Code sets the kind in the titles of the next three rows: room, space or conversation.
+            Adw.ActionRow report_row {
+              title: _("Report Room…");
+              subtitle: _("Report to your homeserver's moderators");
+              activatable: true;
+
+              [suffix]
+              Gtk.Image {
+                icon-name: "go-next-symbolic";
+              }
+            }
+
+            Adw.ActionRow leave_row {
+              title: _("Leave Room…");
+              activatable: true;
+              styles ["error"]
+
+              [suffix]
+              Gtk.Image {
+                icon-name: "go-next-symbolic";
+              }
+            }
+
+            Adw.ActionRow forget_row {
+              title: _("Forget Room…");
+              subtitle: _("Remove from your buddy list");
+              activatable: true;
+              styles ["error"]
+
+              [suffix]
+              Gtk.Image {
+                icon-name: "go-next-symbolic";
+              }
+            }
+          }
+          };
+        }
+
+        // Built in `room_settings/access.rs`: each row needs the power to write.
+        Adw.ViewStackPage {
+          title: _("Access and Moderation");
+          icon-name: "system-lock-screen-symbolic";
+
+          child: Adw.PreferencesPage access_page {
+          };
+        }
+
+        Adw.ViewStackPage {
+          title: _("Notifications");
+          icon-name: "preferences-system-notifications-symbolic";
+
+          child: Adw.PreferencesPage {
+
+          Adw.PreferencesGroup {
+            title: _("Notify me about");
+
+            Adw.ActionRow {
+              title: _("Account default");
+              subtitle: _("The choice on the Notifications page of Settings");
+              activatable-widget: notif_default;
+
+              [prefix]
+              Gtk.CheckButton notif_default {
+                valign: center;
+              }
+            }
+
+            Adw.ActionRow {
+              title: _("All messages");
+              activatable-widget: notif_all;
+
+              [prefix]
+              Gtk.CheckButton notif_all {
+                valign: center;
+                group: notif_default;
+              }
+            }
+
+            Adw.ActionRow {
+              title: _("Mentions and keywords");
+              activatable-widget: notif_mentions;
+
+              [prefix]
+              Gtk.CheckButton notif_mentions {
+                valign: center;
+                group: notif_default;
+              }
+            }
+
+            Adw.ActionRow {
+              title: _("Mute");
+              activatable-widget: notif_mute;
+
+              [prefix]
+              Gtk.CheckButton notif_mute {
+                valign: center;
+                group: notif_default;
+              }
+            }
+          }
+
+          // `room_settings/keywords.rs` adds a row for each keyword below the field.
+          Adw.PreferencesGroup room_keywords_group {
+            title: _("Keywords in this room");
+            description: _("Words that notify you in this room only. Mute silences them.");
+
+            Adw.EntryRow room_keyword_entry {
+              title: _("Add a keyword");
+              input-hints: no_spellcheck | lowercase;
+
+              [suffix]
+              Gtk.Button room_keyword_add {
+                icon-name: "list-add-symbolic";
+                valign: center;
+                tooltip-text: _("Add keyword");
+                styles ["flat"]
+
+                accessibility {
+                  label: _("Add keyword");
+                }
+              }
+            }
+          }
+
+          // Holds the cue row, which `room_settings/cue.rs` builds from the cues that a contact
+          // card provides.
+          Adw.PreferencesGroup sound_group {
+            title: _("Sound");
+            description: _("It plays only when the message sound is on in Settings. A sound set for a person takes priority. This choice stays on this device.");
+          }
+          };
+        }
+
+        Adw.ViewStackPage {
+          title: _("Look and Reading");
+          icon-name: "applications-graphics-symbolic";
+
+          // Only how the room looks on this device. The groups after the text size are built in
+          // code. See src/room_settings/appearance.rs.
+          child: Adw.PreferencesPage appearance_page {
+
+          Adw.PreferencesGroup {
+            title: _("Text size");
+
+            Adw.SpinRow text_zoom_row {
+              title: _("Text size in this room");
+              subtitle: _("Ctrl+Plus and Ctrl+Minus do this too");
+
+              adjustment: Gtk.Adjustment {
+                lower: 50;
+                upper: 200;
+                step-increment: 10;
+                page-increment: 10;
+              };
+            }
+          }
+
+
+          // The main switch and one choice per kind of room event. The rows are built in code. See
+          // `src/room_settings/event_choices.rs`.
+          Adw.PreferencesGroup event_choices_group {
+            title: _("Room events in this room");
+            description: _("Override which room events appear here. Default follows Settings › Conversations.");
+          }
+
+          // Moved here from Appearance, which holds only the look on this device.
+          Adw.PreferencesGroup {
+            title: _("Link previews");
+            description: _("Your homeserver fetches each link. Your account stores this choice, and Element reads it too. The switch on the Privacy and Network page of Settings takes priority.");
+
+            Adw.SwitchRow link_previews_row {
+              title: _("Show link previews");
+              active: true;
+            }
+          }
+
+          // Filled in code with the open timeline's room events that the timeline doesn't show.
+          // Hidden if there are none.
+          Adw.PreferencesGroup room_events_group {
+            visible: false;
+            title: _("Recent room events");
+            description: _("The room events this conversation doesn't show");
+          }
+          };
+        }
+
+        Adw.ViewStackPage {
+          title: _("People and Permissions");
+          icon-name: "system-users-symbolic";
+
+          // Shown for a room that has an SDK room. `permissions/` builds the groups and shows them
+          // as text if you can't change the power levels.
+          child: Adw.PreferencesPage permissions_page {
+          visible: false;
+
+          // The people banned from this room. Hidden if nobody is banned, or if the power levels
+          // don't let you ban.
+          Adw.PreferencesGroup banned_group {
+            visible: false;
+            title: _("Banned people");
+          }
+          };
+        }
+
+          };
+        };
+      };
+    };
+  };
+}

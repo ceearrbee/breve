@@ -1,0 +1,445 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// One timeline entry. The factory reconfigures it per item kind (message, date divider, or
+// tombstone) in `chat.rs`: see `ChatRow::configure`. Hover reveals the action bar, which is an
+// Overlay child so it never reflows the message.
+template $ChatRow: Adw.Bin {
+  styles ["message-row"]
+
+  Gtk.Overlay row_overlay {
+    child: Gtk.Box {
+      orientation: vertical;
+      spacing: 0;
+
+      // A quiet resume-time marker above a message that follows a long pause (suppressed across day
+      // dividers, which narrate the break).
+      Gtk.Label gap_before_label {
+        visible: false;
+        xalign: 0;
+        styles ["dimmed", "caption", "time-gap"]
+      }
+
+      Gtk.Label divider_label {
+        visible: false;
+        xalign: 0;
+        styles ["dimmed", "caption-heading", "date-divider"]
+      }
+
+      // Room-events run toggle: pan-end collapsed, pan-down open.
+      Gtk.Button tech_summary_button {
+        visible: false;
+        halign: start;
+        margin-top: 4;
+        margin-bottom: 4;
+        tooltip-text: _("Show room events");
+
+        // `refresh_layout` writes the count here, which is the name of the button.
+        child: Adw.ButtonContent tech_summary_content {
+          label: "";
+          icon-name: "pan-end-symbolic";
+          can-shrink: true;
+        };
+
+        styles ["flat", "tech-summary"]
+      }
+
+      // A state or membership event, or an expanded technical event. Opens the
+      // profile of the person it names.
+      Gtk.Button state_button {
+        visible: false;
+        halign: start;
+        margin-top: 1;
+        margin-bottom: 1;
+        tooltip-text: _("View profile");
+        styles ["flat", "state-line"]
+
+        child: Gtk.Box {
+          spacing: 6;
+          valign: center;
+
+          Adw.Avatar state_avatar {
+            size: 16;
+            show-initials: true;
+            valign: center;
+          }
+
+          Gtk.Label state_label {
+            wrap: true;
+            // Same reason as `body_label`: a capped measure plus an unbreakable token (a long user
+            // ID) forces a huge minimum width. This mode breaks the token.
+            wrap-mode: word_char;
+            natural-wrap-mode: none;
+            styles ["dimmed", "caption"]
+          }
+
+          // A line of the message that a pin points to.
+          Gtk.Label state_detail_label {
+            visible: false;
+            ellipsize: end;
+            max-width-chars: 48;
+            styles ["dimmed", "caption", "state-detail"]
+          }
+        };
+      }
+
+      // The message proper: a fixed avatar gutter plus the content column, so a run of consecutive
+      // messages from one sender aligns under the gutter (the avatar shows only on the run leader;
+      // grouped lines show a hover time).
+      Gtk.Box message_box {
+        visible: false;
+        spacing: 6;
+
+        // Width and avatar size come from the theme metrics (see `ChatRow::constructed`). The
+        // literals here are the GNOME fallback.
+        Gtk.Box avatar_gutter {
+          width-request: 30;
+          halign: end;
+          valign: start;
+          // Explicit, and load-bearing: hexpand propagates up from children in GTK4, so the
+          // expanding nick label below made this whole gutter stretch. With `halign: end` that
+          // shoved every message right by a different amount and the timeline came out ragged down
+          // the middle. Setting it here pins the column and confines the nick's expansion to the
+          // inside of it.
+          hexpand: false;
+
+          Adw.Avatar avatar {
+            size: 24;
+            show-initials: true;
+            valign: start;
+          }
+
+          // The grouped-run hover timestamp, and in IRC style the time half of the "HH:MM nick"
+          // column. Deliberately not `message-sender`: the time is the column's neutral scannable
+          // axis, and coloring it per sender turned every timestamp a different hue. `.gutter-time`
+          // keeps the widest short time within the gutter (`chat/tests/row_geometry.rs`).
+          Gtk.Label gutter_time {
+            visible: false;
+            valign: start;
+            xalign: 0;
+            styles ["dimmed", "caption", "numeric", "gutter-time"]
+          }
+
+          // IRC style only: the nick, right-aligned so it is against the message column, and the
+          // only half that has the sender color. Ellipsized from the start (a long nick loses
+          // its head, never the time) and capped, so one verbose nick can't widen the column:
+          // `width-request` is a minimum, not a size.
+          Gtk.Label gutter_nick {
+            visible: false;
+            valign: start;
+            xalign: 1;
+            hexpand: true;
+            ellipsize: start;
+            max-width-chars: 14;
+            styles ["caption", "gutter-time", "message-sender"]
+          }
+        }
+
+        // Warm style only: the small avatar beside the leader's name. The slot keeps its width on a
+        // continuation, so the text of a run stays in line.
+        Gtk.Box avatar_slot {
+          visible: false;
+          valign: start;
+        }
+
+        Gtk.Overlay content_overlay {
+          hexpand: true;
+
+          Gtk.Box {
+            orientation: vertical;
+            spacing: 1;
+            hexpand: true;
+
+            Gtk.Box header_box {
+              spacing: 6;
+
+              // Ellipsized, for the reason the gutter nick above states: the width of a label that
+              // can't shorten is the minimum width of the row, and a row that can't shrink holds
+              // the whole window open. `Adw.TabView` measures every page, so one member with a long
+              // display name drew the chat pane off the edge of the window. No cap goes with it: a
+              // name shows in full wherever the row has the width for it.
+              Gtk.Label sender_label {
+                xalign: 0;
+                ellipsize: end;
+                styles ["message-sender"]
+              }
+
+              // Which account of this person wrote the message, where they hold more than one.
+              // Beside the name, and only where the user asks for it: the account is on the name's
+              // tooltip in every build. A run breaks where the account changes, so a header stands
+              // over every message and none is left unattributed.
+              Gtk.Label account_label {
+                visible: false;
+                xalign: 0;
+                ellipsize: end;
+                styles ["dimmed", "caption", "account-note"]
+              }
+
+              Gtk.Label timestamp_label {
+                xalign: 0;
+                styles ["dimmed", "caption", "numeric"]
+              }
+
+            }
+
+            Gtk.Label reply_quote_label {
+              visible: false;
+              use-markup: true;
+              xalign: 0;
+              ellipsize: end;
+              margin-bottom: 1;
+              styles ["caption", "reply-quote"]
+            }
+
+            // The words the message itself quotes, in a block with a rule down its left edge: the
+            // treatment the reply quote above already has. A quote can't be marked inside the body
+            // label: Pango has no block model, so the mark could go only on the lines the *sender*
+            // broke, and a line that wrapped would lose it. The row moves the block under the body
+            // where the sender wrote the quote second (see `quote_leads`).
+            Gtk.Box quote_block {
+              visible: false;
+              orientation: vertical;
+              margin-top: 2;
+              margin-bottom: 2;
+
+              styles ["quote-block"]
+
+              Gtk.Label quote_label {
+                xalign: 0;
+                wrap: true;
+                wrap-mode: word_char;
+                natural-wrap-mode: none;
+                selectable: true;
+                use-markup: true;
+                styles ["msg-body"]
+              }
+            }
+
+            Gtk.Label body_label {
+              xalign: 0;
+              wrap: true;
+              // Break long unbroken tokens (for example URLs) instead of forcing a huge minimum
+              // width, which thrashes the ListView's layout.
+              wrap-mode: word_char;
+              // The natural width is the whole line. By default it is the narrowest width with as
+              // few lines, so a two-line message wrapped at half the column.
+              natural-wrap-mode: none;
+              selectable: true;
+              use-markup: true;
+              styles ["msg-body"]
+            }
+
+            // The row shows the first part of a long message. This button asks for the rest,
+            // because a label with thousands of lines blocks the window.
+            Gtk.Button show_full_button {
+              visible: false;
+              halign: start;
+              label: _("Show Full Message");
+              styles ["flat", "caption"]
+            }
+
+            // The "(Edited)" notice, under the body and not in `header_box`: the header is hidden
+            // on a grouped run and in IRC style. `send_status_box` is here for the same reason.
+            // Follows the body's alignment, so it stays with an own bubble on the right. The edit
+            // time is on hover.
+            Gtk.Label edited_label {
+              visible: false;
+              xalign: 0;
+              label: _("(Edited)");
+              styles ["dimmed", "caption", "edited-note"]
+            }
+
+            // A bot or the homeserver sent the message (`m.notice`). An icon and a word under the
+            // body, so the body's dimming is not the only cue. Not in `header_box`, which is hidden
+            // on a grouped run and in IRC style, where most bot notices appear. Follows the side of
+            // the body.
+            Gtk.Box notice_mark {
+              visible: false;
+              halign: start;
+              spacing: 3;
+              margin-top: 2;
+              styles ["dimmed", "caption", "notice-mark"]
+
+              Gtk.Image {
+                icon-name: "dialog-information-symbolic";
+                accessible-role: presentation;
+              }
+
+              Gtk.Label {
+                label: _("Notice");
+              }
+            }
+
+            // A message this device can't read says what to do about it, on the row: the retry on
+            // the hover bar says nothing about why.
+            Gtk.Button utd_help_button {
+              visible: false;
+              halign: start;
+              label: _("Unlock Encrypted History…");
+              action-name: "app.security";
+              tooltip-text: _("Verify this device or enter your recovery key to read these messages");
+              styles ["flat", "caption"]
+            }
+
+            // Failed-send line for your own outgoing messages: a warning glyph, the reason in
+            // words, and Retry and Delete. Built on the first failure (see
+            // `ensure_send_error_parts`) and shown only for a failed or stuck send, never during a
+            // normal send, so the row never grows and shrinks (a change of size bounces the
+            // timeline). Lives in the content column, not `header_box`, which is hidden on grouped
+            // runs where your own echoes usually appear.
+            Gtk.Box send_status_box {
+              visible: false;
+              halign: start;
+              spacing: 6;
+              margin-top: 2;
+
+              styles ["send-error"]
+            }
+
+            Gtk.FlowBox reactions_box {
+              visible: false;
+              selection-mode: none;
+              column-spacing: 4;
+              row-spacing: 4;
+              halign: start;
+              margin-top: 2;
+            }
+          }
+        }
+
+        // "Seen by": the avatars of the members whose receipt rests here, in a column of their own
+        // beside the last line of the message. The column keeps its width with no receipts
+        // (`resize_gutter`), so a new receipt moves no text, and the hover bar stays left of it.
+        Gtk.Box receipts_box {
+          halign: end;
+          valign: end;
+          spacing: 2;
+          margin-bottom: 2;
+          // Clear the overlay scrollbar, so the avatars stay hoverable.
+          margin-end: 12;
+        }
+      }
+    };
+  }
+}
+
+// The middle of the message menu: `chat/row/menu.rs` puts the hover actions before it, and the
+// moderation and Delete after it. Items activate the `row.*` actions of `ChatRow::constructed`. An
+// item that can never apply to this message hides; one that waits for the message to send is
+// grayed.
+menu row_menu {
+  // Only one of Pin and Unpin shows.
+  section {
+    item {
+      label: _("_Copy Text");
+      action: "row.copy-text";
+      accel: "<Control>c";
+    }
+
+    item {
+      label: _("_Forward…");
+      action: "row.forward";
+    }
+
+    item {
+      label: _("_Pin");
+      action: "row.pin";
+      hidden-when: "action-disabled";
+    }
+
+    item {
+      label: _("_Unpin");
+      action: "row.unpin";
+      hidden-when: "action-disabled";
+    }
+  }
+
+  // The message menu adds Moderate to this section, beside More.
+  section {
+    submenu {
+      label: _("_More");
+
+      // Only one of Save Message and Remove from Saved Messages shows.
+      section {
+        item {
+          label: _("_Quote");
+          action: "row.quote";
+        }
+
+        item {
+          label: _("Copy _Link to Message");
+          action: "row.copy-link";
+        }
+
+        item {
+          label: _("Mar_k Unread from Here");
+          action: "row.mark-unread";
+        }
+
+        item {
+          label: _("Save Messa_ge");
+          action: "row.save";
+          hidden-when: "action-disabled";
+        }
+
+        item {
+          label: _("_Remove from Saved Messages");
+          action: "row.unsave";
+          hidden-when: "action-disabled";
+        }
+      }
+
+      // The file actions show only on a message that holds a file.
+      section {
+        item {
+          label: _("Save _As…");
+          action: "row.save-media";
+          hidden-when: "action-disabled";
+          accel: "<Control>s";
+        }
+
+        item {
+          label: _("Ope_n in Another App");
+          action: "row.open-media";
+          hidden-when: "action-disabled";
+        }
+
+        item {
+          label: _("Add _to Stickers");
+          action: "row.add-sticker";
+          hidden-when: "action-disabled";
+        }
+      }
+
+      // Who Reacted shows on a message with reactions, Edit History on an edited one.
+      section {
+        item {
+          label: _("_Who Reacted…");
+          action: "row.who-reacted";
+          hidden-when: "action-disabled";
+        }
+
+        item {
+          label: _("Ed_it History");
+          action: "row.edit-history";
+          hidden-when: "action-disabled";
+        }
+
+        item {
+          label: _("_Details");
+          action: "row.details";
+          hidden-when: "action-disabled";
+        }
+
+        item {
+          label: _("_View Source");
+          action: "row.info";
+          hidden-when: "action-disabled";
+        }
+      }
+    }
+  }
+}

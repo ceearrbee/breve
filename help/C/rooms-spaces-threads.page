@@ -32,14 +32,13 @@
     <p>When the search box is empty, the list shows unjoined rooms from your
     spaces, rooms you recently previewed, and the largest public rooms on your
     homeserver. Use the server dropdown to browse bridged networks, switch to
-    another homeserver (<gui>Add a Server…</gui> / <gui>Forget This
-    Server</gui>), or query public directories like Matrix.org and
+    another homeserver (<gui>Add a Server…</gui> / <gui>Remove Server</gui>), or query public directories like Matrix.org and
     MatrixRooms.info (which you can toggle under <gui>Room listings</gui> on
     the <gui>Privacy and Network</gui> page of Settings).</p>
 
     <p>Use <gui>All</gui>, <gui>Rooms</gui>, <gui>Spaces</gui>, <gui>Sort</gui>,
     and <gui>Filters</gui> (for peekable rooms, guest access, or hiding
-    upgraded rooms; filters apply to rooms loaded so far). A dot on a menu
+    upgraded rooms). Filters apply to the rooms loaded so far. A dot on a menu
     means a filter is active.</p>
 
     <p>The details pane shows the room's picture, name, address, member count,
@@ -50,10 +49,10 @@
       visibility, guest access, and which space grants access if any.</p></item>
       <item><p><gui>Recent Messages</gui> stays covered until you click
       <gui>Show Recent Messages</gui>, showing plain text without images or
-      links (click <gui>Cover Again</gui> or switch rooms to hide it).</p></item>
-      <item><p><gui>Where It Lives</gui> names the creating server, canonical
+      links (click <gui>Hide Messages</gui> or switch rooms to hide it).</p></item>
+      <item><p><gui>Homeservers and Bridges</gui> names the creating server, canonical
       address server, aliases, directory, routing servers, and connected bridges
-      (such as IRC or Discord) in public rooms; you can disable bridge lookups
+      (such as IRC or Discord) in public rooms. You can disable bridge lookups
       under <gui>Room listings</gui> on <gui>Privacy and Network</gui>.</p></item>
       <item><p><gui>Contact</gui> loads on demand to list owners, admins, and
       moderators of readable rooms plus the server's support contact, with
@@ -127,8 +126,7 @@
     <gui>Spaces</gui> section shows which spaces a room belongs to, lets you
     <gui>Make Main Space</gui>, <gui>Remove from Space…</gui>, or <gui>Add to
     Space…</gui>, and updates space links automatically when you upgrade a
-    room. Note that <gui>Mark All as Read</gui> and <gui>Notifications for Its
-    Rooms</gui> also cover sub-spaces (leaving direct messages alone), while
+    room. Note that <gui>Mark All as Read</gui> and <gui>Room Notifications</gui> also cover sub-spaces (leaving direct messages alone), while
     <gui>Leave Space…</gui> doesn't touch sub-spaces.</p>
   </section>
 
@@ -139,7 +137,7 @@
     <gui>Grid</gui>:</p>
     <terms>
       <item>
-        <title><gui>To check</gui></title>
+        <title><gui>Needs review</gui></title>
         <p>People banned in one room of the space who are still in another, or
         people matching a ban list you follow (across rooms you're in).</p>
       </item>
@@ -153,8 +151,7 @@
       </item>
     </terms>
     <p>In the grid, icons mark ◆ power, ● member, ◐ muted, ○ invited, and ⊘
-    banned. Click any cell for details, or use <gui>Ban in All Rooms of the
-    Space…</gui> (with <gui>Try Again</gui> if any room fails).</p>
+    banned. Click any cell for details, or use <gui>Ban from All Space Rooms…</gui> (with <gui>Try Again</gui> if any room fails).</p>
   </section>
 
   <section id="before-join">
@@ -186,9 +183,8 @@
     in Room Settings using <gui>Upgrade to</gui>. The homeserver creates a new
     room and closes the old one.</p>
 
-    <p>In the old room, a banner replaces the message box with <gui>This room
-    was replaced by a newer room</gui> and a <gui>Go to New Room</gui> button.
-    In the new room, <gui>Earlier room</gui> on the <gui>General</gui> page of
+    <p>In the old room, a banner replaces the message box with <gui>This room has been upgraded</gui> and a <gui>Go to New Room</gui> button.
+    In the new room, <gui>Previous room</gui> on the <gui>General</gui> page of
     Room Settings opens the old room, or you can scroll past the top of the
     timeline past <gui>The room was upgraded here</gui> (or click <gui>View
     Older Messages</gui> if you weren't in the old room). Any unsent draft
@@ -201,7 +197,7 @@
     and Moderation</gui> in Room Settings and use the <gui>Servers</gui>
     section: add patterns (with <code>*</code> and <code>?</code>) under
     <gui>Allowed</gui> or <gui>Refused</gui>, click <gui>Remove</gui> to drop a
-    rule, or toggle <gui>Servers named by an IP address</gui>. Breve prevents
+    rule, or toggle <gui>Servers using IP addresses</gui>. Breve prevents
     you from blocking your own homeserver.</p>
   </section>
 
@@ -242,13 +238,13 @@
     ban lists you follow (supporting <code>*</code> and <code>?</code>
     wildcards like <code>@*:spam.example</code>), and common spam name
     patterns. Flagged invites move into <gui>Possible Spam</gui> in the buddy
-    list (and to the bottom in Requests) with an expandable warning; expanding
+    list (and to the bottom in Requests) with an expandable warning. Expanding
     or declining an invite checks up to 20 rooms and 10 ban lists on your
     homeserver.</p>
 
     <p>When a ban or rule matches, <gui>Decline and Block</gui> is highlighted
     first, and <gui>Decline All…</gui> clears the whole <gui>Possible Spam</gui>
-    group at once. Breve never declines or blocks automatically; you always
+    group at once. Breve never declines or blocks automatically. You always
     decide.</p>
   </section>
 </page>

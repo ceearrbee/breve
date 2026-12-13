@@ -1,0 +1,378 @@
+/* SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* High contrast: libadwaita swaps its named colors, and this sheet drops the hard-coded tints. */
+
+/* Dim and faint levels for high contrast. */
+:root {
+  --dim-opacity: 90%;
+  --faint-opacity: 90%;
+}
+
+/*
+ * A sender hue can fail contrast, so a name in the timeline or the member list takes the
+ * foreground. Your own keeps the accent.
+ */
+.message-sender,
+.message-sender.sender-c0,
+.message-sender.sender-c1,
+.message-sender.sender-c2,
+.message-sender.sender-c3,
+.message-sender.sender-c4,
+.message-sender.sender-c5,
+.message-sender.sender-c6,
+.message-sender.sender-c7,
+.member-name.sender-c0,
+.member-name.sender-c1,
+.member-name.sender-c2,
+.member-name.sender-c3,
+.member-name.sender-c4,
+.member-name.sender-c5,
+.member-name.sender-c6,
+.member-name.sender-c7,
+.mention-sender.sender-c0,
+.mention-sender.sender-c1,
+.mention-sender.sender-c2,
+.mention-sender.sender-c3,
+.mention-sender.sender-c4,
+.mention-sender.sender-c5,
+.mention-sender.sender-c6,
+.mention-sender.sender-c7 {
+  color: @window_fg_color;
+}
+
+.message-sender.own,
+.member-name.own {
+  color: @breve_ink;
+}
+
+/* Space colors take the foreground, as the sender colors do. */
+.space-chip.space-c0, .space-dot.space-c0,
+.space-chip.space-c1, .space-dot.space-c1,
+.space-chip.space-c2, .space-dot.space-c2,
+.space-chip.space-c3, .space-dot.space-c3,
+.space-chip.space-c4, .space-dot.space-c4,
+.space-chip.space-c5, .space-dot.space-c5,
+.space-chip.space-c6, .space-dot.space-c6,
+.space-chip.space-c7, .space-dot.space-c7 {
+  background-color: @window_fg_color;
+}
+
+/* No color ring on a rail avatar. The checked fill and a foreground ring mark the selection. */
+.spaces-rail button.space-c0 avatar, .spaces-rail button.space-c1 avatar,
+.spaces-rail button.space-c2 avatar, .spaces-rail button.space-c3 avatar,
+.spaces-rail button.space-c4 avatar, .spaces-rail button.space-c5 avatar,
+.spaces-rail button.space-c6 avatar, .spaces-rail button.space-c7 avatar {
+  box-shadow: none;
+}
+
+.spaces-rail button:checked avatar {
+  outline-color: @window_fg_color;
+}
+
+/* A selected space is filled, so the selection holds alone (WCAG 1.4.11). */
+.spaces-rail button:checked,
+.spaces-rail button.selected {
+  background-color: @breve_fill;
+  color: @breve_fill_fg;
+  box-shadow: none;
+}
+
+/* Real borders, not tints or shadows (WCAG 1.4.11). */
+.code-scroller {
+  border: 2px solid @window_fg_color;
+  box-shadow: none;
+}
+
+.date-divider {
+  box-shadow: inset 0 -2px @window_fg_color;
+}
+
+.reply-quote {
+  border-left-width: 3px;
+}
+
+.quote-block {
+  border-left-width: 4px;
+  border-left-color: @window_fg_color;
+}
+
+.reply-quote:dir(rtl) {
+  border-right-width: 3px;
+}
+
+.quote-block:dir(rtl) {
+  border-right-width: 4px;
+  border-right-color: @window_fg_color;
+}
+
+.message-actions {
+  border: 1px solid @window_fg_color;
+}
+
+/* The dashed border of an invite becomes a solid foreground rule. */
+.invite-knock {
+  border: 1.5px solid @window_fg_color;
+}
+
+/* A presence orb is a flat swatch. */
+.presence,
+.presence.offline {
+  background-image: none;
+}
+
+/* A selected row or a pressed key doesn't show its state by a shadow alone. */
+.navigation-sidebar row:selected {
+  box-shadow: inset 0 0 0 3px @window_fg_color;
+}
+
+/* Recency: a firm foreground edge for a fresh room only. */
+.recency-tint { background-image: none; }
+.recency-active .recency-tint.activity-step-0,
+.recency-active .recency-tint.activity-step-1,
+.recency-active .recency-tint.activity-step-2,
+.recency-active .recency-tint.activity-step-3 { box-shadow: inset 2.5px 0 0 @window_fg_color; }
+.recency-active .recency-tint.activity-step-4,
+.recency-active .recency-tint.activity-step-5,
+.recency-active .recency-tint.activity-step-6 { box-shadow: inset 2.5px 0 0 alpha(@window_fg_color, 0.5); }
+
+/* No arrival pulses. This sheet sets no edge, which wins over the recency inset above. */
+.recency-arrive {
+  animation: none;
+}
+
+.time-gap {
+  opacity: 1;
+}
+
+/* A notice keeps its rule and its tag, in the foreground, and drops the dim. */
+.msg-body.notice,
+.notice-mark {
+  opacity: 1;
+}
+
+.msg-body.notice,
+.style-bubbles .msg-body.notice,
+.notice-mark {
+  border-color: @window_fg_color;
+}
+
+.resting {
+  opacity: 1;
+}
+
+/* A muted rail tile stays opaque, and the pinned edge is a foreground rule. */
+.space-muted {
+  opacity: 1;
+}
+
+/* A control that dims until a hover, and the unread badge, stay opaque. */
+.member-menu,
+.heading-sort,
+.unread-badge {
+  opacity: 1;
+}
+
+.space-pinned {
+  box-shadow: inset 2.5px 0 0 @window_fg_color;
+}
+
+/*
+ * The onboarding ring is heavier, in the foreground color. Its keyframes use the accent, so they
+ * stop.
+ */
+.onboarding-spot {
+  outline: 4px solid @window_fg_color;
+  outline-offset: 3px;
+  animation: none;
+}
+
+/* A darker dim, so the control in the hole stands out more. */
+.onboarding-spotlight {
+  color: alpha(black, 0.6);
+}
+
+/* The drop hint is a solid foreground frame, and the chat has no tint. */
+.drop-target .message-list {
+  background-image: none;
+}
+
+.drop-hint {
+  border: 3px solid @window_fg_color;
+  color: @window_fg_color;
+}
+
+/* A Home object takes the view surface and a firm rule, because a 4% fill is no contrast cue. */
+.whats-new {
+  background-color: @view_bg_color;
+  box-shadow: none;
+  border: 1px solid @window_fg_color;
+}
+
+/* A chosen chip of the space filter fills with the accent, as the rail does. */
+.space-chip-filter:checked {
+  background-color: @breve_fill;
+  color: @breve_fill_fg;
+  box-shadow: none;
+}
+
+/* No sender rings: a hard-coded hue. */
+.sender-ring-0,
+.sender-ring-1,
+.sender-ring-2,
+.sender-ring-3,
+.sender-ring-4,
+.sender-ring-5,
+.sender-ring-6,
+.sender-ring-7 {
+  box-shadow: none;
+}
+
+/* No conversation color: the canvas and the header take the platform tokens. */
+.room-tint-blue .message-list,
+.room-tint-teal .message-list,
+.room-tint-green .message-list,
+.room-tint-yellow .message-list,
+.room-tint-orange .message-list,
+.room-tint-red .message-list,
+.room-tint-pink .message-list,
+.room-tint-purple .message-list {
+  background-color: @view_bg_color;
+}
+
+.room-tint-blue headerbar,
+.room-tint-teal headerbar,
+.room-tint-green headerbar,
+.room-tint-yellow headerbar,
+.room-tint-orange headerbar,
+.room-tint-red headerbar,
+.room-tint-pink headerbar,
+.room-tint-purple headerbar,
+.room-tint-blue .room-info,
+.room-tint-teal .room-info,
+.room-tint-green .room-info,
+.room-tint-yellow .room-info,
+.room-tint-orange .room-info,
+.room-tint-red .room-info,
+.room-tint-pink .room-info,
+.room-tint-purple .room-info {
+  background-color: @headerbar_bg_color;
+}
+
+/* No background picture: the canvas and the timeline take the view color. */
+.chat-canvas {
+  background-image: none;
+}
+
+/* No picture in the header of a conversation either. */
+.room-header {
+  background-image: none;
+}
+
+.chat-canvas > *,
+.message-list,
+.roster-list,
+.identity-card,
+.search-bar,
+.composer {
+  background-color: @view_bg_color;
+}
+
+/* The tools take the color of the text. */
+button.action-search,
+menubutton.action-format > button,
+menubutton.action-new > button,
+menubutton.action-emoji > button {
+  color: inherit;
+}
+
+/* A conversation open in a window of its own: an open-window marker in the foreground. */
+.room-open-apart:not(.room-current) {
+  box-shadow: inset 3px 0 0 @window_fg_color;
+}
+
+.room-open-apart:not(.room-current):dir(rtl) {
+  box-shadow: inset -3px 0 0 @window_fg_color;
+}
+
+/* The message the composer replies to: no tint, a bar in the foreground. */
+.message-row.reply-target {
+  background-color: transparent;
+  box-shadow: inset 3px 0 0 @window_fg_color;
+}
+
+.message-row.reply-target:dir(rtl) {
+  box-shadow: inset -3px 0 0 @window_fg_color;
+}
+
+/* A poll: your own answer has a line, and each bar takes the color of the text. */
+.poll-answer.chosen {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+progressbar.poll-bar > trough {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+progressbar.poll-bar > trough > progress,
+.poll-answer.chosen progressbar.poll-bar > trough > progress {
+  background-color: currentColor;
+}
+
+/* Join a Room: a ban list keeps a line under high contrast. */
+.directory-tag-ban,
+.directory-banner-ban {
+  border: 1px solid @error_color;
+}
+
+.setup-step-badge {
+  border: 1.5px solid @window_fg_color;
+  background-color: @view_bg_color;
+  color: @window_fg_color;
+}
+
+.setup-step-badge.current {
+  border-color: @breve_fill;
+  background-color: @breve_fill;
+  color: @breve_fill_fg;
+}
+
+.setup-step-badge.done {
+  border-color: @success_color;
+  color: @success_color;
+}
+
+.setup-step-badge.skipped {
+  border-color: @warning_color;
+  color: @warning_color;
+}
+
+.setup-choice-card {
+  box-shadow: inset 0 0 0 1px @window_fg_color;
+}
+
+.setup-choice-card.selected {
+  box-shadow: inset 0 0 0 3px @window_fg_color;
+}
+
+.tour-pin {
+  border: 2px solid @window_fg_color;
+  box-shadow: none;
+}
+
+.tour-pin.active {
+  border-color: @breve_fill;
+  background-color: @breve_fill;
+  color: @breve_fill_fg;
+}
+
+.tour-spotlight {
+  color: @window_fg_color;
+}
+
+.feature-figure-frame {
+  border: 1px solid @window_fg_color;
+  box-shadow: none;
+}

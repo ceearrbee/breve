@@ -12,14 +12,14 @@
   <title>Keyboard shortcuts</title>
 
   <p>Every control in Breve is keyboard-accessible. Press
-  <keyseq><key>Ctrl</key><key>?</key></keyseq> anytime to view this list in
+  <keyseq><key>Ctrl</key><key>?</key></keyseq> to view this list in
   the app.</p>
 
   <p>To customize a shortcut, open Settings, go to <gui>General</gui>, and
   select <gui>Keyboard shortcuts</gui>. Click an action and press a new key
   combination (requiring <key>Ctrl</key>, <key>Alt</key>, or <key>Super</key>
-  unless it's a function key; <keyseq><key>Alt</key><key>Enter</key></keyseq>
-  is fixed because the buddy list shares it). Breve warns you if a key is
+  unless it's a function key). <keyseq><key>Alt</key><key>Enter</key></keyseq>
+  is fixed because the buddy list shares it. Breve warns you if a key is
   already assigned. Press <key>Backspace</key> to clear a shortcut, <gui>Default
   Key</gui> to restore one, or <gui>Reset All</gui> to reset the entire list.</p>
 
@@ -325,7 +325,7 @@
   <section id="dialogs">
     <title>Dialogs</title>
     <p>Press <key>Escape</key> or <keyseq><key>Ctrl</key><key>W</key></keyseq>
-    to close dialogs; Settings, Requests, and profile windows also close with
+    to close dialogs. Settings, Requests, and profile windows also close with
     <keyseq><key>Ctrl</key><key>W</key></keyseq> and focus their existing
     window if opened again.</p>
   </section>

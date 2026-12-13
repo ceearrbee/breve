@@ -1,0 +1,344 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// The main window shell. A stack swaps between the login form and the signed-in session view, which
+// becomes the buddy-list window, with the floating multi-window manager layered on top in Rust. The
+// window geometry and the tabs don't depend on the sync state.
+template $MatrixClientWindow: Adw.ApplicationWindow {
+  title: _("Breve");
+
+  styles ["breve-main"]
+  default-width: 420;
+  default-height: 720;
+
+  // The overlay draws the guided pointers' spotlight over the whole window, header included. The
+  // spotlight ignores pointer events.
+  content: Gtk.Overlay onboarding_overlay {
+    child: Gtk.Stack stack {
+      transition-type: crossfade;
+      // Only the visible page sets the size: the sign-in form is taller than the session page, and
+      // a short screen fits the session page.
+      vhomogeneous: false;
+      hhomogeneous: false;
+
+      // Shown first while a saved session is restored, so the login form doesn't flash before the
+      // roster appears.
+      Gtk.StackPage {
+        name: "loading";
+
+        // Branded to match the sign-in screen (logo and canvas) so the restore wait isn't a bare
+        // spinner. The bar lets the window move and close before any session exists.
+        child: Adw.ToolbarView {
+          [top]
+          Adw.HeaderBar {
+            show-title: false;
+
+            [end]
+            Gtk.MenuButton loading_menu_button {
+              icon-name: "open-menu-symbolic";
+              menu-model: signed_out_menu;
+              tooltip-text: _("Main menu");
+
+              accessibility {
+                label: _("Main menu");
+              }
+            }
+
+            styles ["flat"]
+          }
+
+          content: Adw.StatusPage loading_page {
+            icon-name: "io.github.ceearrbee.Breve";
+            title: _("Breve");
+            description: _("Starting…");
+
+            styles ["breve-signin"]
+
+            Gtk.Box {
+              orientation: vertical;
+              spacing: 18;
+              halign: center;
+
+              Adw.Spinner {
+                width-request: 32;
+                height-request: 32;
+
+                accessibility {
+                  label: _("Starting Breve");
+                }
+                halign: center;
+              }
+
+              // Shown after 20 seconds on this page (`window/slow_start.rs`).
+              Gtk.Box loading_slow {
+                visible: false;
+                orientation: vertical;
+                spacing: 12;
+                halign: center;
+
+                Gtk.Label loading_slow_label {
+                  label: _("This takes longer than usual.");
+                  wrap: true;
+                  justify: center;
+
+                  styles ["dim-label"]
+                }
+
+                Gtk.Button {
+                  label: _("Try Again");
+                  action-name: "app.retry-restore";
+                  halign: center;
+
+                  styles ["pill"]
+                }
+              }
+            }
+          };
+        };
+      }
+
+      // A saved session that failed to open. The login form waits behind Sign In Again, because a
+      // new sign-in can delete the saved session.
+      Gtk.StackPage {
+        name: "restore-failed";
+
+        child: Adw.ToolbarView {
+          [top]
+          Adw.HeaderBar {
+            show-title: false;
+
+            [end]
+            Gtk.MenuButton restore_menu_button {
+              icon-name: "open-menu-symbolic";
+              menu-model: signed_out_menu;
+              tooltip-text: _("Main menu");
+
+              accessibility {
+                label: _("Main menu");
+              }
+            }
+
+            styles ["flat"]
+          }
+
+          content: Adw.StatusPage restore_failed_page {
+            icon-name: "dialog-warning-symbolic";
+            title: _("Couldn't Open Your Saved Session");
+
+            styles ["breve-signin"]
+
+            Gtk.Box {
+              orientation: vertical;
+              spacing: 12;
+              halign: center;
+
+              Gtk.Button {
+                label: _("Try Again");
+                action-name: "app.retry-restore";
+
+                styles ["pill", "suggested-action"]
+              }
+
+              Gtk.Button {
+                label: _("Sign In Again");
+                action-name: "app.sign-in-again";
+
+                styles ["pill"]
+              }
+
+              Gtk.Button restore_keyring_button {
+                label: _("Show Steps");
+                visible: false;
+                action-name: "app.keyring-setup";
+
+                styles ["pill"]
+              }
+            }
+          };
+        };
+      }
+
+      Gtk.StackPage {
+        name: "login";
+
+        child: Adw.ToolbarView {
+          [top]
+          Adw.HeaderBar {
+            show-title: false;
+
+            [end]
+            Gtk.MenuButton login_menu_button {
+              icon-name: "open-menu-symbolic";
+              menu-model: signed_out_menu;
+              tooltip-text: _("Main menu");
+
+              accessibility {
+                label: _("Main menu");
+              }
+            }
+
+            styles ["flat"]
+          }
+
+          content: $LoginView login_view {};
+        };
+      }
+
+      Gtk.StackPage {
+        name: "session";
+
+        child: Adw.ToolbarView session_toolbar {
+          [top]
+          Adw.HeaderBar session_header {
+            // Collapsing to the icon strip is controlled from the roster's icon strip
+            // (`RosterView`) while it is on screen. Past the icon strip, no part of the roster is
+            // left to hold a control, so this button is the way back. Ctrl+Shift+B is the same
+            // action.
+            [start]
+            Gtk.Button show_roster_button {
+              visible: false;
+              icon-name: "sidebar-show-symbolic";
+              action-name: "win.toggle-sidebar";
+              tooltip-text: _("Show buddy list");
+
+              accessibility {
+                label: _("Show buddy list");
+              }
+
+              styles ["flat"]
+            }
+
+            [end]
+            Gtk.MenuButton main_menu_button {
+              icon-name: "open-menu-symbolic";
+              menu-model: primary_menu;
+              tooltip-text: _("Main menu");
+
+              accessibility {
+                label: _("Main menu");
+              }
+
+              styles ["flat"]
+            }
+          }
+
+          // Roster on the left. In single-window mode an embedded chat panel is added as the
+          // Paned's end child at runtime (see `window.rs`); otherwise the roster fills the window
+          // and rooms open in separate windows. The overlay shows toasts for failures that have no
+          // view of their own.
+          content: Adw.ToastOverlay session_toasts {
+            child: Gtk.Paned session_split {
+              resize-start-child: false;
+              shrink-start-child: false;
+
+              start-child: $RosterView roster_view {};
+            };
+          };
+        };
+      }
+    };
+  };
+}
+
+// The main menu, in the GNOME order: the app's windows, then help, then quit. An application
+// shortcut shows beside its item.
+menu primary_menu {
+  section {
+    item {
+      label: _("A_ccount");
+      action: "app.account";
+    }
+    item {
+      label: _("_Profiles…");
+      action: "app.new-profile";
+      hidden-when: "action-missing";
+    }
+    item {
+      label: _("_Requests");
+      action: "app.requests";
+    }
+    item {
+      label: _("Sa_ved Messages");
+      action: "app.saved";
+    }
+    item {
+      label: _("_Mark All as Read");
+      action: "app.mark-all-read";
+    }
+  }
+  section {
+    item {
+      label: _("_Settings");
+      action: "app.preferences";
+    }
+    item {
+      label: _("_Keyboard Shortcuts");
+      action: "app.shortcuts";
+    }
+    // Help opens on Learn Breve: the tour, each walk and the tips.
+    item {
+      label: _("_Help");
+      action: "app.help";
+    }
+  }
+  section {
+    item {
+      label: _("R_eport a Problem…");
+      action: "app.report-problem";
+    }
+    item {
+      label: _("A_bout Breve");
+      action: "app.about";
+    }
+  }
+  section {
+    item {
+      label: _("S_ign Out…");
+      action: "app.confirm-logout";
+    }
+    item {
+      label: _("_Quit");
+      action: "app.quit";
+    }
+  }
+}
+
+// Before sign-in: what needs no session, and a way to report a failed sign-in.
+menu signed_out_menu {
+  section {
+    item {
+      label: _("_Profiles…");
+      action: "app.new-profile";
+      hidden-when: "action-missing";
+    }
+  }
+  section {
+    item {
+      label: _("_Settings");
+      action: "app.preferences";
+    }
+    item {
+      label: _("_Help");
+      action: "app.help";
+    }
+  }
+  section {
+    item {
+      label: _("R_eport a Problem…");
+      action: "app.report-problem";
+    }
+    item {
+      label: _("A_bout Breve");
+      action: "app.about";
+    }
+  }
+  section {
+    item {
+      label: _("_Quit");
+      action: "app.quit";
+    }
+  }
+}

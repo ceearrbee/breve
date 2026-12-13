@@ -14,6 +14,10 @@ section = ["html", "rss", "json"]
 [markup.goldmark.renderer]
 unsafe = false
 
+# Hugo 0.171 turns a picture beside a post into a link from the root; keep the relative link.
+[markup.goldmark.renderHooks.image]
+useEmbedded = "never"
+
 # Code blocks take the colors of style.css; Chroma adds class names only.
 [markup.highlight]
 noClasses = false
@@ -64,3 +68,8 @@ target = "static/.nojekyll"
 [[module.mounts]]
 source = "pictures"
 target = "static/pictures"
+
+# The public key that signs the SHA256SUMS of each release.
+[[module.mounts]]
+source = "breve.asc"
+target = "static/breve.asc"

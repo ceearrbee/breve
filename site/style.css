@@ -12,34 +12,30 @@
   --fg: rgb(0 0 6 / 80%);
   --fg-muted: rgb(0 0 6 / 62%);
   --strong: rgb(0 0 6 / 92%);
-  --dim: 78%;
   --line: rgb(0 0 6 / 10%);
   --fillc: rgb(0 0 6 / 6%);
-  --shot-shadow: 0 0 0 1px var(--line), 0 8px 24px rgb(0 0 0 / 8%);
   --ui: "Adwaita Sans", Cantarell, Inter, system-ui, sans-serif;
   --show-light: block; --show-dark: none;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --ink: oklab(from var(--fill) max(l, 0.85) a b);
-    --view: #1d1d20; --fg: rgb(255 255 255 / 92%); --fg-muted: rgb(255 255 255 / 66%); --strong: #ffffff; --dim: 62%;
+    --view: #1d1d20; --fg: rgb(255 255 255 / 92%); --fg-muted: rgb(255 255 255 / 66%); --strong: #ffffff;
     --line: rgb(255 255 255 / 10%); --fillc: rgb(255 255 255 / 8%);
-    --shot-shadow: 0 0 0 1px var(--line), 0 10px 28px rgb(0 0 0 / 35%);
     --show-light: none; --show-dark: block;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --ink: oklab(from var(--fill) max(l, 0.85) a b);
-  --view: #1d1d20; --fg: rgb(255 255 255 / 92%); --fg-muted: rgb(255 255 255 / 66%); --strong: #ffffff; --dim: 62%;
+  --view: #1d1d20; --fg: rgb(255 255 255 / 92%); --fg-muted: rgb(255 255 255 / 66%); --strong: #ffffff;
   --line: rgb(255 255 255 / 10%); --fillc: rgb(255 255 255 / 8%);
-  --shot-shadow: 0 0 0 1px var(--line), 0 10px 28px rgb(0 0 0 / 35%);
   --show-light: none; --show-dark: block;
   color-scheme: dark;
 }
 :root[data-theme="light"] { color-scheme: light; }
 @media (prefers-contrast: more) {
-  :root, :root:not([data-theme="light"]), :root[data-theme="dark"] { --dim: 100%; --fg-muted: var(--strong); --line: currentColor; }
+  :root, :root:not([data-theme="light"]), :root[data-theme="dark"] { --fg-muted: var(--strong); --line: currentColor; }
   .btn, .mode { border: 1px solid currentColor; }
 }
 
@@ -55,7 +51,6 @@ img.l { display: var(--show-light); } img.d { display: var(--show-dark); }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 9px; }
 .wrap { max-width: 1180px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 .shot { border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
-.dim { color: var(--fg-muted); }
 
 .btn { display: inline-flex; align-items: center; min-height: 2.5rem; padding: .5rem 1.25rem; border-radius: 9px; font: 600 1rem/1.2 var(--ui); text-decoration: none; color: var(--strong); background: var(--fillc); transition: background-color 150ms ease-out; }
 .btn:hover { background: color-mix(in srgb, var(--strong) 10%, transparent); }

@@ -1,0 +1,110 @@
+/* SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/*
+ * A color for one conversation, on the tab root. It follows the scoped skins in one provider, so it
+ * wins on source order.
+ */
+
+@define-color tint_blue #3584e4;
+@define-color tint_teal #21858a;
+@define-color tint_green #3a944a;
+@define-color tint_yellow #c9a227;
+@define-color tint_orange #e0843a;
+@define-color tint_red #c0453a;
+@define-color tint_pink #c0508f;
+@define-color tint_purple #9141ac;
+
+.room-tint-blue .message-list {
+  background-color: mix(@view_bg_color, @tint_blue, 0.07);
+}
+
+.room-tint-blue headerbar,
+.room-tint-blue .room-info {
+  background-color: mix(@headerbar_bg_color, @tint_blue, 0.12);
+}
+
+.room-tint-teal .message-list {
+  background-color: mix(@view_bg_color, @tint_teal, 0.07);
+}
+
+.room-tint-teal headerbar,
+.room-tint-teal .room-info {
+  background-color: mix(@headerbar_bg_color, @tint_teal, 0.12);
+}
+
+.room-tint-green .message-list {
+  background-color: mix(@view_bg_color, @tint_green, 0.07);
+}
+
+.room-tint-green headerbar,
+.room-tint-green .room-info {
+  background-color: mix(@headerbar_bg_color, @tint_green, 0.12);
+}
+
+.room-tint-yellow .message-list {
+  background-color: mix(@view_bg_color, @tint_yellow, 0.07);
+}
+
+.room-tint-yellow headerbar,
+.room-tint-yellow .room-info {
+  background-color: mix(@headerbar_bg_color, @tint_yellow, 0.12);
+}
+
+.room-tint-orange .message-list {
+  background-color: mix(@view_bg_color, @tint_orange, 0.07);
+}
+
+.room-tint-orange headerbar,
+.room-tint-orange .room-info {
+  background-color: mix(@headerbar_bg_color, @tint_orange, 0.12);
+}
+
+.room-tint-red .message-list {
+  background-color: mix(@view_bg_color, @tint_red, 0.07);
+}
+
+.room-tint-red headerbar,
+.room-tint-red .room-info {
+  background-color: mix(@headerbar_bg_color, @tint_red, 0.12);
+}
+
+.room-tint-pink .message-list {
+  background-color: mix(@view_bg_color, @tint_pink, 0.07);
+}
+
+.room-tint-pink headerbar,
+.room-tint-pink .room-info {
+  background-color: mix(@headerbar_bg_color, @tint_pink, 0.12);
+}
+
+.room-tint-purple .message-list {
+  background-color: mix(@view_bg_color, @tint_purple, 0.07);
+}
+
+.room-tint-purple headerbar,
+.room-tint-purple .room-info {
+  background-color: mix(@headerbar_bg_color, @tint_purple, 0.12);
+}
+
+/* The swatch of a color in the picker: the hue at full strength. */
+.tint-swatch {
+  min-width: calc(34px * var(--breve-scale, 1));
+  min-height: calc(34px * var(--breve-scale, 1));
+  border-radius: 9999px;
+  padding: 0;
+}
+
+.tint-swatch.room-tint-blue { background-color: @tint_blue; }
+.tint-swatch.room-tint-teal { background-color: @tint_teal; }
+.tint-swatch.room-tint-green { background-color: @tint_green; }
+.tint-swatch.room-tint-yellow { background-color: @tint_yellow; }
+.tint-swatch.room-tint-orange { background-color: @tint_orange; }
+.tint-swatch.room-tint-red { background-color: @tint_red; }
+.tint-swatch.room-tint-pink { background-color: @tint_pink; }
+.tint-swatch.room-tint-purple { background-color: @tint_purple; }
+
+.tint-swatch:checked {
+  outline: 2px solid @breve_ink;
+  outline-offset: 2px;
+}

@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Mixed-case domain terms that are not code identifiers, so clippy::doc_markdown
+# should not demand backticks. ".." keeps clippy's built-in default list too.
+doc-valid-idents = ["..", "SQLite", "OAuth", "OIDC", "GNOME", "matrix-sdk", "GLib", "GIO"]

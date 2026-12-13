@@ -1,0 +1,72 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// The form that adds a widget to a room or edits one. The title, the room name under it and the
+// fields come from `src/room_widgets/manage.rs`.
+template $WidgetForm: Adw.Dialog {
+  content-width: 460;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      show-start-title-buttons: false;
+      show-end-title-buttons: false;
+      title-widget: Adw.WindowTitle form_title {};
+
+      [start]
+      Gtk.Button cancel {
+        label: _("Cancel");
+      }
+
+      [end]
+      Gtk.Button save {
+        label: _("Save");
+
+        styles [
+          "suggested-action",
+        ]
+      }
+    }
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup form_group {
+        description: _("The address must use https. Everyone in the room can see it.");
+
+        Adw.EntryRow name_row {
+          title: _("Name");
+        }
+
+        Adw.EntryRow url_row {
+          title: _("Address");
+          input-purpose: url;
+        }
+
+        // Only a new widget asks where it goes. An edited widget keeps its place.
+        Adw.ComboRow scope_row {
+          title: _("Show in");
+          visible: false;
+
+          model: Gtk.StringList {
+            strings [
+              _("This room"),
+              _("All your rooms"),
+            ]
+          };
+        }
+
+        Gtk.Label problem {
+          wrap: true;
+          xalign: 0;
+          visible: false;
+
+          styles [
+            "error",
+          ]
+        }
+      }
+    };
+  };
+}

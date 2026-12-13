@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+[profile.default]
+# Each GTK test process holds about 1 GB; 24 at once filled 28 GB and froze the host.
+test-threads = 4
+failure-output = "immediate-final"
+fail-fast = false
+
+[profile.ci]
+failure-output = "immediate-final"
+fail-fast = false
+final-status-level = "slow"
+
+# A test that reads the focus of a window, opens a menu (an X11 grab), waits
+# on an animation of a fixed length, or waits on the frames of a window (a
+# covered window gets none) fails when another test takes the display or the
+# CPU. It runs alone. The overrides of the default profile hold in every profile.
+[[profile.default.overrides]]
+filter = 'test(=onboarding::card::tests::card_follows_focus_of_its_window) | test(=chat::tests::tab_grid::grid_tab_defers_loads_to_screen) | test(=chat::tests::quote_jump::quote_jump_in_window_leaves_end) | test(=chat::tests::quote_jump::jump_without_move_ends_trip) | test(=members::row::tests::unbind_closes_menu) | test(=shell::popup_guard::tests::lost_focus_closes_menu_user_left) | test(=shell::popup_guard::tests::maximize_closes_menu_resize_does_not) | test(=window::collapse::tests::one_drag_walks_collapse_stages)'
+threads-required = "num-test-threads"
+
+# A test that maps a popover fails when a window of another test takes the
+# focus of the one Xvfb display, or the CPU. It runs alone, and
+# src/test_support/alone.rs aborts a test that maps one without this.
+[[profile.default.overrides]]
+filter = 'test(/^shell::popup_guard::tests::/) | test(/^chat::tests::completion::/) | test(/^onboarding::(card|card_watch|coachmarks)::tests::/) | test(/^members::row::(tests|role_tests)::/) | test(=chat::tests::composer::composer_rule_skips_popover_buttons) | test(=chat::tests::composer::picker_built_on_first_open) | test(=chat::row::name_card::tests::rebind_closes_open_card) | test(=moderation::dialog::tests::popover_dialog_appears) | test(=roster::row::tests::unbind_closes_open_menu) | test(=search_history::results::tests::open_menu_leaves_dropped_row) | test(=room_files::row_menu::tests::open_menu_leaves_dropped_row) | test(=chat::expression_emoji::tests::second_right_click_opens_one_popover) | test(=support::platform::tests::long_press_says_tooltip) | test(=support::platform::tests::removed_widget_takes_only_tooltip) | test(/^onboarding::walks::run::tests::/) | test(=chat_window::open::tests::tab_switch_counts_as_open) | test(=chat_window::open::tests::thread_back_raises_room_tab) | test(=chat_window::recording_close::tests::second_close_asks_once) | test(=room_settings::tests::window_does_not_hold_parent) | test(=room_tab::tests::zoom_menu::breakpoint_preserves_sidebar_choice) | test(=room_tab::tests::zoom_menu::narrow_tab_collapses_side_panel) | test(=room_tab::tests::zoom_menu::side_switcher_names_fitting_pages) | test(=shell::narrow_fit::windows_fit_narrow_double_text) | test(=window::collapse::tests::collapse_dresses_rows_it_has) | test(=window::collapse::tests::collapsed_session_drags_open) | test(=window::collapse::tests::drag_collapses_to_names) | test(=window::collapse::tests::fold_leaves_no_pending_roster_width) | test(=window::collapse::tests::list_narrows_past_header) | test(=window::collapse::tests::rebuilt_panes_add_no_wiring) | test(=window::tests::icon_strip_collapse_narrows_roster) | test(=window::redesign_pictures::render_the_redesign_pictures) | test(=window::right_click_probe::right_click_probe) | test(=support::surfaces::open::tests::menu_step_uses_builder_id)'
+threads-required = "num-test-threads"

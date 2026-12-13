@@ -1,0 +1,93 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The local gates. `just hooks` installs them, and TOOLING.md says which gate runs
+# when.
+#
+# - pre-commit: the fast gates, on the staged files.
+# - commit-msg: the subject line is `type(scope): summary`.
+# - pre-push: the tests (with the STE gates) and the dependency audit, which are
+#   too slow for each commit.
+
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: mixed-line-ending
+      - id: check-merge-conflict
+      - id: detect-private-key
+      # The largest tracked file is a 364 KB design figure. An archive or a
+      # recording that goes in by mistake is ten times that.
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+
+  - repo: https://github.com/crate-ci/typos
+    rev: v1.28.4
+    hooks:
+      - id: typos
+
+  - repo: https://github.com/fsfe/reuse-tool
+    rev: v5.0.2
+    hooks:
+      - id: reuse
+
+  # Rust gates run from the system toolchain so they share Cargo.toml's [lints].
+  - repo: local
+    hooks:
+      # The hook of the aislop repository looks for a global `aislop`, which
+      # `just lint-extra` does not need.
+      - id: lint-extra
+        name: just lint-extra (aislop)
+        entry: just lint-extra
+        language: system
+        pass_filenames: false
+      - id: cargo-fmt
+        name: cargo fmt --check
+        entry: cargo fmt --all -- --check
+        language: system
+        types: [rust]
+        pass_filenames: false
+      - id: cargo-clippy
+        name: cargo clippy -D warnings
+        entry: cargo clippy --all-targets --all-features -- -D warnings
+        language: system
+        types: [rust]
+        pass_filenames: false
+
+      # A merge, a revert and a fixup keep the subject that git writes.
+      - id: commit-subject
+        name: "commit subject: type(scope): summary (feat, fix, docs, chore, test, refactor, perf, build, ci)"
+        entry: '\A(?:(?:feat|fix|docs|chore|test|refactor|perf|build|ci|style|revert)(?:\([a-z0-9._/-]+\))?!?: \S|Merge |Revert "|fixup! |squash! |amend! )'
+        language: pygrep
+        args: [--multiline, --negate]
+        stages: [commit-msg]
+
+      - id: tests
+        name: just test (nextest, with the STE gates)
+        entry: just test
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: ratchet
+        name: just ratchet (risk pattern and naming counts)
+        entry: just ratchet
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: audit
+        name: just audit (cargo-deny, cargo-machete)
+        entry: just audit
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

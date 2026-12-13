@@ -1,0 +1,402 @@
+/* SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* The space rail. A tile stays flat until a hover, and the selected space has a ring in its own color. */
+.spaces-rail button {
+  min-width: calc(44px * var(--breve-scale, 1));
+  min-height: calc(44px * var(--breve-scale, 1));
+  padding: calc(4px * var(--breve-scale, 1));
+  margin: 0;
+  border-radius: 9px;
+  transition:
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 150ms ease-out,
+    box-shadow 100ms ease-out;
+}
+
+.spaces-rail button:hover {
+  background-color: alpha(currentColor, 0.08);
+  transform: scale(1.05);
+}
+
+/* A press makes the tile smaller, and the release springs it back. */
+.spaces-rail button:active {
+  transform: scale(0.92);
+}
+
+/* A focus ring, because the flat style shows almost none. Dashed and outside the
+   selection ring, so the two never read as one. */
+.spaces-rail button:focus-visible {
+  outline: 2px dashed @breve_ink;
+  outline-offset: 2px;
+}
+
+/* A parent of the selected space: a thin dashed ring, so the path shows on the rail. */
+.spaces-rail button.space-parent avatar {
+  outline: 2px dashed alpha(currentColor, 0.7);
+  outline-offset: 2px;
+}
+
+/* A ring in the color of the space, from the palette of the .space-chip of a row. */
+.spaces-rail button.space-c0 avatar { box-shadow: 0 0 0 1px alpha(@space_c0, 0.9); }
+.spaces-rail button.space-c1 avatar { box-shadow: 0 0 0 1px alpha(@space_c1, 0.9); }
+.spaces-rail button.space-c2 avatar { box-shadow: 0 0 0 1px alpha(@space_c2, 0.9); }
+.spaces-rail button.space-c3 avatar { box-shadow: 0 0 0 1px alpha(@space_c3, 0.9); }
+.spaces-rail button.space-c4 avatar { box-shadow: 0 0 0 1px alpha(@space_c4, 0.9); }
+.spaces-rail button.space-c5 avatar { box-shadow: 0 0 0 1px alpha(@space_c5, 0.9); }
+.spaces-rail button.space-c6 avatar { box-shadow: 0 0 0 1px alpha(@space_c6, 0.9); }
+.spaces-rail button.space-c7 avatar { box-shadow: 0 0 0 1px alpha(@space_c7, 0.9); }
+
+/* The selected space: a ring of its color, apart from the avatar. */
+.spaces-rail button.space-c0:checked avatar { outline: 2px solid @space_c0; outline-offset: 2px; }
+.spaces-rail button.space-c1:checked avatar { outline: 2px solid @space_c1; outline-offset: 2px; }
+.spaces-rail button.space-c2:checked avatar { outline: 2px solid @space_c2; outline-offset: 2px; }
+.spaces-rail button.space-c3:checked avatar { outline: 2px solid @space_c3; outline-offset: 2px; }
+.spaces-rail button.space-c4:checked avatar { outline: 2px solid @space_c4; outline-offset: 2px; }
+.spaces-rail button.space-c5:checked avatar { outline: 2px solid @space_c5; outline-offset: 2px; }
+.spaces-rail button.space-c6:checked avatar { outline: 2px solid @space_c6; outline-offset: 2px; }
+.spaces-rail button.space-c7:checked avatar { outline: 2px solid @space_c7; outline-offset: 2px; }
+
+/* Selection: 10% of the text color, as a GNOME sidebar. The current row and tab use it too. */
+.spaces-rail button:checked,
+/* The Home button is not in the radio group, so a class marks it as a checked tile. */
+.spaces-rail button.selected {
+  background-color: alpha(currentColor, 0.1);
+}
+
+/* A selected filter glyph takes the ink. The fold toggle is not a filter. */
+.spaces-rail button:checked:not(.rail-fold),
+.spaces-rail button.selected {
+  color: @breve_ink;
+}
+
+/* The identity header of the signed-in user. */
+/* Avatar on the 14px content edge. */
+.identity-card {
+  padding: calc(8px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1)) calc(14px * var(--breve-scale, 1));
+}
+
+.identity-card .identity-name {
+  font-weight: 700;
+}
+
+/* The presence control: a quiet pill. */
+/* Flush with the name above it. */
+.presence-pill {
+  min-height: calc(24px * var(--breve-scale, 1));
+  margin: 1px 0;
+  font-size: 0.84em;
+  color: color-mix(in srgb, currentColor var(--dim-opacity), transparent);
+}
+
+.presence-pill > button {
+  /* The smallest target that WCAG 2.5.8 permits. */
+  min-height: calc(24px * var(--breve-scale, 1));
+  padding: 1px calc(4px * var(--breve-scale, 1));
+  margin-left: calc(-4px * var(--breve-scale, 1));
+  font-weight: 400;
+}
+
+.presence-pill > button:dir(rtl) {
+  margin-left: 0;
+  margin-right: calc(-4px * var(--breve-scale, 1));
+}
+
+/* The editable personal message: a flush, italic, frameless line. */
+entry.personal-message {
+  background: none;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  min-height: 0;
+  padding: 1px 0;
+  font-size: 0.86em;
+  font-style: italic;
+  color: color-mix(in srgb, currentColor var(--dim-opacity), transparent);
+}
+
+/* The focus line is as firm as a focus ring: 2px of the ink. */
+entry.personal-message:focus-within {
+  box-shadow: inset 0 -2px 0 @breve_ink;
+}
+
+/* The emoji beside the status line: the glyph alone, at the size of the line. */
+.status-emoji {
+  /* The smallest target that WCAG 2.5.8 permits. */
+  min-height: calc(24px * var(--breve-scale, 1));
+  min-width: calc(24px * var(--breve-scale, 1));
+  padding: 1px calc(2px * var(--breve-scale, 1));
+  margin: 1px 0;
+  font-size: 0.86em;
+}
+
+/* Another person's status: the hover card, the buddy row and the member row. */
+.partner-status {
+  font-style: italic;
+  opacity: var(--dim-opacity);
+}
+
+/* The self-card presence orb sits on the avatar corner. */
+.self-orb {
+  min-width: calc(13px * var(--breve-scale, 1));
+  min-height: calc(13px * var(--breve-scale, 1));
+}
+
+/* The unread count of a space. It is not an .unread-badge, whose translucent fill wins. */
+/* A pinned space has an accent edge. A muted space fades. */
+.space-pinned {
+  box-shadow: inset 2px 0 0 @breve_fill;
+}
+
+.space-pinned:dir(rtl) {
+  box-shadow: inset -2px 0 0 @breve_fill;
+}
+
+.space-muted {
+  opacity: var(--faint-opacity);
+}
+
+.space-badge {
+  background-color: @breve_ink;
+  color: @breve_ink_fg;
+  border: 1.5px solid @view_bg_color;
+  border-radius: 9999px;
+  font-size: 0.62em;
+  font-weight: 700;
+  min-width: calc(16px * var(--breve-scale, 1));
+  min-height: calc(16px * var(--breve-scale, 1));
+  padding: 0 calc(3px * var(--breve-scale, 1));
+  box-shadow: 0 1px 2px alpha(black, 0.4);
+}
+
+/* The count of the Requests button, in the ink fill of a mention badge. */
+.requests-count {
+  background-color: @breve_ink;
+  color: @breve_ink_fg;
+  border-radius: 9999px;
+  font-size: 0.75em;
+  font-weight: 700;
+  min-width: calc(16px * var(--breve-scale, 1));
+  min-height: calc(16px * var(--breve-scale, 1));
+  padding: 0 calc(4px * var(--breve-scale, 1));
+}
+
+/* The find/sort bar sits just under the identity header. */
+.search-bar {
+  /* Room for the focus ring of the entry. */
+  padding: calc(6px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1));
+}
+
+/* Group labels: the caption heading at the secondary level. No all caps (GNOME HIG). */
+.roster-section {
+  font-size: 0.82em;
+  font-weight: 700;
+  opacity: var(--dim-opacity);
+}
+
+/* A group heading in a scrolled list. No fill, as a GNOME sidebar heading. */
+.roster-heading {
+  padding: calc(4px * var(--breve-scale, 1)) calc(12px * var(--breve-scale, 1)) calc(4px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1));
+}
+
+.roster-section.breve-ink {
+  opacity: 0.9;
+}
+
+/*
+ * The order control of a Home section heading adds no padding. 24px is the smallest target of WCAG
+ * 2.2 AA.
+ */
+.heading-sort {
+  min-height: calc(24px * var(--breve-scale, 1));
+  min-width: calc(24px * var(--breve-scale, 1));
+  padding: 0;
+  margin: 0;
+  opacity: var(--faint-opacity);
+}
+
+.heading-sort:hover,
+.heading-sort:focus-visible,
+.heading-sort:checked {
+  opacity: 1;
+}
+
+/* Dense rows: less than the comfortable default padding. */
+.navigation-sidebar {
+  padding: calc(2px * var(--breve-scale, 1));
+  background: none;
+}
+
+.navigation-sidebar row {
+  min-height: 0;
+  padding: calc(3px * var(--breve-scale, 1)) calc(6px * var(--breve-scale, 1));
+  border-radius: 9px;
+  transition:
+    background-color 150ms ease-out,
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* A hover is neutral, as the selection. The breve skin adds the motion. */
+.navigation-sidebar row:hover {
+  background-color: alpha(currentColor, 0.05);
+}
+
+/* Roster/member rows hug their content. */
+row.activatable {
+  min-height: 0;
+}
+
+/* An unread room name is bold. */
+.roster-name.unread {
+  font-weight: 700;
+}
+
+/* The arrow of the tree stays quiet until a hover or the focus. */
+.navigation-sidebar treeexpander > expander {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.navigation-sidebar row:hover treeexpander > expander,
+.navigation-sidebar row:focus-within treeexpander > expander,
+.navigation-sidebar row:selected treeexpander > expander,
+.navigation-sidebar treeexpander > expander:checked {
+  opacity: 1;
+}
+
+/* Last message or status under a buddy name. */
+.roster-preview {
+  opacity: var(--dim-opacity);
+}
+
+/* Thread toggle: shown on hover or focus, or while open. 32 px wide as a hit target. */
+.thread-toggle {
+  min-width: calc(32px * var(--breve-scale, 1));
+  min-height: calc(16px * var(--breve-scale, 1));
+  padding: 0;
+  opacity: 0;
+}
+
+row:hover .thread-toggle,
+row:focus-within .thread-toggle,
+.thread-toggle.expanded {
+  opacity: 1;
+}
+
+/* Caption size. */
+.roster-thread-mark,
+.roster-call-mark {
+  -gtk-icon-size: 0.82em;
+}
+
+/* A call is on in this room: the ink, where a call elsewhere stays dim. */
+.roster-call-mark.call-here {
+  color: @breve_ink;
+}
+
+/* A room has a rounded-square avatar, a person a round one. The `avatar` node is
+   the inner node of an Adw.Avatar, which holds the class. */
+.room-avatar > avatar {
+  border-radius: 6px;
+}
+
+/* Tabular numerals for unread counts and timestamps. */
+.numeric {
+  font-feature-settings: "tnum";
+}
+
+/* A presence dot: `.presence` plus a state class. */
+.presence {
+  min-width: calc(10px * var(--breve-scale, 1));
+  min-height: calc(10px * var(--breve-scale, 1));
+  border-radius: 9999px;
+  border: 1px solid alpha(black, 0.2);
+  box-shadow: 0 1px 1px alpha(black, 0.15);
+  /* A change of state fades across. */
+  transition: background-color 200ms ease-out;
+}
+
+.presence.online {
+  background-color: @success_color;
+}
+
+.presence.away {
+  background-color: @warning_color;
+}
+
+.presence.busy {
+  background-color: @error_color;
+}
+
+/* An offline dot is solid. The avatar must not show through it. */
+.presence.offline {
+  background-color: color-mix(in srgb, currentColor var(--faint-opacity), @view_bg_color);
+}
+
+/* A row of the buddy list that a dragged file is over. */
+.room-drop-target {
+  background-color: alpha(@breve_fill, 0.22);
+  border-radius: 9px;
+}
+
+/*
+ * Recent Mentions (`roster/mentions.rs`): a dense list. Each row has an avatar and a colored name.
+ * Each day has a heading. A new mention has an accent edge.
+ */
+.mention-tray .mention-list {
+  background: none;
+}
+
+.mention-tray .mention-day {
+  padding: 8px 10px 2px;
+}
+
+.mention-tray .mention-row {
+  padding: 6px 10px;
+  border-radius: 9px;
+}
+
+.mention-tray .mention-row.unseen {
+  box-shadow: inset 3px 0 @breve_ink;
+}
+
+.mention-tray .mention-sender {
+  font-weight: 700;
+}
+
+.mention-tray .mention-row.unseen:dir(rtl) {
+  box-shadow: inset -3px 0 @breve_ink;
+}
+
+/* Another person types (roster/row/typing.rs): the dots of the typing bar, smaller. */
+.roster-typing .typing-dot {
+  min-width: calc(4px * var(--breve-scale, 1));
+  min-height: calc(4px * var(--breve-scale, 1));
+}
+
+/* On the avatar of the avatars stage: a pill of the view color behind the dots. */
+.avatar-typing {
+  padding: calc(2px * var(--breve-scale, 1));
+  border-radius: 9999px;
+  background-color: @view_bg_color;
+}
+
+.avatar-typing .typing-dot {
+  min-width: calc(3px * var(--breve-scale, 1));
+  min-height: calc(3px * var(--breve-scale, 1));
+}
+
+/* The grid of Manage: one shape for each state. Blue is power and red is a ban; the shape
+   carries the state too. */
+.grid-mark {
+  font-size: 1.15em;
+  font-weight: 700;
+}
+
+.grid-mark.mark-power {
+  color: @accent_color;
+}
+
+.grid-mark.mark-banned {
+  color: @error_color;
+}

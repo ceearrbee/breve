@@ -20,8 +20,8 @@
 
     <list>
       <item><p>Zoom with the scroll wheel, a pinch gesture, <key>+</key> /
-      <key>-</key>, <key>0</key> (fit to window), or <key>1</key> (actual size;
-      double-click toggles between the two).</p></item>
+      <key>-</key>, <key>0</key> (fit to window), or <key>1</key> (actual size).
+      Double-click toggles between the two.</p></item>
       <item><p>Standard shortcuts work too:
       <keyseq><key>Ctrl</key><key>0</key></keyseq> for actual size,
       <keyseq><key>Ctrl</key><key>C</key></keyseq> to copy, and
@@ -80,14 +80,14 @@
     download when you click play (the corner button opens them in the viewer).
     Direct <code>https</code> links ending in <code>.mp4</code> or
     <code>.webm</code> get a <gui>Play video</gui> button (up to 100 MB, when
-    link previews are enabled). Videos start muted; click <gui>Sound On</gui> or
+    link previews are enabled). Videos start muted. Click <gui>Sound On</gui> or
     press <key>M</key> to unmute. If a codec is missing, use <gui>Open in
     Another App</gui>.</p>
 
     <p>Links to YouTube or Vimeo show a card with <gui>Watch on YouTube</gui> or
     <gui>Watch on Vimeo</gui> and only load the official embedded player once
-    clicked (with no cookies kept after quitting; links inside the player open
-    in your browser). In the AppImage, embedded players require
+    clicked (no cookies are kept after quitting). Links inside the player open
+    in your browser. In the AppImage, embedded players require
     <code>bubblewrap</code> and <code>xdg-dbus-proxy</code>, otherwise they open
     in your browser. Video thumbnails come from your homeserver unless you
     enable <gui>Fetch video thumbnails from the video site</gui> (see
@@ -127,7 +127,7 @@
     <list>
       <item><p>The attach button (<gui>Photo or Video…</gui>,
       <gui>Document…</gui>, <gui>Any File…</gui>, <gui>Poll…</gui>, or
-      <gui>Location…</gui>; see <link xref="composer"/>).</p></item>
+      <gui>Location…</gui>, see <link xref="composer"/>).</p></item>
       <item><p>Pasting an image with
       <keyseq><key>Ctrl</key><key>V</key></keyseq> (animated GIFs keep their
       animation).</p></item>
@@ -142,7 +142,7 @@
 
     <p>By default, Breve strips EXIF metadata (location, camera, timestamp) from
     JPEG, PNG, and WebP images and applies camera rotation so photos appear
-    upright; turn off <gui>Remove picture details</gui> on the Privacy and
+    upright. Turn off <gui>Remove picture details</gui> on the Privacy and
     Network page of Settings to send originals untouched. Single audio or video
     files can be previewed in the dialog.</p>
 

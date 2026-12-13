@@ -1,0 +1,331 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// Home: the catch-up page of the docked pane. One column lists what needs your attention, most
+// important first: requests that need an answer, then people, then rooms. When nothing needs
+// attention, it says so and offers a way to start. What Is New and First Steps are at the bottom.
+//
+// `.home-page` joins the paper group with `.roster-list` and `.message-list`.
+template $BreveHomeView : Adw.Bin {
+  child: Gtk.ScrolledWindow scroller {
+    hscrollbar-policy: never;
+
+    child: Adw.Clamp {
+      maximum-size: 720;
+      tightening-threshold: 560;
+
+      child: Gtk.Box page {
+        orientation: vertical;
+        spacing: 18;
+        margin-top: 12;
+        margin-bottom: 18;
+        margin-start: 12;
+        margin-end: 12;
+
+        styles ["home-page", "recency-active"]
+
+        // The time-of-day greeting, such as "Good evening". Hidden when there is no local clock.
+        Gtk.Label greeting_label {
+          xalign: 0;
+          wrap: true;
+          visible: false;
+
+          styles ["title-2", "home-greeting"]
+        }
+
+        // How much is waiting, the way to the next item, and the sort order.
+        Gtk.Box summary_heading {
+          spacing: 8;
+
+          styles ["roster-section-header", "roster-heading"]
+
+          // It wraps, so the whole count shows.
+          Gtk.Label summary_label {
+            xalign: 0;
+            hexpand: true;
+            wrap: true;
+
+            styles ["heading"]
+          }
+
+          Gtk.Button unread_open_first {
+            label: _("Open Next Unread");
+            action-name: "app.catch-up";
+            visible: false;
+
+            styles ["flat"]
+          }
+
+          Adw.Bin sort_slot {}
+        }
+
+        // A chip for each space with unread messages. A chip shows only that space's conversations.
+        Gtk.FlowBox space_chips {
+          visible: false;
+          max-children-per-line: 12;
+          min-children-per-line: 1;
+          row-spacing: 4;
+          column-spacing: 4;
+          selection-mode: none;
+          halign: start;
+          accessible-role: list;
+
+          styles ["home-chips"]
+        }
+
+        Gtk.Box requests_zone {
+          orientation: vertical;
+          spacing: 6;
+          visible: false;
+          accessible-role: group;
+
+          Gtk.Box requests_heading {
+            spacing: 8;
+
+            styles ["roster-section-header", "roster-heading"]
+
+            Gtk.Label {
+              label: _("Requests");
+              xalign: 0;
+
+              styles ["roster-section", "heading"]
+            }
+
+            Gtk.Label requests_count {
+              xalign: 0;
+              hexpand: true;
+
+              styles ["numeric", "dimmed", "caption"]
+            }
+
+            Gtk.Button {
+              label: _("All Requests");
+              action-name: "app.requests";
+
+              styles ["flat"]
+            }
+          }
+
+          Gtk.ListView invites_list {
+            vexpand: false;
+            valign: start;
+
+            styles ["home-invites"]
+          }
+
+          Gtk.ListBox knocks_list {
+            visible: false;
+            selection-mode: none;
+
+            styles ["boxed-list"]
+          }
+        }
+
+        Gtk.Box dms_zone {
+          orientation: vertical;
+          spacing: 4;
+          visible: false;
+          accessible-role: group;
+
+          Gtk.Box dms_heading {
+            spacing: 8;
+
+            styles ["roster-section-header", "roster-heading"]
+
+            Gtk.Label {
+              label: _("People");
+              xalign: 0;
+
+              styles ["roster-section", "heading"]
+            }
+
+            Gtk.Label dms_count {
+              xalign: 0;
+              hexpand: true;
+
+              styles ["numeric", "dimmed", "caption"]
+            }
+          }
+
+          Gtk.ListBox dms_list {
+            selection-mode: none;
+
+            styles ["home-list"]
+          }
+        }
+
+        Gtk.Box rooms_zone {
+          orientation: vertical;
+          spacing: 4;
+          visible: false;
+          accessible-role: group;
+
+          Gtk.Box rooms_heading {
+            spacing: 8;
+
+            styles ["roster-section-header", "roster-heading"]
+
+            Gtk.Label {
+              label: _("Rooms");
+              xalign: 0;
+
+              styles ["roster-section", "heading"]
+            }
+
+            Gtk.Label rooms_count {
+              xalign: 0;
+              hexpand: true;
+
+              styles ["numeric", "dimmed", "caption"]
+            }
+          }
+
+          Gtk.ListBox rooms_list {
+            selection-mode: none;
+
+            styles ["home-list"]
+          }
+        }
+
+        Gtk.Button unread_all {
+          label: _("Show All Unread");
+          halign: start;
+          visible: false;
+
+          styles ["flat"]
+        }
+
+        // A muted conversation with no mention never clutters the page: muted ones collapse into
+        // one line that expands on click.
+        Gtk.Expander muted_zone {
+          visible: false;
+
+          label-widget: Gtk.Label muted_label {
+            xalign: 0;
+
+            styles ["caption", "dimmed"]
+          };
+
+          child: Gtk.ListBox muted_list {
+            selection-mode: none;
+            margin-top: 4;
+
+            styles ["home-list"]
+          };
+        }
+
+        // Nothing needs attention: one sentence and a way to start.
+        Gtk.Box quiet_zone {
+          orientation: vertical;
+          spacing: 8;
+          halign: center;
+          visible: false;
+          margin-top: 24;
+          margin-bottom: 12;
+
+          styles ["home-quiet"]
+
+          Gtk.Image quiet_icon {
+            icon-name: "object-select-symbolic";
+
+            styles ["dimmed"]
+          }
+
+          Gtk.Label {
+            label: _("No Unread Messages");
+            wrap: true;
+            justify: center;
+
+            styles ["title-2"]
+          }
+
+          Gtk.Label {
+            label: _("Nothing needs your attention. New messages appear here.");
+            wrap: true;
+            justify: center;
+
+            styles ["dimmed"]
+          }
+
+          Gtk.Box {
+            spacing: 8;
+            halign: center;
+            margin-top: 6;
+
+            Gtk.Button {
+              // A long name wraps at a large text size.
+              child: Gtk.Label {
+                label: _("New Direct Message…");
+                wrap: true;
+                justify: center;
+              };
+              action-name: "app.new-dm";
+
+              styles ["pill", "suggested-action"]
+            }
+
+            Gtk.Button {
+              // A long name wraps at a large text size.
+              child: Gtk.Label {
+                label: _("Join a Room…");
+                wrap: true;
+                justify: center;
+              };
+              action-name: "app.join-room";
+
+              styles ["pill"]
+            }
+          }
+        }
+
+        Gtk.Box whats_new_zone {
+          orientation: vertical;
+          spacing: 8;
+          visible: false;
+          accessible-role: group;
+
+          styles ["whats-new"]
+
+          Gtk.Label whats_new_version {
+            xalign: 0;
+            wrap: true;
+
+            styles ["heading"]
+          }
+
+          Gtk.Label whats_new_lines {
+            xalign: 0;
+            wrap: true;
+
+            styles ["caption", "dimmed"]
+          }
+
+          Gtk.Box {
+            spacing: 8;
+            halign: end;
+
+            // Neither is a suggested action: this card must stay below every
+            // mention badge in the hierarchy.
+            Gtk.Button whats_new_all {
+              label: _("Show All Changes");
+
+              styles ["flat"]
+            }
+
+            Gtk.Button whats_new_close {
+              label: _("Close");
+
+              styles ["flat"]
+            }
+          }
+        }
+
+        // The first-steps card is added here from code.
+        Adw.Bin steps_slot {}
+      };
+    };
+  };
+}

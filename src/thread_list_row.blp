@@ -1,0 +1,55 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+
+// One thread-list entry: the root message (title), a preview of the latest reply
+// (subtitle), and a reply-count + last-updated trailer. Bound to a ThreadObject
+// by the list factory (see thread_list.rs).
+template $ThreadListRow: Gtk.Box {
+  spacing: 8;
+  margin-start: 6;
+  margin-end: 6;
+  margin-top: 4;
+  margin-bottom: 4;
+
+  Gtk.Box {
+    orientation: vertical;
+    spacing: 1;
+    hexpand: true;
+
+    Gtk.Label root_label {
+      xalign: 0;
+      ellipsize: end;
+      styles ["heading"]
+    }
+
+    Gtk.Label latest_label {
+      xalign: 0;
+      ellipsize: end;
+      visible: false;
+      styles ["dimmed", "caption"]
+    }
+  }
+
+  Gtk.Box {
+    orientation: vertical;
+    valign: center;
+
+    Gtk.Label updated_label {
+      xalign: 1;
+      styles ["dimmed", "caption", "numeric"]
+    }
+
+    Gtk.Label count_label {
+      xalign: 1;
+      styles ["dimmed", "caption"]
+    }
+
+    Gtk.Label unread_label {
+      xalign: 1;
+      visible: false;
+      styles ["unread-badge", "numeric"]
+    }
+  }
+}

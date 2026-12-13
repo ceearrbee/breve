@@ -1,0 +1,492 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// The home page of one space: a tab in the conversation pane, or its own window in the Classic
+// layout (space_home.rs). A switcher shows Home and People, and Manage for a moderator. Built in
+// roster/space_view.rs.
+template $SpaceView: Adw.Bin {
+  Gtk.ScrolledWindow {
+    hscrollbar-policy: never;
+    vexpand: true;
+
+    styles ["space-view"]
+
+    Adw.Clamp {
+      maximum-size: 760;
+      tightening-threshold: 480;
+
+      Gtk.Box {
+        orientation: vertical;
+        spacing: 12;
+        margin-start: 12;
+        margin-end: 12;
+        margin-top: 8;
+        margin-bottom: 20;
+
+        // Back goes up one level, to the parent space. The path names each parent.
+        Gtk.Box path_bar {
+          visible: false;
+          spacing: 6;
+
+          Gtk.Button back_button {
+            tooltip-text: _("Go to parent space");
+
+            child: Adw.ButtonContent {
+              icon-name: "go-previous-symbolic";
+              label: _("Back");
+            };
+
+            styles ["flat"]
+          }
+
+          Gtk.Box path_box {
+            spacing: 2;
+            valign: center;
+          }
+        }
+
+        Gtk.Box {
+          spacing: 12;
+
+          Adw.Avatar space_avatar {
+            size: 56;
+            show-initials: true;
+            valign: center;
+          }
+
+          Gtk.Box {
+            orientation: vertical;
+            spacing: 2;
+            valign: center;
+            hexpand: true;
+
+            Gtk.Label name_label {
+              xalign: 0;
+              wrap: true;
+
+              styles ["title-2"]
+            }
+
+            Gtk.Label stats_label {
+              xalign: 0;
+
+              styles ["dimmed", "numeric"]
+            }
+          }
+        }
+
+        Gtk.Box {
+          orientation: vertical;
+          spacing: 3;
+
+          Gtk.Label topic_label {
+            visible: false;
+            xalign: 0;
+            wrap: true;
+            lines: 4;
+            ellipsize: end;
+
+            styles ["dimmed"]
+          }
+
+          Gtk.Button topic_more_button {
+            visible: false;
+            halign: start;
+            label: _("Show More");
+
+            styles ["flat", "topic-more"]
+          }
+        }
+
+        Gtk.Box {
+          spacing: 6;
+
+          // A member who can invite. See space_view/manage.rs.
+          Gtk.Button invite_button {
+            visible: false;
+            label: _("Invite People…");
+
+            styles ["suggested-action"]
+          }
+
+          Gtk.MenuButton menu_button {
+            icon-name: "view-more-symbolic";
+            tooltip-text: _("Space menu");
+
+            accessibility {
+              label: _("Space menu");
+            }
+          }
+        }
+
+        Adw.InlineViewSwitcher switcher {
+          stack: sections;
+          halign: center;
+        }
+
+        Adw.ViewStack sections {
+          vhomogeneous: false;
+
+          Adw.ViewStackPage {
+            name: "home";
+            title: _("Home");
+
+            child: Gtk.Box {
+              orientation: vertical;
+              spacing: 6;
+
+              Gtk.Label rooms_heading {
+                xalign: 0;
+                label: _("Your rooms");
+
+                styles ["heading"]
+              }
+
+              Gtk.ListBox rooms_list {
+                selection-mode: none;
+
+                styles ["boxed-list"]
+              }
+
+              Gtk.Label empty_label {
+                visible: false;
+                xalign: 0;
+                label: _("You're not in any room in this space.");
+
+                styles ["dimmed"]
+              }
+
+              Gtk.Box join_heading {
+                visible: false;
+                spacing: 6;
+                margin-top: 12;
+
+                Gtk.Label {
+                  xalign: 0;
+                  hexpand: true;
+                  label: _("Rooms you can join");
+
+                  styles ["heading"]
+                }
+
+                // Joins the space's rooms that you haven't joined yet, after showing a list of
+                // their risks.
+                Gtk.Button join_all_button {
+                  label: _("Join All…");
+
+                  styles ["flat"]
+                }
+              }
+
+              // "Joined 3 of 12", with Stop, while Join All runs.
+              Gtk.Box join_all_bar {
+                visible: false;
+                spacing: 6;
+
+                Gtk.Label join_all_label {
+                  xalign: 0;
+                  hexpand: true;
+
+                  styles ["dimmed"]
+                }
+
+                Gtk.Button join_all_stop {
+                  label: _("Stop");
+
+                  styles ["flat"]
+                }
+              }
+
+              Gtk.ListBox join_list {
+                visible: false;
+                selection-mode: none;
+
+                styles ["boxed-list"]
+              }
+
+              // A manager of the space only. See space_view/manage.rs.
+              Gtk.Box manage_rooms_bar {
+                visible: false;
+                spacing: 6;
+                margin-top: 6;
+
+                Gtk.Button new_room_button {
+                  label: _("New Room…");
+                }
+
+                Gtk.Button add_rooms_button {
+                  label: _("Add Existing Rooms…");
+                }
+              }
+
+              Gtk.Box subspaces_section {
+                visible: false;
+                orientation: vertical;
+                spacing: 6;
+                margin-top: 12;
+
+                Gtk.Label {
+                  xalign: 0;
+                  label: _("Subspaces");
+
+                  styles ["heading"]
+                }
+
+                Gtk.ListBox subspaces_list {
+                  selection-mode: none;
+
+                  styles ["boxed-list"]
+                }
+              }
+
+              Gtk.Box manage_spaces_bar {
+                visible: false;
+                spacing: 6;
+
+                Gtk.Button new_space_button {
+                  label: _("New Space…");
+                }
+
+                Gtk.Button add_space_button {
+                  label: _("Add Existing Space…");
+                }
+              }
+            };
+          }
+
+          Adw.ViewStackPage {
+            name: "people";
+            title: _("People");
+
+            child: Gtk.Box {
+              orientation: vertical;
+              spacing: 6;
+
+              Gtk.Label power_heading {
+                visible: false;
+                xalign: 0;
+                label: _("Admins and moderators");
+
+                styles ["heading"]
+              }
+
+              Gtk.ListBox power_list {
+                visible: false;
+                selection-mode: none;
+
+                styles ["boxed-list"]
+              }
+
+              Gtk.Label people_title {
+                xalign: 0;
+                margin-top: 12;
+                label: _("Space members");
+
+                styles ["heading"]
+              }
+
+              Gtk.ListBox member_list {
+                selection-mode: none;
+
+                styles ["boxed-list"]
+              }
+            };
+          }
+
+          // A person who can ban in at least one room of the space. See space_view/manage_tab.rs.
+          Adw.ViewStackPage manage_page {
+            name: "manage";
+            title: _("Manage");
+            visible: false;
+
+            child: Gtk.Stack manage_stack {
+              vhomogeneous: false;
+              transition-type: crossfade;
+
+              Gtk.StackPage {
+                name: "overview";
+
+                child: Gtk.Box {
+                  orientation: vertical;
+                  spacing: 6;
+
+                  Adw.ToggleGroup view_toggle {
+                    halign: center;
+                    margin-bottom: 6;
+
+                    Adw.Toggle {
+                      name: "list";
+                      label: _("List");
+                    }
+
+                    Adw.Toggle {
+                      name: "table";
+                      label: _("Table");
+                    }
+
+                    Adw.Toggle {
+                      name: "grid";
+                      label: _("Grid");
+                    }
+                  }
+
+                  Gtk.Stack view_stack {
+                    vhomogeneous: false;
+
+                    Gtk.StackPage {
+                      name: "list";
+
+                      child: Gtk.Box {
+                        orientation: vertical;
+                        spacing: 6;
+
+                        Gtk.Label check_heading {
+                          xalign: 0;
+                          label: _("Needs review");
+
+                          styles ["heading"]
+                        }
+
+                        Gtk.Label {
+                          xalign: 0;
+                          wrap: true;
+                          label: _("People banned in one room but members of another. Also people on a ban list you follow.");
+
+                          styles ["dimmed"]
+                        }
+
+                        Gtk.ListBox check_list {
+                          selection-mode: none;
+
+                          styles ["boxed-list"]
+                        }
+
+                        Gtk.Label checked_label {
+                          xalign: 0;
+                          wrap: true;
+
+                          styles ["dimmed"]
+                        }
+
+                        Gtk.Label {
+                          xalign: 0;
+                          margin-top: 12;
+                          label: _("Rooms");
+
+                          styles ["heading"]
+                        }
+
+                        Gtk.ListBox manage_rooms_list {
+                          selection-mode: none;
+
+                          styles ["boxed-list"]
+                        }
+
+                        Gtk.Box {
+                          spacing: 6;
+                          margin-top: 12;
+
+                          Gtk.Label bans_heading {
+                            xalign: 0;
+                            hexpand: true;
+                            label: _("Bans");
+
+                            styles ["heading"]
+                          }
+
+                          Gtk.ToggleButton bans_toggle {
+                            label: _("Show Bans");
+                          }
+                        }
+
+                        Gtk.ListBox bans_list {
+                          visible: false;
+                          selection-mode: none;
+
+                          styles ["boxed-list"]
+                        }
+                      };
+                    }
+
+                    Gtk.StackPage {
+                      name: "table";
+
+                      child: Gtk.ScrolledWindow {
+                        min-content-height: 420;
+                        propagate-natural-height: true;
+
+                        Gtk.ColumnView rooms_table {
+                          show-row-separators: true;
+                          reorderable: false;
+
+                          styles ["data-table"]
+                        }
+                      };
+                    }
+
+                    Gtk.StackPage {
+                      name: "grid";
+
+                      child: Gtk.Box {
+                        orientation: vertical;
+                        spacing: 6;
+
+                        Gtk.ScrolledWindow {
+                          min-content-height: 420;
+                          propagate-natural-height: true;
+
+                          Gtk.ColumnView member_grid {
+                            show-row-separators: true;
+                            reorderable: false;
+
+                            styles ["data-table"]
+                          }
+                        }
+
+                        Gtk.Label {
+                          xalign: 0;
+                          wrap: true;
+                          label: _("◆ Power   ● Member   ◐ Muted   ○ Invited   ⊘ Banned   Empty: not in the room");
+
+                          styles ["dimmed"]
+                        }
+                      };
+                    }
+                  }
+                };
+              }
+
+              Gtk.StackPage {
+                name: "detail";
+
+                child: Gtk.Box {
+                  orientation: vertical;
+                  spacing: 6;
+
+                  Gtk.Button detail_back {
+                    halign: start;
+
+                    child: Adw.ButtonContent {
+                      icon-name: "go-previous-symbolic";
+                      label: _("Back");
+                    };
+
+                    styles ["flat"]
+                  }
+
+                  Gtk.Box detail_box {
+                    orientation: vertical;
+                    spacing: 6;
+                  }
+                };
+              }
+            };
+          }
+        }
+      }
+    }
+  }
+}

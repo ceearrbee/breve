@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: Problem
+description: Something in Breve does not work as it should.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: The steps that show the problem, one on each line.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: In About, the copy button next to the version.
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: Build
+      options:
+        - Flatpak
+        - AppImage
+        - Build from source
+    validations:
+      required: true
+  - type: input
+    id: homeserver
+    attributes:
+      label: Homeserver software
+      description: For example, Synapse or matrix.org. Don't give your user ID.
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: >-
+        Settings, Advanced, then Copy diagnostics. The log has no message text
+        or credentials. Don't paste a log made with
+        BREVE_LOG_UNSAFE=1.
+      render: text

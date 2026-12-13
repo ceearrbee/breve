@@ -1,0 +1,1972 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The classic wording set. `just wording` updates it from po/breve.pot; edit the texts here.
+msgid ""
+msgstr ""
+"Project-Id-Version: breve\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Keep contacts, rooms, and spaces organized in a buddy list. Open conversations in separate windows, tabs, or a single docked window."
+msgstr "Keep contacts, chat rooms, and groups organized in a buddy list. Open conversations in separate windows, tabs, or a single docked window."
+
+msgid "Stickers, emoji, GIF search, and per-room appearance"
+msgstr "Stickers, emoji, GIF search, and per-chat room appearance"
+
+msgid "Home view showing unread messages, people, and spaces"
+msgstr "Home view showing unread messages, people, and groups"
+
+msgid "Your profile in rooms"
+msgstr "Your profile in chat rooms"
+
+msgid "Rooms where you use a custom name or picture"
+msgstr "Chat rooms where you use a custom name or picture"
+
+msgid "You'll leave every room and all your devices will be signed out. This can't be undone."
+msgstr "You'll leave every chat room and all your devices will be signed out. This can't be undone."
+
+msgid "Use Account Profile in This Room?"
+msgstr "Use Account Profile in This Chat Room?"
+
+msgid "You're not in this room."
+msgstr "You're not in this chat room."
+
+msgid "This device doesn't have the room yet. Try again in a few seconds."
+msgstr "This device doesn't have the chat room yet. Try again in a few seconds."
+
+msgid "Couldn't join that room."
+msgstr "Couldn't join that chat room."
+
+msgid "Space"
+msgstr "Group"
+
+msgid "New Direct Message…"
+msgstr "New Private Message…"
+
+msgid "Join a Room…"
+msgstr "Join a Chat Room…"
+
+msgid "Show Room Events"
+msgstr "Show Chat Room Events"
+
+msgid "Breve couldn't load this room's history. Try again."
+msgstr "Breve couldn't load this chat room's history. Try again."
+
+msgid "This computer can't play this file ({mime}) because it has no decoder for it. You can still send it. People in the room can play it if they have a decoder."
+msgstr "This computer can't play this file ({mime}) because it has no decoder for it. You can still send it. People in the chat room can play it if they have a decoder."
+
+msgid "Breve can't set the room picture from an mxc: address. Enter a file path."
+msgstr "Breve can't set the chat room picture from an mxc: address. Enter a file path."
+
+msgid "Enter a room address, such as /join #room:example.org."
+msgstr "Enter a chat room address, such as /join #room:example.org."
+
+msgid "Encrypt This Room?"
+msgstr "Encrypt This Chat Room?"
+
+msgid "Upgrade This Room?"
+msgstr "Upgrade This Chat Room?"
+
+msgid "The homeserver makes a new room and closes this one. Members see a link to the new room, and each member joins it on their own. You can't undo an upgrade."
+msgstr "The homeserver makes a new chat room and closes this one. Members see a link to the new chat room, and each member joins it on their own. You can't undo an upgrade."
+
+msgid "Opened direct message with {user}."
+msgstr "Opened private message with {user}."
+
+msgid "You left the room."
+msgstr "You left the chat room."
+
+msgid "This room has no topic."
+msgstr "This chat room has no topic."
+
+msgid "Room name updated."
+msgstr "Chat room name updated."
+
+msgid "Marked as a direct message."
+msgstr "Marked as a private message."
+
+msgid "Marked as a room."
+msgstr "Marked as a chat room."
+
+msgid "Room forgotten."
+msgstr "Chat room forgotten."
+
+msgid "Room address updated."
+msgstr "Chat room address updated."
+
+msgid "Room upgraded."
+msgstr "Chat room upgraded."
+
+msgid "Room profile picture updated."
+msgstr "Chat room profile picture updated."
+
+msgid "Room picture updated."
+msgstr "Chat room picture updated."
+
+msgid "This deletes the message for everyone in the room."
+msgstr "This deletes the message for everyone in the chat room."
+
+msgid "This deletes another person's message for everyone in the room."
+msgstr "This deletes another person's message for everyone in the chat room."
+
+msgid "Leave room after importing"
+msgstr "Leave chat room after importing"
+
+msgid "Only applies if Breve joined the room for this import."
+msgstr "Only applies if Breve joined the chat room for this import."
+
+msgid "Paste the ID or address of a room with a sticker pack, such as one from a sticker bot. Breve joins the room and copies its stickers into your personal pack."
+msgstr "Paste the ID or address of a chat room with a sticker pack, such as one from a sticker bot. Breve joins the chat room and copies its stickers into your personal pack."
+
+msgid "That pack has no stickers. Left the room."
+msgstr "That pack has no stickers. Left the chat room."
+
+msgid "That pack has no stickers. You're still in the room."
+msgstr "That pack has no stickers. You're still in the chat room."
+
+msgid "Stickers imported; left the room"
+msgstr "Stickers imported; left the chat room"
+
+msgid "Stickers imported. You're still in the room."
+msgstr "Stickers imported. You're still in the chat room."
+
+msgid "This Room"
+msgstr "This Chat Room"
+
+msgid "Another Room"
+msgstr "Another Chat Room"
+
+msgid "In every room"
+msgstr "In every chat room"
+
+msgid "Show this pack in the Stickers tab of every room"
+msgstr "Show this pack in the Stickers tab of every chat room"
+
+msgid "Remove this sticker from the room pack?"
+msgstr "Remove this sticker from the chat room pack?"
+
+msgid "Each member of the room loses the sticker."
+msgstr "Each member of the chat room loses the sticker."
+
+msgid "This room hides that type of event. Show it under Look and Reading in Room Settings."
+msgstr "This chat room hides that type of event. Show it under Look and Reading in Chat room Settings."
+
+msgid "Everyone in this room can see this place: {place}"
+msgstr "Everyone in this chat room can see this place: {place}"
+
+msgid "Notify everyone in the room"
+msgstr "Notify everyone in the chat room"
+
+msgid "The messages from before the upgrade are in the earlier room"
+msgstr "The messages from before the upgrade are in the earlier chat room"
+
+msgid "Hide room events"
+msgstr "Hide chat room events"
+
+msgid "Collapse room events"
+msgstr "Collapse chat room events"
+
+msgid "{n} room event"
+msgid_plural "{n} room events"
+msgstr[0] "{n} chat room event"
+msgstr[1] "{n} chat room events"
+
+msgid "Show room events"
+msgstr "Show chat room events"
+
+msgid "The direct message couldn't be opened"
+msgstr "The private message couldn't be opened"
+
+msgid "Scheduled messages aren't available in encrypted rooms because the homeserver would store them unencrypted"
+msgstr "Scheduled messages aren't available in encrypted chat rooms because the homeserver would store them unencrypted"
+
+msgid "Still checking whether this room is encrypted. Try again in a moment"
+msgstr "Still checking whether this chat room is encrypted. Try again in a moment"
+
+msgid "Reset a user's power level to the room default"
+msgstr "Reset a user's power level to the chat room default"
+
+msgid "Join a room"
+msgstr "Join a chat room"
+
+msgid "Leave the room"
+msgstr "Leave the chat room"
+
+msgid "Set the room name"
+msgstr "Set the chat room name"
+
+msgid "Mark this room as a direct message"
+msgstr "Mark this chat room as a private message"
+
+msgid "Mark this direct message as a room"
+msgstr "Mark this private message as a chat room"
+
+msgid "Forget this room"
+msgstr "Forget this chat room"
+
+msgid "Add a widget to this room"
+msgstr "Add a widget to this chat room"
+
+msgid "Request to join a room"
+msgstr "Request to join a chat room"
+
+msgid "Set the room's main address"
+msgstr "Set the chat room's main address"
+
+msgid "Set your name in every room"
+msgstr "Set your name in every chat room"
+
+msgid "Set your name in this room. Leave the name out to remove it"
+msgstr "Set your name in this chat room. Leave the name out to remove it"
+
+msgid "Set your picture in every room. Leave the file out to open a file chooser"
+msgstr "Set your picture in every chat room. Leave the file out to open a file chooser"
+
+msgid "Set the room picture"
+msgstr "Set the chat room picture"
+
+msgid "Set your picture in this room. Leave the file out to remove it"
+msgstr "Set your picture in this chat room. Leave the file out to remove it"
+
+msgid "Send a direct message"
+msgstr "Send a private message"
+
+msgid "Open a direct message"
+msgstr "Open a private message"
+
+msgid "Discard this room's encryption session"
+msgstr "Discard this chat room's encryption session"
+
+msgid "Upgrade the room version"
+msgstr "Upgrade the chat room version"
+
+msgid "Rooms"
+msgstr "Chat Rooms"
+
+msgid "Room admin"
+msgstr "Chat room admin"
+
+msgid "To leave, block a person or report a message, use the room menu or the message menu."
+msgstr "To leave, block a person or report a message, use the chat room menu or the message menu."
+
+msgid "This room has been upgraded"
+msgstr "This chat room has been upgraded"
+
+msgid "Go to New Room"
+msgstr "Go to New Chat Room"
+
+msgid "Breve couldn't join the new room"
+msgstr "Breve couldn't join the new chat room"
+
+msgid "Media in this room is hidden by your settings."
+msgstr "Media in this chat room is hidden by your settings."
+
+msgid "Removes the reaction for everyone in the room."
+msgstr "Removes the reaction for everyone in the chat room."
+
+msgid "Ask in the Matrix Room"
+msgstr "Ask in the Matrix Chat Room"
+
+msgid "Your current picture or room pictures couldn't be read, so rooms with their own picture can't be found. Nothing was changed."
+msgstr "Your current picture or chat room pictures couldn't be read, so chat rooms with their own picture can't be found. Nothing was changed."
+
+msgid "Add 1 Room"
+msgstr "Add 1 Chat Room"
+
+msgid "Add {count} Rooms"
+msgstr "Add {count} Chat Rooms"
+
+msgid "Add 1 Space"
+msgstr "Add 1 Group"
+
+msgid "Add {count} Spaces"
+msgstr "Add {count} Groups"
+
+msgid "Add Spaces to {space}"
+msgstr "Add Groups to {space}"
+
+msgid "Add Rooms to {space}"
+msgstr "Add Chat Rooms to {space}"
+
+msgid "Couldn't add to the space: {rooms}"
+msgstr "Couldn't add to the group: {rooms}"
+
+msgid "Couldn't get the details of the earlier room. Try again."
+msgstr "Couldn't get the details of the earlier chat room. Try again."
+
+msgid "Couldn't open the earlier room."
+msgstr "Couldn't open the earlier chat room."
+
+msgid "A direct message has no invite link. Invite people by name."
+msgstr "A private message has no invite link. Invite people by name."
+
+msgid "This room has no address, so it has no invite link. Add an address in Room Settings."
+msgstr "This chat room has no address, so it has no invite link. Add an address in Chat room Settings."
+
+msgid "Anyone can join this room and see your name."
+msgstr "Anyone can join this chat room and see your name."
+
+msgid "Name in this room only (optional)"
+msgstr "Name in this chat room only (optional)"
+
+msgid "Message to the room's members (optional)"
+msgstr "Message to the chat room's members (optional)"
+
+msgid "Your default name shows briefly when you join before switching to this room name. Your Matrix ID is visible in every room."
+msgstr "Your default name shows briefly when you join before switching to this chat room name. Your Matrix ID is visible in every chat room."
+
+msgid "Couldn't set your name for this room. Your default name is shown instead; you can change it in Room Settings."
+msgstr "Couldn't set your name for this chat room. Your default name is shown instead; you can change it in Chat room Settings."
+
+msgid "Open this room, or join it"
+msgstr "Open this chat room, or join it"
+
+msgid "Open the direct message, or start one"
+msgstr "Open the private message, or start one"
+
+msgid "The background color of the messages and the room header. It stays on this device."
+msgstr "The background color of the messages and the chat room header. It stays on this device."
+
+msgid "Reads the room's full history first. Exporting a large room can take several minutes."
+msgstr "Reads the chat room's full history first. Exporting a large chat room can take several minutes."
+
+msgid "The export stopped before it reached the room's first message."
+msgstr "The export stopped before it reached the chat room's first message."
+
+msgid "New direct message"
+msgstr "New private message"
+
+msgid "New room"
+msgstr "New chat room"
+
+msgid "New space"
+msgstr "New group"
+
+msgid "Search the messages of all rooms"
+msgstr "Search the messages of all chat rooms"
+
+msgid "Next space"
+msgstr "Next group"
+
+msgid "Previous space"
+msgstr "Previous group"
+
+msgid "Selected conversation or space settings"
+msgstr "Selected conversation or group settings"
+
+msgid "Move the selected space up or down"
+msgstr "Move the selected group up or down"
+
+msgid "Older picture or video in the room"
+msgstr "Older picture or video in the chat room"
+
+msgid "Newer picture or video in the room"
+msgstr "Newer picture or video in the chat room"
+
+msgid "Join Selected Room"
+msgstr "Join Selected Chat Room"
+
+msgid "Join {count} Rooms"
+msgstr "Join {count} Chat Rooms"
+
+msgid "The space suggests these rooms."
+msgstr "The group suggests these chat rooms."
+
+msgid "Couldn't join {count} of the rooms."
+msgstr "Couldn't join {count} of the chat rooms."
+
+msgid "Sends the verification request in your direct message with this person."
+msgstr "Sends the verification request in your private message with this person."
+
+msgid "Creates a direct message with this person, invites them, and sends the verification request there."
+msgstr "Creates a private message with this person, invites them, and sends the verification request there."
+
+msgid "Room"
+msgstr "Chat Room"
+
+msgid "{n} person is in a call in this room"
+msgid_plural "{n} people are in a call in this room"
+msgstr[0] "{n} person is in a call in this chat room"
+msgstr[1] "{n} people are in a call in this chat room"
+
+msgid "{n} room"
+msgid_plural "{n} rooms"
+msgstr[0] "{n} chat room"
+msgstr[1] "{n} chat rooms"
+
+msgid "Room version"
+msgstr "Chat room version"
+
+msgid "Join Space"
+msgstr "Join Group"
+
+msgid "Needs a Space"
+msgstr "Needs a Group"
+
+msgid "You are banned from this room."
+msgstr "You are banned from this chat room."
+
+msgid "Only members of a listed space can join, and you aren't in any of them."
+msgstr "Only members of a listed group can join, and you aren't in any of them."
+
+msgid "Members of a specific space can join"
+msgstr "Members of a specific group can join"
+
+msgid "Members of a specific space can join. Other people can ask to join"
+msgstr "Members of a specific group can join. Other people can ask to join"
+
+msgid "Rooms selected by the Matrix.org Foundation"
+msgstr "Chat rooms selected by the Matrix.org Foundation"
+
+msgid "Searches public rooms across many servers. Your search queries are sent to this service"
+msgstr "Searches public chat rooms across many servers. Your search queries are sent to this service"
+
+msgid "The homeserver didn't return the room's current state, so the change wasn't sent."
+msgstr "The homeserver didn't return the chat room's current state, so the change wasn't sent."
+
+msgid "Banned in {n} of your rooms"
+msgid_plural "Banned in {n} of your rooms"
+msgstr[0] "Banned in {n} of your chat rooms"
+msgstr[1] "Banned in {n} of your chat rooms"
+
+msgid "No display name or picture, and no rooms in common"
+msgstr "No display name or picture, and no chat rooms in common"
+
+msgid "In the room"
+msgstr "In the chat room"
+
+msgid "Admins of each homeserver in the room can read messages."
+msgstr "Admins of each homeserver in the chat room can read messages."
+
+msgid "No rooms with you"
+msgstr "No chat rooms with you"
+
+msgid "In 1 room with you"
+msgstr "In 1 chat room with you"
+
+msgid "In {count} rooms with you"
+msgstr "In {count} chat rooms with you"
+
+msgid "{actor} removed you from this room"
+msgstr "{actor} removed you from this chat room"
+
+msgid "{actor} banned you from this room"
+msgstr "{actor} banned you from this chat room"
+
+msgid "You were removed from this room"
+msgstr "You were removed from this chat room"
+
+msgid "You were banned from this room"
+msgstr "You were banned from this chat room"
+
+msgid "{n} room in common"
+msgid_plural "{n} rooms in common"
+msgstr[0] "{n} chat room in common"
+msgstr[1] "{n} chat rooms in common"
+
+msgid "Couldn't load shared rooms right now. Try again later."
+msgstr "Couldn't load shared chat rooms right now. Try again later."
+
+msgid "No rooms in common"
+msgstr "No chat rooms in common"
+
+msgid "Your name becomes \"{name}\" in every room, on every device."
+msgstr "Your name becomes \"{name}\" in every chat room, on every device."
+
+msgid "Your account ID appears instead of a name in every room, on every device."
+msgstr "Your account ID appears instead of a name in every chat room, on every device."
+
+msgid "Your picture changes in every room, on every device."
+msgstr "Your picture changes in every chat room, on every device."
+
+msgid "Change Your Name in This Room?"
+msgstr "Change Your Name in This Chat Room?"
+
+msgid "Remove Your Name in This Room?"
+msgstr "Remove Your Name in This Chat Room?"
+
+msgid "Change Your Picture in This Room?"
+msgstr "Change Your Picture in This Chat Room?"
+
+msgid "Remove Your Picture in This Room?"
+msgstr "Remove Your Picture in This Chat Room?"
+
+msgid "Change Room Picture?"
+msgstr "Change Chat Room Picture?"
+
+msgid "This changes the picture for {room} itself, not a picture of you. Everyone in the room sees the new one."
+msgstr "This changes the picture for {room} itself, not a picture of you. Everyone in the chat room sees the new one."
+
+msgid "Remove Room Picture?"
+msgstr "Remove Chat Room Picture?"
+
+msgid "This removes the picture for {room} itself, not a picture of you. Everyone in the room sees its initials instead."
+msgstr "This removes the picture for {room} itself, not a picture of you. Everyone in the chat room sees its initials instead."
+
+msgid "Your name changed in every room"
+msgstr "Your name changed in every chat room"
+
+msgid "Your name was removed in every room"
+msgstr "Your name was removed in every chat room"
+
+msgid "Your picture changed in every room"
+msgstr "Your picture changed in every chat room"
+
+msgid "You set a different picture in {n} room: {rooms}. Keep that picture, or change it too?"
+msgid_plural "You set a different picture in {n} rooms: {rooms}. Keep those pictures, or change them too?"
+msgstr[0] "You set a different picture in {n} chat room: {rooms}. Keep that picture, or change it too?"
+msgstr[1] "You set a different picture in {n} chat rooms: {rooms}. Keep those pictures, or change them too?"
+
+msgid "Keep Room Pictures"
+msgstr "Keep Chat Room Pictures"
+
+msgid "Your picture changed. {n} room keeps its own picture."
+msgid_plural "Your picture changed. {n} rooms keep their own picture."
+msgstr[0] "Your picture changed. {n} chat room keeps its own picture."
+msgstr[1] "Your picture changed. {n} chat rooms keep their own picture."
+
+msgid "Join the New Room?"
+msgstr "Join the New Chat Room?"
+
+msgid "The new room"
+msgstr "The new chat room"
+
+msgid "Join the Earlier Room?"
+msgstr "Join the Earlier Chat Room?"
+
+msgid "The earlier room"
+msgstr "The earlier chat room"
+
+msgid "Couldn't load details about this room."
+msgstr "Couldn't load details about this chat room."
+
+msgid "This room holds notices from your server. You can't reply here."
+msgstr "This chat room holds notices from your server. You can't reply here."
+
+msgid "{count} rooms"
+msgstr "{count} chat rooms"
+
+msgid "not in the room"
+msgstr "not in the chat room"
+
+msgid "This will ban {name} from {n} room."
+msgid_plural "This will ban {name} from {n} rooms."
+msgstr[0] "This will ban {name} from {n} chat room."
+msgstr[1] "This will ban {name} from {n} chat rooms."
+
+msgid "You can ban in {n} room."
+msgid_plural "You can ban in {n} rooms."
+msgstr[0] "You can ban in {n} chat room."
+msgstr[1] "You can ban in {n} chat rooms."
+
+msgid "Checked {checked} of {total} room. Failed to load member list for {failed}."
+msgid_plural "Checked {checked} of {total} rooms. Failed to load member lists for {failed}."
+msgstr[0] "Checked {checked} of {total} chat room. Failed to load member list for {failed}."
+msgstr[1] "Checked {checked} of {total} chat rooms. Failed to load member lists for {failed}."
+
+msgid "Checked {n} room."
+msgid_plural "Checked all {n} rooms."
+msgstr[0] "Checked {n} chat room."
+msgstr[1] "Checked all {n} chat rooms."
+
+msgid "Checked {checked} of {total} room. You are not in it, so its members aren't visible."
+msgid_plural "Checked {checked} of {total} rooms. You are not in the others, so their members aren't visible."
+msgstr[0] "Checked {checked} of {total} chat room. You are not in it, so its members aren't visible."
+msgstr[1] "Checked {checked} of {total} chat rooms. You are not in the others, so their members aren't visible."
+
+msgid "{name} removed the room name"
+msgstr "{name} removed the chat room name"
+
+msgid "{name} changed the room name from “{old}” to “{new}”"
+msgstr "{name} changed the chat room name from “{old}” to “{new}”"
+
+msgid "{name} named the room “{new}”"
+msgstr "{name} named the chat room “{new}”"
+
+msgid "{name} removed the room picture"
+msgstr "{name} removed the chat room picture"
+
+msgid "{name} added a room picture"
+msgstr "{name} added a chat room picture"
+
+msgid "{name} changed the room picture"
+msgstr "{name} changed the chat room picture"
+
+msgid "{name} allowed anyone to join the room"
+msgstr "{name} allowed anyone to join the chat room"
+
+msgid "{name} made the room invite-only"
+msgstr "{name} made the chat room invite-only"
+
+msgid "{name} allowed space members to join"
+msgstr "{name} allowed group members to join"
+
+msgid "{name} allowed space members to join and others to ask"
+msgstr "{name} allowed group members to join and others to ask"
+
+msgid "{name} made the room private"
+msgstr "{name} made the chat room private"
+
+msgid "Make This Room Public?"
+msgstr "Make This Chat Room Public?"
+
+msgid "Anyone can join this room without an invite."
+msgstr "Anyone can join this chat room without an invite."
+
+msgid "Allow Space Members to Join?"
+msgstr "Allow Group Members to Join?"
+
+msgid "Members of a listed space can join this room without an invite."
+msgstr "Members of a listed group can join this chat room without an invite."
+
+msgid "Show This Room in the Directory?"
+msgstr "Show This Chat Room in the Directory?"
+
+msgid "Anyone can find this room in the public room directory on your homeserver."
+msgstr "Anyone can find this chat room in the public chat room directory on your homeserver."
+
+msgid "People with guest accounts on the homeserver will be able to join and read this room."
+msgstr "People with guest accounts on the homeserver will be able to join and read this chat room."
+
+msgid "Link an account in this room to this person"
+msgstr "Link an account in this chat room to this person"
+
+msgid "Search this room"
+msgstr "Search this chat room"
+
+msgid "Nobody in this room has that name or ID."
+msgstr "Nobody in this chat room has that name or ID."
+
+msgid "Breve will send your user ID, an OpenID token, the room ID and name, and a manager token to {}. The page opens in a Breve window and can add widgets and bots to this room."
+msgstr "Breve will send your user ID, an OpenID token, the chat room ID and name, and a manager token to {}. The page opens in a Breve window and can add widgets and bots to this chat room."
+
+msgid "Breve will send your user ID, an OpenID token, the room ID and name, and a manager token to {}. It opens in your web browser, so its URL (including the token) will be saved in your browser history. This service can add widgets and bots to this room."
+msgstr "Breve will send your user ID, an OpenID token, the chat room ID and name, and a manager token to {}. It opens in your web browser, so its URL (including the token) will be saved in your browser history. This service can add widgets and bots to this chat room."
+
+msgid "You don't share any rooms with this person."
+msgstr "You don't share any chat rooms with this person."
+
+msgid "Show the rooms you share with the person who invited you"
+msgstr "Show the chat rooms you share with the person who invited you"
+
+msgid "Find a room"
+msgstr "Find a chat room"
+
+msgid "Direct messages"
+msgstr "Private messages"
+
+msgid "Manage Your Rooms"
+msgstr "Manage Your Chat Rooms"
+
+msgid "You don't have permission to change addresses or join rules in any room."
+msgstr "You don't have permission to change addresses or join rules in any chat room."
+
+msgid "Members of a space join"
+msgstr "Members of a group join"
+
+msgid "Space members, or ask to join"
+msgstr "Group members, or ask to join"
+
+msgid "Select which rooms appear in the directory"
+msgstr "Select which chat rooms appear in the directory"
+
+msgid "{n} room selected"
+msgid_plural "{n} rooms selected"
+msgstr[0] "{n} chat room selected"
+msgstr[1] "{n} chat rooms selected"
+
+msgid "Couldn't update {n} room"
+msgid_plural "Couldn't update {n} rooms"
+msgstr[0] "Couldn't update {n} chat room"
+msgstr[1] "Couldn't update {n} chat rooms"
+
+msgid "The center of Breve, where you reach your spaces, rooms, and direct messages."
+msgstr "The center of Breve, where you reach your groups, chat rooms, and private messages."
+
+msgid "Couldn't join this room. You might need an invite from a member."
+msgstr "Couldn't join this chat room. You might need an invite from a member."
+
+msgid "No room has that address."
+msgstr "No chat room has that address."
+
+msgid "Couldn't join that room. Check the address and your connection."
+msgstr "Couldn't join that chat room. Check the address and your connection."
+
+msgid "Notify the whole room (@room)"
+msgstr "Notify the whole chat room (@chat room)"
+
+msgid "Change the room name"
+msgstr "Change the chat room name"
+
+msgid "Change the room avatar"
+msgstr "Change the chat room avatar"
+
+msgid "Upgrade the room"
+msgstr "Upgrade the chat room"
+
+msgid "The homeserver keeps messages in this room"
+msgstr "The homeserver keeps messages in this chat room"
+
+msgid "Invite someone to this room"
+msgstr "Invite someone to this chat room"
+
+msgid "_Invite to a Room…"
+msgstr "_Invite to a Chat Room…"
+
+msgid "R_emove from Room…"
+msgstr "R_emove from Chat room…"
+
+msgid "The room was upgraded here"
+msgstr "The chat room was upgraded here"
+
+msgid "Unsupported room event."
+msgstr "Unsupported chat room event."
+
+msgid "{name} changed the room name"
+msgstr "{name} changed the chat room name"
+
+msgid "{name} changed the room address"
+msgstr "{name} changed the chat room address"
+
+msgid "{name} created the room"
+msgstr "{name} created the chat room"
+
+msgid "{name} upgraded the room"
+msgstr "{name} upgraded the chat room"
+
+msgid "{name} changed the rooms in this space"
+msgstr "{name} changed the chat rooms in this group"
+
+msgid "{name} changed the space of this room"
+msgstr "{name} changed the group of this chat room"
+
+msgid "{name} changed a room setting"
+msgstr "{name} changed a chat room setting"
+
+msgid "Not sent. Someone in this room has a device or identity that isn't verified."
+msgstr "Not sent. Someone in this chat room has a device or identity that isn't verified."
+
+msgid "{n} room change"
+msgid_plural "{n} room changes"
+msgstr[0] "{n} chat room change"
+msgstr[1] "{n} chat room changes"
+
+msgid "Sends the message below so the bot removes {name} from the rooms it protects."
+msgstr "Sends the message below so the bot removes {name} from the chat rooms it protects."
+
+msgid "Adds a rule in {room} to ban {name}. Bots watching this list will ban {name} in rooms they protect."
+msgstr "Adds a rule in {room} to ban {name}. Bots watching this list will ban {name} in chat rooms they protect."
+
+msgid "No rule in {room} matches this exact ID. Remove any matching pattern rule in the list room."
+msgstr "No rule in {room} matches this exact ID. Remove any matching pattern rule in the list chat room."
+
+msgid "Send Bot Ban is off in this room. Turn it on in Room Settings › Access and Moderation."
+msgstr "Send Bot Ban is off in this chat room. Turn it on in Chat room Settings › Access and Moderation."
+
+msgid "No ban bot configured. Set one up in Room Settings › Access and Moderation."
+msgstr "No ban bot configured. Set one up in Chat room Settings › Access and Moderation."
+
+msgid "{room} isn't a room ID or a room address. Write it like #bots:example.org."
+msgstr "{room} isn't a chat room ID or a chat room address. Write it like #bots:example.org."
+
+msgid "No ban list configured. Set one up in Room Settings › Access and Moderation."
+msgstr "No ban list configured. Set one up in Chat room Settings › Access and Moderation."
+
+msgid "Remove from Room"
+msgstr "Remove from Chat room"
+
+msgid "{name} can't join the room again."
+msgstr "{name} can't join the chat room again."
+
+msgid "Removed {name} from the room."
+msgstr "Removed {name} from the chat room."
+
+msgid "Breve can't remove {name} from the room."
+msgstr "Breve can't remove {name} from the chat room."
+
+msgid "An admin has 100 and a moderator has 50. A new member has the room's default level."
+msgstr "An admin has 100 and a moderator has 50. A new member has the chat room's default level."
+
+msgid "Change Room Permissions?"
+msgstr "Change Chat Room Permissions?"
+
+msgid "The moderation bot in this room will lose permissions it needs. It might stop working here."
+msgstr "The moderation bot in this chat room will lose permissions it needs. It might stop working here."
+
+msgid "You can't change the permissions of this room."
+msgstr "You can't change the permissions of this chat room."
+
+msgid "{name} is a room owner. An owner's power can't change."
+msgstr "{name} is a chat room owner. An owner's power can't change."
+
+msgid "This room's permissions list an owner, which the homeserver rejects. Only an owner can fix it."
+msgstr "This chat room's permissions list an owner, which the homeserver rejects. Only an owner can fix it."
+
+msgid "This room's permissions have reached the homeserver's size limit. Remove a person from the list first."
+msgstr "This chat room's permissions have reached the homeserver's size limit. Remove a person from the list first."
+
+msgid "After this, nobody in this room can change permissions. Give someone else that permission first."
+msgstr "After this, nobody in this chat room can change permissions. Give someone else that permission first."
+
+msgid "Couldn't change room permissions."
+msgstr "Couldn't change chat room permissions."
+
+msgid "Room permissions updated."
+msgstr "Chat room permissions updated."
+
+msgid "{name} can join the room again."
+msgstr "{name} can join the chat room again."
+
+msgid "{name} can join the room again if they're in a space that the room allows."
+msgstr "{name} can join the chat room again if they're in a group that the chat room allows."
+
+msgid "{name} needs an invite to join the room again."
+msgstr "{name} needs an invite to join the chat room again."
+
+msgid "{name} can ask to join the room again."
+msgstr "{name} can ask to join the chat room again."
+
+msgid "{name} can join the room again if the room's rules allow it."
+msgstr "{name} can join the chat room again if the chat room's rules allow it."
+
+msgid "Report Room"
+msgstr "Report Chat Room"
+
+msgid "Report Space"
+msgstr "Report Group"
+
+msgid "A space groups rooms together. Add rooms to it after creating it."
+msgstr "A group holds chat rooms. Add chat rooms to it after creating it."
+
+msgid "Anyone can find this space in the room directory"
+msgstr "Anyone can find this group in the chat room directory"
+
+msgid "New Space"
+msgstr "New Group"
+
+msgid "Another room already has this address. Enter a different address."
+msgstr "Another chat room already has this address. Enter a different address."
+
+msgid "Couldn't create the space"
+msgstr "Couldn't create the group"
+
+msgid "Anyone can find and join this room"
+msgstr "Anyone can find and join this chat room"
+
+msgid "New Room"
+msgstr "New Chat Room"
+
+msgid "Created the room, but couldn't add it to the space."
+msgstr "Created the chat room, but couldn't add it to the group."
+
+msgid "Couldn't create the room"
+msgstr "Couldn't create the chat room"
+
+msgid "Off for a public room, because anyone can join and read the messages. You can't turn encryption off later."
+msgstr "Off for a public chat room, because anyone can join and read the messages. You can't turn encryption off later."
+
+msgid "In the space"
+msgstr "In the group"
+
+msgid "Members of the space can join"
+msgstr "Members of the group can join"
+
+msgid "No space"
+msgstr "No group"
+
+msgid "Select a room picture"
+msgstr "Select a chat room picture"
+
+msgid "Invite to a Room"
+msgstr "Invite to a Chat Room"
+
+msgid "Search rooms"
+msgstr "Search chat rooms"
+
+msgid "No rooms you can invite them to"
+msgstr "No chat rooms you can invite them to"
+
+msgid "Search spaces"
+msgstr "Search groups"
+
+msgid "No spaces"
+msgstr "No groups"
+
+msgid "Name in this room"
+msgstr "Name in this chat room"
+
+msgid "Rooms you both share"
+msgstr "Chat rooms you both share"
+
+msgid "Rooms in common"
+msgstr "Chat rooms in common"
+
+msgid "Show More Rooms"
+msgstr "Show More Chat Rooms"
+
+msgid "Messages in this room"
+msgstr "Messages in this chat room"
+
+msgid "All messages from this person in this room"
+msgstr "All messages from this person in this chat room"
+
+msgid "Invite to a Room…"
+msgstr "Invite to a Chat Room…"
+
+msgid "Invite this person to a room you're in"
+msgstr "Invite this person to a chat room you're in"
+
+msgid "Couldn't open the direct message"
+msgstr "Couldn't open the private message"
+
+msgid "Remove from Room…"
+msgstr "Remove from Chat room…"
+
+msgid "Remove from the room. They can join again."
+msgstr "Remove from the chat room. They can join again."
+
+msgid "Remove from the room. They can't join again."
+msgstr "Remove from the chat room. They can't join again."
+
+msgid "Let them join the room again"
+msgstr "Let them join the chat room again"
+
+msgid "The bot bans this person in every room it protects"
+msgstr "The bot bans this person in every chat room it protects"
+
+msgid "The bot removes this person from every room it protects"
+msgstr "The bot removes this person from every chat room it protects"
+
+msgid "Power in this room"
+msgstr "Power in this chat room"
+
+msgid "{level}, the room's default level"
+msgstr "{level}, the chat room's default level"
+
+msgid "Search all rooms"
+msgstr "Search all chat rooms"
+
+msgid "This person's messages in this room, newest first."
+msgstr "This person's messages in this chat room, newest first."
+
+msgid "The homeserver has no messages from {name} in this room."
+msgstr "The homeserver has no messages from {name} in this chat room."
+
+msgid "New Direct Message"
+msgstr "New Private Message"
+
+msgid "Each row is a direct message or a room. Bold names and badges show unread messages. Select a row to open it."
+msgstr "Each row is a private message or a chat room. Bold names and badges show unread messages. Select a row to open it."
+
+msgid "Start a direct message, or create or join a room."
+msgstr "Start a private message, or create or join a chat room."
+
+msgid "Filter by Home, all chats, people, favorites, or unread. Select a space below to show only its rooms."
+msgstr "Filter by Home, all chats, people, favorites, or unread. Select a group below to show only its chat rooms."
+
+msgid "Your spaces"
+msgstr "Your groups"
+
+msgid "Spaces group related rooms together. Select a space chip to filter unread messages to that space."
+msgstr "Groups group related chat rooms together. Select a group chip to filter unread messages to that group."
+
+msgid "Direct messages with unread activity, showing status and active calls. Rooms appear below."
+msgstr "Private messages with unread activity, showing status and active calls. Chat rooms appear below."
+
+msgid "View this room's members, threads, and pinned messages."
+msgstr "View this chat room's members, threads, and pinned messages."
+
+msgid "Room Menu"
+msgstr "Chat Room Menu"
+
+msgid "Access Search and History, Files and Widgets, Invite People, and Room Settings."
+msgstr "Access Search and History, Files and Widgets, Invite People, and Chat Room Settings."
+
+msgid "Encrypted room"
+msgstr "Encrypted chat room"
+
+msgid "Threads keep replies separate from the main chat. Select this button to view all threads in this room."
+msgstr "Threads keep replies separate from the main chat. Select this button to view all threads in this chat room."
+
+msgid "Messages in this room are encrypted. Verify this device with your recovery key or another device to read older history."
+msgstr "Messages in this chat room are encrypted. Verify this device with your recovery key or another device to read older history."
+
+msgid "Widgets are web apps embedded in a room. Use Open Here to load a widget inside Breve."
+msgstr "Widgets are web apps embedded in a chat room. Use Open Here to load a widget inside Breve."
+
+msgid "Review people asking to join this room. Select Invite to accept or Decline to reject, with any message shown below their name."
+msgstr "Review people asking to join this chat room. Select Invite to accept or Decline to reject, with any message shown below their name."
+
+msgid "Each row is a direct message or a room. Bold names and counts mark unread messages, while quiet chats fade back. Sort by recent activity or by name."
+msgstr "Each row is a private message or a chat room. Bold names and counts mark unread messages, while quiet chats fade back. Sort by recent activity or by name."
+
+msgid "Use the left strip to filter conversations. Your spaces appear below the filters. Select a space to show only its rooms."
+msgstr "Use the left strip to filter conversations. Your groups appear below the filters. Select a group to show only its chat rooms."
+
+msgid "Use the plus button at the top of the list to message someone, create a room or space, or join by address."
+msgstr "Use the plus button at the top of the list to message someone, create a chat room or group, or join by address."
+
+msgid "Search within a conversation or across all rooms, or jump to a specific date. Cached messages remain searchable offline."
+msgstr "Search within a conversation or across all chat rooms, or jump to a specific date. Cached messages remain searchable offline."
+
+msgid "Room settings"
+msgstr "Chat room settings"
+
+msgid "Configure each room's details, access rules, notifications, appearance, and permissions. Moderators can manage bans and log moderation reasons."
+msgstr "Configure each chat room's details, access rules, notifications, appearance, and permissions. Moderators can manage bans and log moderation reasons."
+
+msgid "Customize notifications globally or per room, set highlight keywords, and choose sounds for different events."
+msgstr "Customize notifications globally or per chat room, set highlight keywords, and choose sounds for different events."
+
+msgid "Choose a window layout, skin, message style, and interface size in Settings. Rooms can also use custom colors and backgrounds."
+msgstr "Choose a window layout, skin, message style, and interface size in Settings. Chat rooms can also use custom colors and backgrounds."
+
+msgid "Discover the various parts of the conversation window, including the side panel, the room menu and the composer features."
+msgstr "Discover the various parts of the conversation window, including the side panel, the chat room menu and the composer features."
+
+msgid "See all the Room Settings, who can join, the notifications, the room look and feel, and role powers."
+msgstr "See all the Chat room Settings, who can join, the notifications, the chat room look and feel, and role powers."
+
+msgid "Edit the room's name, topic, and picture, your room profile, and your power level."
+msgstr "Edit the chat room's name, topic, and picture, your chat room profile, and your power level."
+
+msgid "Select when this room sends notifications."
+msgstr "Select when this chat room sends notifications."
+
+msgid "Customize text size, colors, skin, background, room events, and link previews for this room."
+msgstr "Customize text size, colors, skin, background, chat room events, and link previews for this chat room."
+
+msgid "Set unread scroll position, media autoplay, room events, and the composer."
+msgstr "Set unread scroll position, media autoplay, chat room events, and the composer."
+
+msgid "Users requesting to join rooms you moderate."
+msgstr "Users requesting to join chat rooms you moderate."
+
+msgid "Rooms you asked to join."
+msgstr "Chat rooms you asked to join."
+
+msgid "Direct messages only"
+msgstr "Private messages only"
+
+msgid "New Room…"
+msgstr "New Chat Room…"
+
+msgid "New Space…"
+msgstr "New Group…"
+
+msgid "A collection of rooms, such as for a team or club."
+msgstr "A collection of chat rooms, such as for a team or club."
+
+msgid "Direct message"
+msgstr "Private message"
+
+msgid "One window that opens on your spaces and unread messages."
+msgstr "One window that opens on your groups and unread messages."
+
+msgid "Start a direct message or browse rooms to join."
+msgstr "Start a private message or browse chat rooms to join."
+
+msgid "Join a Room"
+msgstr "Join a Chat Room"
+
+msgid "Browse public rooms or enter a room address"
+msgstr "Browse public chat rooms or enter a chat room address"
+
+msgid "The words for rooms, spaces, direct messages and homeservers"
+msgstr "The words for chat rooms, groups, private messages and homeservers"
+
+msgid "The space between messages"
+msgstr "The group between messages"
+
+msgid "The size of profile and room pictures"
+msgstr "The size of profile and chat room pictures"
+
+msgid "Edit Spaces"
+msgstr "Edit Groups"
+
+msgid "Enabling the ability to drag, or pin spaces on the sidebar"
+msgstr "Enabling the ability to drag, or pin groups on the sidebar"
+
+msgid "Room pictures on tabs"
+msgstr "Chat room pictures on tabs"
+
+msgid "In a window for each space"
+msgstr "In a window for each group"
+
+msgid "Calls in direct messages"
+msgstr "Calls in private messages"
+
+msgid "Show a notification when someone starts a call in a direct message"
+msgstr "Show a notification when someone starts a call in a private message"
+
+msgid "Count mentions in muted rooms"
+msgstr "Count mentions in muted chat rooms"
+
+msgid "Used by rooms set to Account default. Synced across your devices."
+msgstr "Used by chat rooms set to Account default. Synced across your devices."
+
+msgid "Mentions of the whole room"
+msgstr "Mentions of the whole chat room"
+
+msgid "Messages that mention @room"
+msgstr "Messages that mention @chat room"
+
+msgid "Open an unread room at the “New messages” line instead of the newest message"
+msgstr "Open an unread chat room at the “New messages” line instead of the newest message"
+
+msgid "Show room names in links"
+msgstr "Show chat room names in links"
+
+msgid "Show a room's name instead of its address. Hover over it to see the address."
+msgstr "Show a chat room's name instead of its address. Hover over it to see the address."
+
+msgid "Room events"
+msgstr "Chat room events"
+
+msgid "Joins, leaves, and room changes. Hidden by default; can be overridden per room in Room Settings."
+msgstr "Joins, leaves, and chat room changes. Hidden by default; can be overridden per chat room in Chat room Settings."
+
+msgid "Other room events"
+msgstr "Other chat room events"
+
+msgid "A change to the room topic, name or widgets"
+msgstr "A change to the chat room topic, name or widgets"
+
+msgid "In private rooms"
+msgstr "In private chat rooms"
+
+msgid "Show pictures for rooms you're invited to before joining. Synced with your account."
+msgstr "Show pictures for chat rooms you're invited to before joining. Synced with your account."
+
+msgid "Your homeserver fetches each linked page to build the preview, so it sees the addresses in your rooms"
+msgstr "Your homeserver fetches each linked page to build the preview, so it sees the addresses in your chat rooms"
+
+msgid "Show link previews in encrypted rooms"
+msgstr "Show link previews in encrypted chat rooms"
+
+msgid "Ask the first time before opening a room widget's website"
+msgstr "Ask the first time before opening a chat room widget's website"
+
+msgid "Room listings"
+msgstr "Chat room listings"
+
+msgid "Join a Room can list rooms from these services. Your homeserver sends no request to a service until you select it in Join a Room."
+msgstr "Join a Chat room can list chat rooms from these services. Your homeserver sends no request to a service until you select it in Join a Chat room."
+
+msgid "Ask a question, report a bug or share an idea in Breve's Matrix room."
+msgstr "Ask a question, report a bug or share an idea in Breve's Matrix chat room."
+
+msgid "Breve room"
+msgstr "Breve chat room"
+
+msgid "Resets appearance, behavior, and keyboard shortcuts to defaults. Your account, conversations, per-room settings, and privacy/network settings won't change. Some changes apply after restart."
+msgstr "Resets appearance, behavior, and keyboard shortcuts to defaults. Your account, conversations, per-chat room settings, and privacy/network settings won't change. Some changes apply after restart."
+
+msgid "Applies to the next room you open"
+msgstr "Applies to the next chat room you open"
+
+msgid "Direct messages and rooms in separate sections"
+msgstr "Private messages and chat rooms in separate sections"
+
+msgid "Group conversation by type (direct message, room), space, or none"
+msgstr "Group conversation by type (private message, chat room), group, or none"
+
+msgid "Spaces with their rooms"
+msgstr "Groups with their chat rooms"
+
+msgid "Lists public room bridges from your homeserver without member messages"
+msgstr "Lists public chat room bridges from your homeserver without member messages"
+
+msgid "Show room names"
+msgstr "Show chat room names"
+
+msgid "Include the room name and picture"
+msgstr "Include the chat room name and picture"
+
+msgid "Show space names"
+msgstr "Show group names"
+
+msgid "Show the room's space after the room name"
+msgstr "Show the chat room's group after the chat room name"
+
+msgid "An invite to a room or conversation"
+msgstr "An invite to a chat room or conversation"
+
+msgid "Room calls"
+msgstr "Chat room calls"
+
+msgid "Room invites"
+msgstr "Chat room invites"
+
+msgid "@room mentions"
+msgstr "@chat room mentions"
+
+msgid "Room upgrades"
+msgstr "Chat room upgrades"
+
+msgid "Encrypted direct messages"
+msgstr "Encrypted private messages"
+
+msgid "Messages in rooms"
+msgstr "Messages in chat rooms"
+
+msgid "Encrypted messages in rooms"
+msgstr "Encrypted messages in chat rooms"
+
+msgid "Role in this room"
+msgstr "Role in this chat room"
+
+msgid "In this room since"
+msgstr "In this chat room since"
+
+msgid "Edit My Room Profile…"
+msgstr "Edit My Chat Room Profile…"
+
+msgid "Direct Message"
+msgstr "Private Message"
+
+msgid "In this space: {names}"
+msgid_plural "In these spaces: {names}"
+msgstr[0] "In this group: {names}"
+msgstr[1] "In these groups: {names}"
+
+msgid "An encrypted room"
+msgstr "An encrypted chat room"
+
+msgid "Room details aren't available from your homeserver"
+msgstr "Chat room details aren't available from your homeserver"
+
+msgid "Couldn't load room details right now"
+msgstr "Couldn't load chat room details right now"
+
+msgid "{n} invite from someone who is banned in one of your rooms or on a ban list"
+msgid_plural "{n} invites from people who are banned in one of your rooms or on a ban list"
+msgstr[0] "{n} invite from someone who is banned in one of your chat rooms or on a ban list"
+msgstr[1] "{n} invites from people who are banned in one of your chat rooms or on a ban list"
+
+msgid "Couldn't check {n} room"
+msgid_plural "Couldn't check {n} rooms"
+msgstr[0] "Couldn't check {n} chat room"
+msgstr[1] "Couldn't check {n} chat rooms"
+
+msgid "Spaces"
+msgstr "Groups"
+
+msgid "Requests to join rooms you moderate."
+msgstr "Requests to join chat rooms you moderate."
+
+msgid "Waiting for a room member to approve."
+msgstr "Waiting for a chat room member to approve."
+
+msgid "You haven't asked to join any rooms"
+msgstr "You haven't asked to join any chat rooms"
+
+msgid "Search rooms or type an address"
+msgstr "Search chat rooms or type an address"
+
+msgid "The homeserver whose public rooms to list"
+msgstr "The homeserver whose public chat rooms to list"
+
+msgid "Which kind of room to list"
+msgstr "Which kind of chat room to list"
+
+msgid "Couldn't Load Rooms"
+msgstr "Couldn't Load Chat Rooms"
+
+msgid "No Public Rooms"
+msgstr "No Public Chat Rooms"
+
+msgid "No Rooms Match"
+msgstr "No Chat Rooms Match"
+
+msgid "Room Details"
+msgstr "Chat Room Details"
+
+msgid "Select a Room"
+msgstr "Select a Chat Room"
+
+msgid "Room details"
+msgstr "Chat room details"
+
+msgid "A ban list that you joined names {room}. Its moderators think the room contains spam or abuse."
+msgstr "A ban list that you joined names {room}. Its moderators think the chat room contains spam or abuse."
+
+msgid "Room ID copied"
+msgstr "Chat room ID copied"
+
+msgid "Send a Direct Message?"
+msgstr "Send a Private Message?"
+
+msgid "Open or start a direct message with {person}?"
+msgstr "Open or start a private message with {person}?"
+
+msgid "Breve couldn't open the direct message."
+msgstr "Breve couldn't open the private message."
+
+msgid "Hide Replaced Rooms"
+msgstr "Hide Replaced Chat Rooms"
+
+msgid "Manage Your Rooms…"
+msgstr "Manage Your Chat Rooms…"
+
+msgid "Public rooms on {server}"
+msgstr "Public chat rooms on {server}"
+
+msgid "Enter a server domain to list its public rooms."
+msgstr "Enter a server domain to list its public chat rooms."
+
+msgid "Report Room to {server}"
+msgstr "Report Chat Room to {server}"
+
+msgid "Only members can see room admins and moderators."
+msgstr "Only members can see chat room admins and moderators."
+
+msgid "Join Old Room"
+msgstr "Join Old Chat Room"
+
+msgid "Copy Room ID"
+msgstr "Copy Chat Room ID"
+
+msgid "Report Room…"
+msgstr "Report Chat Room…"
+
+msgid "This room has been upgraded to a newer room."
+msgstr "This chat room has been upgraded to a newer chat room."
+
+msgid "You left this room."
+msgstr "You left this chat room."
+
+msgid "You have an invite to this room."
+msgstr "You have an invite to this chat room."
+
+msgid "Room history is replicated across participating servers."
+msgstr "Chat room history is replicated across participating servers."
+
+msgid "Only members can read this room's messages."
+msgstr "Only members can read this chat room's messages."
+
+msgid "Rooms in This Space"
+msgstr "Chat Rooms in This Group"
+
+msgid "Breve couldn't load this space's rooms."
+msgstr "Breve couldn't load this group's chat rooms."
+
+msgid "No rooms in this space."
+msgstr "No chat rooms in this group."
+
+msgid "Get More Rooms"
+msgstr "Get More Chat Rooms"
+
+msgid "From Your Spaces"
+msgstr "From Your Groups"
+
+msgid "{n} of about {m} room"
+msgid_plural "{n} of about {m} rooms"
+msgstr[0] "{n} of about {m} chat room"
+msgstr[1] "{n} of about {m} chat rooms"
+
+msgid "Filters and sorting apply only to rooms that Breve has received."
+msgstr "Filters and sorting apply only to chat rooms that Breve has received."
+
+msgid "That's a user ID, not a room. Use New Direct Message instead."
+msgstr "That's a user ID, not a chat room. Use New Private message instead."
+
+msgid "Breve couldn't load more rooms."
+msgstr "Breve couldn't load more chat rooms."
+
+msgid "Couldn't get rooms from {server}. Its directory may be private."
+msgstr "Couldn't get chat rooms from {server}. Its directory may be private."
+
+msgid "Matrix Rooms"
+msgstr "Matrix Chat Rooms"
+
+msgid "Photos, videos, audio and documents shared in this room appear here."
+msgstr "Photos, videos, audio and documents shared in this chat room appear here."
+
+msgid "Photos, videos, audio, and documents shared in this room appear here."
+msgstr "Photos, videos, audio, and documents shared in this chat room appear here."
+
+msgid "Room Settings"
+msgstr "Chat Room Settings"
+
+msgid "Search Room Settings"
+msgstr "Search Chat Room Settings"
+
+msgid "About this room"
+msgstr "About this chat room"
+
+msgid "When off, your read receipts in this room stay private."
+msgstr "When off, your read receipts in this chat room stay private."
+
+msgid "Room ID"
+msgstr "Chat Room ID"
+
+msgid "Previous room"
+msgstr "Previous chat room"
+
+msgid "This room replaced an older room version"
+msgstr "This chat room replaced an older chat room version"
+
+msgid "Open the previous room and its history"
+msgstr "Open the previous chat room and its history"
+
+msgid "Your room profile"
+msgstr "Your chat room profile"
+
+msgid "A name and picture for this room only. Your account profile doesn't change. If you set no name here, the room shows your account name."
+msgstr "A name and picture for this chat room only. Your account profile doesn't change. If you set no name here, the chat room shows your account name."
+
+msgid "Your display name in this room. Leave it empty to use your account name."
+msgstr "Your display name in this chat room. Leave it empty to use your account name."
+
+msgid "Shown next to your messages in this room only"
+msgstr "Shown next to your messages in this chat room only"
+
+msgid "Leave Room…"
+msgstr "Leave Chat Room…"
+
+msgid "Forget Room…"
+msgstr "Forget Chat Room…"
+
+msgid "Keywords in this room"
+msgstr "Keywords in this chat room"
+
+msgid "Words that notify you in this room only. Mute silences them."
+msgstr "Words that notify you in this chat room only. Mute silences them."
+
+msgid "Text size in this room"
+msgstr "Text size in this chat room"
+
+msgid "Room events in this room"
+msgstr "Chat room events in this chat room"
+
+msgid "Override which room events appear here. Default follows Settings › Conversations."
+msgstr "Override which chat room events appear here. Default follows Settings › Conversations."
+
+msgid "Recent room events"
+msgstr "Recent chat room events"
+
+msgid "The room events this conversation doesn't show"
+msgstr "The chat room events this conversation doesn't show"
+
+msgid "List in the room directory"
+msgstr "List in the chat room directory"
+
+msgid "People can find this room in your homeserver's directory"
+msgstr "People can find this chat room in your homeserver's directory"
+
+msgid "The homeserver creates a new room and closes this one. Members see a link to the new room and must join it themselves. You can't undo an upgrade."
+msgstr "The homeserver creates a new chat room and closes this one. Members see a link to the new chat room and must join it themselves. You can't undo an upgrade."
+
+msgid "Breve can't change this room setting."
+msgstr "Breve can't change this chat room setting."
+
+msgid "Members of a space"
+msgstr "Members of a group"
+
+msgid "People can join with any address the room shows. The main address comes first."
+msgstr "People can join with any address the chat room shows. The main address comes first."
+
+msgid "The room stops showing this address. The name is free again on {server}, and another room can take it."
+msgstr "The chat room stops showing this address. The name is free again on {server}, and another chat room can take it."
+
+msgid "The room stops showing this address."
+msgstr "The chat room stops showing this address."
+
+msgid "Addresses registered on your homeserver for this room. Unlisted addresses still work."
+msgstr "Addresses registered on your homeserver for this chat room. Unlisted addresses still work."
+
+msgid "Your homeserver has no name for this room"
+msgstr "Your homeserver has no name for this chat room"
+
+msgid "Published on this room"
+msgstr "Published on this chat room"
+
+msgid "The name no longer leads to this room, and another room can take it."
+msgstr "The name no longer leads to this chat room, and another chat room can take it."
+
+msgid "This is the main address. The room will have no main address after this."
+msgstr "This is the main address. The chat room will have no main address after this."
+
+msgid "Points to a different room"
+msgstr "Points to a different chat room"
+
+msgid "Doesn't point to any room"
+msgstr "Doesn't point to any chat room"
+
+msgid "Link to This Room"
+msgstr "Link to This Chat Room"
+
+msgid "Use a ban bot in this room"
+msgstr "Use a ban bot in this chat room"
+
+msgid "The bot reads commands in the bot room. Custom commands can use {user}, {list}, {reason}, and {room}. Breve checks the bot account's power here before making changes."
+msgstr "The bot reads commands in the bot chat room. Custom commands can use {user}, {list}, {reason}, and {room}. Breve checks the bot account's power here before making changes."
+
+msgid "The bot's Matrix ID. Breve checks its power in this room and asks before a change weakens it."
+msgstr "The bot's Matrix ID. Breve checks its power in this chat room and asks before a change weakens it."
+
+msgid "The ban list and its room (such as #list:example.org) where Add to Ban List writes rules. Leave the list name blank to let the bot choose."
+msgstr "The ban list and its chat room (such as #list:example.org) where Add to Ban List writes rules. Leave the list name blank to let the bot choose."
+
+msgid "Ban list room"
+msgstr "Ban list chat room"
+
+msgid "The room that holds the ban list the bot watches, for example #list:example.org. Add to Ban List writes a rule there."
+msgstr "The chat room that holds the ban list the bot watches, for example #list:example.org. Add to Ban List writes a rule there."
+
+msgid "Make sure you're in the bot room and can send messages there."
+msgstr "Make sure you're in the bot chat room and can send messages there."
+
+msgid "Breve couldn't read the power levels of this room."
+msgstr "Breve couldn't read the power levels of this chat room."
+
+msgid "{bot} has power level {level} in this room."
+msgstr "{bot} has power level {level} in this chat room."
+
+msgid "Room ID or address"
+msgstr "Chat room ID or address"
+
+msgid "Enter a room ID or an address, for example #bots:example.org."
+msgstr "Enter a chat room ID or an address, for example #bots:example.org."
+
+msgid "Bot room"
+msgstr "Bot chat room"
+
+msgid "Room where the bot listens for commands"
+msgstr "Chat room where the bot listens for commands"
+
+msgid "Another room…"
+msgstr "Another chat room…"
+
+msgid "The sound played for a message in this room"
+msgstr "The sound played for a message in this chat room"
+
+msgid "Show each room event in full"
+msgstr "Show each chat room event in full"
+
+msgid "Use the arrow above room events in the timeline to hide them"
+msgstr "Use the arrow above chat room events in the timeline to hide them"
+
+msgid "Getting the room settings"
+msgstr "Getting the chat room settings"
+
+msgid "Couldn't Load the Room Settings"
+msgstr "Couldn't Load the Chat Room Settings"
+
+msgid "This room isn't in any space yet. Add it to a space first."
+msgstr "This chat room isn't in any group yet. Add it to a group first."
+
+msgid "Spaces whose members can join"
+msgstr "Groups whose members can join"
+
+msgid "You aren't in any space."
+msgstr "You aren't in any group."
+
+msgid "In this space"
+msgstr "In this group"
+
+msgid "Keep at least one space, or select another rule for who can join."
+msgstr "Keep at least one group, or select another rule for who can join."
+
+msgid "Breve can't forget the room. Try again."
+msgstr "Breve can't forget the chat room. Try again."
+
+msgid "Notify everyone with @room"
+msgstr "Notify everyone with @chat room"
+
+msgid "Change room addresses"
+msgstr "Change chat room addresses"
+
+msgid "Upgrade room"
+msgstr "Upgrade chat room"
+
+msgid "Manage rooms in the space"
+msgstr "Manage chat rooms in the group"
+
+msgid "Breve couldn't read your power level in this room."
+msgstr "Breve couldn't read your power level in this chat room."
+
+msgid "Show Older Room Events"
+msgstr "Show Older Chat Room Events"
+
+msgid "Select your picture for this room"
+msgstr "Select your picture for this chat room"
+
+msgid "Homeservers allowed in this room. Blocked servers can't send messages or join."
+msgstr "Homeservers allowed in this chat room. Blocked servers can't send messages or join."
+
+msgid "Blocking your own homeserver would lock you out of the room."
+msgstr "Blocking your own homeserver would lock you out of the chat room."
+
+msgid "Not in any space."
+msgstr "Not in any group."
+
+msgid "Add to Space…"
+msgstr "Add to Group…"
+
+msgid "Main space"
+msgstr "Main group"
+
+msgid "Make _Main Space"
+msgstr "Make _Main Group"
+
+msgid "_Remove from Space…"
+msgstr "_Remove from Group…"
+
+msgid "Remove this room from {space}?"
+msgstr "Remove this chat room from {space}?"
+
+msgid "The room and its members stay. The space no longer lists the room."
+msgstr "The chat room and its members stay. The group no longer lists the chat room."
+
+msgid "Breve can't change this space."
+msgstr "Breve can't change this group."
+
+msgid "Add to Space"
+msgstr "Add to Group"
+
+msgid "Room menu"
+msgstr "Chat room menu"
+
+msgid "Encrypted. Only room members can read the messages."
+msgstr "Encrypted. Only chat room members can read the messages."
+
+msgid "Open space"
+msgstr "Open group"
+
+msgid "Back to Room"
+msgstr "Back to Chat Room"
+
+msgid "Calls aren't built in yet. Open Call launches this room's call in your browser."
+msgstr "Calls aren't built in yet. Open Call launches this chat room's call in your browser."
+
+msgid "Back to room"
+msgstr "Back to chat room"
+
+msgid "Nobody has added a widget to this room yet."
+msgstr "Nobody has added a widget to this chat room yet."
+
+msgid "Must use a secure (https) address. Only you can see this widget across your rooms."
+msgstr "Must use a secure (https) address. Only you can see this widget across your chat rooms."
+
+msgid "Must use a secure (https) address. Visible to everyone in this room."
+msgstr "Must use a secure (https) address. Visible to everyone in this chat room."
+
+msgid "This removes the widget from all your rooms, for you only."
+msgstr "This removes the widget from all your chat rooms, for you only."
+
+msgid "This removes the widget for everybody in the room."
+msgstr "This removes the widget for everybody in the chat room."
+
+msgid "Sticker picker · All your rooms"
+msgstr "Sticker picker · All your chat rooms"
+
+msgid "All your rooms"
+msgstr "All your chat rooms"
+
+msgid "Your homeserver refused the change. Your power level in this room might be too low."
+msgstr "Your homeserver refused the change. Your power level in this chat room might be too low."
+
+msgid "No widgets in this room yet."
+msgstr "No widgets in this chat room yet."
+
+msgid "No widgets in this room yet. You can add a personal widget for all your rooms."
+msgstr "No widgets in this chat room yet. You can add a personal widget for all your chat rooms."
+
+msgid "This room is encrypted, but widgets are external and aren't encrypted."
+msgstr "This chat room is encrypted, but widgets are external and aren't encrypted."
+
+msgid "_New Direct Message…"
+msgstr "_New Private Message…"
+
+msgid "N_ew Room…"
+msgstr "N_ew Chat Room…"
+
+msgid "Ne_w Space…"
+msgstr "Ne_w Group…"
+
+msgid "_Join a Room…"
+msgstr "_Join a Chat Room…"
+
+msgid "_Manage Your Rooms…"
+msgstr "_Manage Your Chat Rooms…"
+
+msgid "Open this space's page"
+msgstr "Open this group's page"
+
+msgid "Start a conversation or browse public rooms."
+msgstr "Start a conversation or browse public chat rooms."
+
+msgid "Direct Messages"
+msgstr "Private Messages"
+
+msgid "Start a conversation or find a room. Your conversations appear here."
+msgstr "Start a conversation or find a chat room. Your conversations appear here."
+
+msgid "L_eave Room…"
+msgstr "L_eave Chat room…"
+
+msgid "L_eave Space…"
+msgstr "L_eave Group…"
+
+msgid "_Add to Space…"
+msgstr "_Add to Group…"
+
+msgid "Couldn't add the room to the space"
+msgstr "Couldn't add the chat room to the group"
+
+msgid "Couldn't Load This Part of the Space"
+msgstr "Couldn't Load This Part of the Group"
+
+msgid "Couldn't join the room"
+msgstr "Couldn't join the chat room"
+
+msgid "Show More Spaces"
+msgstr "Show More Groups"
+
+msgid "Join all remaining rooms in this space one at a time. You can cancel anytime."
+msgstr "Join all remaining chat rooms in this group one at a time. You can cancel anytime."
+
+msgid "These rooms will be skipped:"
+msgstr "These chat rooms will be skipped:"
+
+msgid "Join {n} Room?"
+msgid_plural "Join {n} Rooms?"
+msgstr[0] "Join {n} Chat Room?"
+msgstr[1] "Join {n} Chat Rooms?"
+
+msgid "Remove this room from the space?"
+msgstr "Remove this chat room from the group?"
+
+msgid "The room and its members won't be affected, but it will no longer appear in this space."
+msgstr "The chat room and its members won't be affected, but it will no longer appear in this group."
+
+msgid "Ban from All Space Rooms…"
+msgstr "Ban from All Group Chat rooms…"
+
+msgid "Banned here, but a member of another room in the space"
+msgstr "Banned here, but a member of another chat room in the group"
+
+msgid "Open Room Settings"
+msgstr "Open Chat Room Settings"
+
+msgid "Ban {name} in the Space?"
+msgstr "Ban {name} in the Group?"
+
+msgid "Ban in {count} Rooms"
+msgstr "Ban in {count} Chat Rooms"
+
+msgid "Banned {name} in {count} rooms."
+msgstr "Banned {name} in {count} chat rooms."
+
+msgid "Banned in {done} of {all} Rooms"
+msgstr "Banned in {done} of {all} Chat Rooms"
+
+msgid "The ban of {name} didn't go through in {n} room."
+msgid_plural "The ban of {name} didn't go through in {n} rooms."
+msgstr[0] "The ban of {name} didn't go through in {n} chat room."
+msgstr[1] "The ban of {name} didn't go through in {n} chat rooms."
+
+msgid "You no longer have permission to ban members in this space."
+msgstr "You no longer have permission to ban members in this group."
+
+msgid "No members in this space"
+msgstr "No members in this group"
+
+msgid "Only admins and moderators are in this space"
+msgstr "Only admins and moderators are in this group"
+
+msgid "Wait until the current change to a space finishes."
+msgstr "Wait until the current change to a group finishes."
+
+msgid "Spaces haven't finished loading yet. Try again in a moment."
+msgstr "Groups haven't finished loading yet. Try again in a moment."
+
+msgid "Breve couldn't change the rooms of this space. Try again later."
+msgstr "Breve couldn't change the chat rooms of this group. Try again later."
+
+msgid "Breve couldn't change {n} room. Try again later."
+msgid_plural "Breve couldn't change {n} rooms. Try again later."
+msgstr[0] "Breve couldn't change {n} chat room. Try again later."
+msgstr[1] "Breve couldn't change {n} chat rooms. Try again later."
+
+msgid "Other Rooms"
+msgstr "Other Chat Rooms"
+
+msgid "Unknown room"
+msgstr "Unknown chat room"
+
+msgid "Show Only Room Events"
+msgstr "Show Only Chat Room Events"
+
+msgid "The homeserver doesn't let you read this room's history."
+msgstr "The homeserver doesn't let you read this chat room's history."
+
+msgid "The homeserver couldn't find this room's history."
+msgstr "The homeserver couldn't find this chat room's history."
+
+msgid "The homeserver can't read the text of an encrypted room."
+msgstr "The homeserver can't read the text of an encrypted chat room."
+
+msgid "Deletes your key backup and creates new encryption keys. This device has no encrypted rooms, but your backup may hold keys from other devices. You'll need to verify your other devices again."
+msgstr "Deletes your key backup and creates new encryption keys. This device has no encrypted chat rooms, but your backup may hold keys from other devices. You'll need to verify your other devices again."
+
+msgid "Leave Space…"
+msgstr "Leave Group…"
+
+msgid "Report Space…"
+msgstr "Report Group…"
+
+msgid "Forget Space…"
+msgstr "Forget Group…"
+
+msgid "_Leave Room…"
+msgstr "_Leave Chat Room…"
+
+msgid "_Leave Space…"
+msgstr "_Leave Group…"
+
+msgid "Leave This Room?"
+msgstr "Leave This Chat Room?"
+
+msgid "Leave This Space?"
+msgstr "Leave This Group?"
+
+msgid "Leave Room “{name}”?"
+msgstr "Leave Chat Room “{name}”?"
+
+msgid "Leave Space “{name}”?"
+msgstr "Leave Group “{name}”?"
+
+msgid "You'll leave this space. Its rooms stay in your buddy list."
+msgstr "You'll leave this group. Its chat rooms stay in your buddy list."
+
+msgid "You'll stop getting its messages. You can join again from its space."
+msgstr "You'll stop getting its messages. You can join again from its group."
+
+msgid "Leave and Forget This Room?"
+msgstr "Leave and Forget This Chat Room?"
+
+msgid "You'll leave the room and remove it from your buddy list. Rejoin it anytime to see it again."
+msgstr "You'll leave the chat room and remove it from your buddy list. Rejoin it anytime to see it again."
+
+msgid "Leave and Forget This Space?"
+msgstr "Leave and Forget This Group?"
+
+msgid "You'll leave the space and remove it from your buddy list. Rejoin it anytime to see it again."
+msgstr "You'll leave the group and remove it from your buddy list. Rejoin it anytime to see it again."
+
+msgid "Forget This Room?"
+msgstr "Forget This Chat Room?"
+
+msgid "Removes this room from your buddy list. Rejoin it anytime to see it again."
+msgstr "Removes this chat room from your buddy list. Rejoin it anytime to see it again."
+
+msgid "Forget This Space?"
+msgstr "Forget This Group?"
+
+msgid "Removes this space from your buddy list. Rejoin it anytime to see it again."
+msgstr "Removes this group from your buddy list. Rejoin it anytime to see it again."
+
+msgid "Couldn't leave the room"
+msgstr "Couldn't leave the chat room"
+
+msgid "Couldn't leave some of the space's rooms"
+msgstr "Couldn't leave some of the group's chat rooms"
+
+msgid "Leave Space"
+msgstr "Leave Group"
+
+msgid "Leave Space and {n} Room"
+msgid_plural "Leave Space and {n} Rooms"
+msgstr[0] "Leave Group and {n} Chat Room"
+msgstr[1] "Leave Group and {n} Chat Rooms"
+
+msgid "Go to parent space"
+msgstr "Go to parent group"
+
+msgid "Space menu"
+msgstr "Group menu"
+
+msgid "Your rooms"
+msgstr "Your chat rooms"
+
+msgid "You're not in any room in this space."
+msgstr "You're not in any chat room in this group."
+
+msgid "Rooms you can join"
+msgstr "Chat rooms you can join"
+
+msgid "Add Existing Rooms…"
+msgstr "Add Existing Chat Rooms…"
+
+msgid "Add Existing Space…"
+msgstr "Add Existing Group…"
+
+msgid "Space members"
+msgstr "Group members"
+
+msgid "People banned in one room but members of another. Also people on a ban list you follow."
+msgstr "People banned in one chat room but members of another. Also people on a ban list you follow."
+
+msgid "◆ Power   ● Member   ◐ Muted   ○ Invited   ⊘ Banned   Empty: not in the room"
+msgstr "◆ Power   ● Member   ◐ Muted   ○ Invited   ⊘ Banned   Empty: not in the chat room"
+
+msgid "This room has no threads yet."
+msgstr "This chat room has no threads yet."
+
+msgid "The address must use https. Everyone in the room can see it."
+msgstr "The address must use https. Everyone in the chat room can see it."
+
+msgid "This room"
+msgstr "This chat room"
+
+msgid "Read messages in this room"
+msgstr "Read messages in this chat room"
+
+msgid "Read reactions in this room"
+msgstr "Read reactions in this chat room"
+
+msgid "Read stickers in this room"
+msgstr "Read stickers in this chat room"
+
+msgid "Read room name"
+msgstr "Read chat room name"
+
+msgid "Read room topic"
+msgstr "Read chat room topic"
+
+msgid "Read room members"
+msgstr "Read chat room members"
+
+msgid "Read room picture"
+msgstr "Read chat room picture"
+
+msgid "Read room setting {}"
+msgstr "Read chat room setting {}"
+
+msgid "Change room name"
+msgstr "Change chat room name"
+
+msgid "Change room topic"
+msgstr "Change chat room topic"
+
+msgid "Change room picture"
+msgstr "Change chat room picture"
+
+msgid "Invite, remove, and ban people in this room as you"
+msgstr "Invite, remove, and ban people in this chat room as you"
+
+msgid "Change permissions in this room"
+msgstr "Change permissions in this chat room"
+
+msgid "Change who can join this room"
+msgstr "Change who can join this chat room"
+
+msgid "Change room setting {}"
+msgstr "Change chat room setting {}"

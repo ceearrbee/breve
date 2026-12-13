@@ -120,8 +120,8 @@
     <p>After jumping to an older message from a pin, search result, or file,
     Breve highlights that message briefly and offers two overlay buttons:</p>
     <list>
-      <item><p><gui>Back to Where You Were</gui> returns to your previous scroll
-      position.</p></item>
+      <item><p><gui>Return to Previous Position</gui> takes you back to where you were before the
+      jump.</p></item>
       <item><p><gui>Go to Newest</gui> jumps to the bottom of the timeline.</p></item>
     </list>
   </section>
@@ -152,9 +152,9 @@
     remove widgets.</p>
 
     <p>Choose <gui>Open Here</gui> or <gui>Show In</gui> from a widget's menu to
-    place it at the <gui>Top of the Conversation</gui> (up to three pinned
+    place it at the <gui>Top of Conversation</gui> (up to three pinned
     widgets, with a draggable divider whose height is remembered per room),
-    <gui>Beside the Messages</gui>, in the <gui>Side Panel</gui>, or in a
+    <gui>Beside Messages</gui>, in the <gui>Side Panel</gui>, or in a
     <gui>Separate Window</gui>. Use <gui>Show in a Separate Window</gui> to pop
     a running widget out without reloading it, or <gui>Close Widget</gui> to
     stop it (switching tabs or closing the side panel also stops inline widgets).</p>

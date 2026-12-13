@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# A build from source and the tests in a FreeBSD VM (vmactions/freebsd-vm, QEMU
+# on the runner). build.sh runs the widget tests under Xvfb; on GTK 4.20 about 65
+# of them fail at teardown (see the FreeBSD limitation), so the job is red.
+# web-embed is off: the VM installs no WebKitGTK, and the port is older (2.46)
+# than the Linux builds.
+
+name: FreeBSD
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: freebsd-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ["14", "15"]
+    env:
+      # libintl of the ports, for gettext-sys with gettext-system.
+      GETTEXT_DIR: /usr/local
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      # The disk of the VM grows on the runner, and a debug build with its tests
+      # outgrows the free space of a plain runner.
+      - name: Free the runner disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune -af >/dev/null
+          df -h /
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b # v1.6.0
+        with:
+          release: ${{ matrix.release }}
+          mem: 6144
+          cpu: 2
+          copyback: false
+          envs: GETTEXT_DIR CARGO_PROFILE_DEV_DEBUG CARGO_PROFILE_TEST_DEBUG CARGO_INCREMENTAL
+          # The run step starts in the synced tree, so it can read the list.
+          run: |
+            pkg install -y $(grep -v '^#' build-aux/freebsd/packages.txt)
+            bash build-aux/freebsd/build.sh

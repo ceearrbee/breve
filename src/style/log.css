@@ -1,0 +1,688 @@
+/* SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* The timeline, on the view surface, with a reading leading. */
+.message-list {
+  background-color: @view_bg_color;
+  line-height: 1.4;
+}
+
+/* No libadwaita list-row padding. */
+.message-list > row {
+  padding: 0;
+  min-height: 0;
+}
+
+/* Rows touch, and a hover fills the full width. The padding insets the content. */
+.message-row {
+  padding: 0 calc(8px * var(--breve-scale, 1));
+  padding-bottom: calc(2px * var(--breve-scale, 1));
+  transition: background-color 150ms ease-out;
+}
+
+/* Run leader gap: several times the in-run gap. */
+.message-row:not(.grouped) {
+  padding-top: calc(12px * var(--breve-scale, 1));
+}
+
+/* Warm style: a run of one sender stays tight. */
+.style-warm .message-row.grouped {
+  padding-top: 1px;
+}
+
+/* Warm style: a transcript. The time column shows the time of each run leader, and of a continuation on a hover. */
+.style-warm .gutter-time {
+  font-size: 0.82em;
+  /* On the line of the name, which is larger. */
+  margin-top: calc(3px * var(--breve-scale, 1));
+}
+
+.style-warm .message-row:not(.grouped) .gutter-time {
+  opacity: 1;
+}
+
+/* IRC style: the gutter time shows on each row. The row spacing is IRC_ROW_SPACING in sheets.rs. */
+.style-irc .gutter-time {
+  font-size: 1em;
+  opacity: 1;
+}
+
+/* Hover: a neutral wash with no fade-in, which a quick pointer never sees. */
+.message-row:hover {
+  transition: none;
+  background-color: alpha(currentColor, 0.04);
+}
+
+/* Mention: accent tint and left bar. */
+.message-row.mention {
+  background-color: alpha(@breve_fill, 0.10);
+  box-shadow: inset 3px 0 0 @breve_fill;
+  border-radius: 0 9px 9px 0;
+}
+
+/* The words of the message that a pin line points to. */
+.state-detail {
+  font-style: italic;
+}
+
+/* The message the composer replies to: a stronger tint and a bar in the ink. */
+.message-row.reply-target {
+  background-color: alpha(@breve_fill, 0.18);
+  box-shadow: inset 3px 0 0 @breve_ink;
+  border-radius: 0 9px 9px 0;
+}
+
+/* The message that the timeline opened at, from a pin or a search result, for some seconds. */
+.message-row.landed {
+  background-color: alpha(@breve_fill, 0.22);
+  box-shadow: inset 3px 0 0 @breve_ink;
+  border-radius: 0 9px 9px 0;
+  transition: background-color 600ms ease-out;
+}
+
+/* A continuation shows its time on a hover and on the keyboard focus. */
+/* Fits "23:59" in the 30px gutter. */
+.gutter-time {
+  font-size: 0.68em;
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+
+.message-row:hover .gutter-time,
+.message-row.focused .gutter-time {
+  opacity: 1;
+}
+
+/* A reply quote: an accent rule on the left and a faint wash. */
+.reply-quote {
+  border-left: 2px solid @breve_fill;
+  border-radius: 0 9px 9px 0;
+  padding: 1px calc(6px * var(--breve-scale, 1));
+  background-color: alpha(@breve_fill, 0.07);
+}
+
+.reply-quote:hover {
+  background-color: alpha(@breve_fill, 0.13);
+}
+
+/* In bubble mode the quote lines up with the text padding of its bubble. */
+.style-bubbles .reply-quote {
+  margin-left: calc(13px * var(--breve-scale, 1));
+  margin-right: calc(13px * var(--breve-scale, 1));
+}
+
+/* A quote in the body: one rule down its full height. Pango has no block model for a mark per line. */
+.quote-block {
+  border-left: 3px solid alpha(@breve_fill, 0.75);
+  border-radius: 0 9px 9px 0;
+  padding: calc(2px * var(--breve-scale, 1)) calc(10px * var(--breve-scale, 1));
+  background-color: alpha(@breve_fill, 0.05);
+}
+
+.style-bubbles .quote-block {
+  margin-left: calc(13px * var(--breve-scale, 1));
+  margin-right: calc(13px * var(--breve-scale, 1));
+}
+
+/* The (Edited) notice: below the weight of the body, with no height of its own. */
+.edited-note {
+  opacity: var(--dim-opacity);
+  font-size: 0.82em;
+  margin-top: -1px;
+}
+
+/* Under a bubble, the notice lines up with the text padding of the bubble. */
+/* The account that wrote a message. Quieter than the body and the (Edited) notice. */
+/* Beside the name in the header, so it is never a second name. */
+.account-note {
+  opacity: var(--dim-opacity);
+  font-size: 0.78em;
+}
+
+/*
+ * A notice (m.notice) comes from a bot or the homeserver. The dim alone is no cue, so a rule marks
+ * the body and a tag stands under it. The opacity of the dim lowers the rule too, so its alpha is
+ * high: the rule keeps 3:1 against the view in light and dark.
+ */
+.msg-body.notice {
+  opacity: var(--dim-opacity);
+  border-left: 2px solid alpha(currentColor, 0.85);
+  padding-left: calc(8px * var(--breve-scale, 1));
+}
+
+/* A bubble has an outline in place of the rule. */
+.style-bubbles .msg-body.notice {
+  border: 1px dashed alpha(currentColor, 0.85);
+  padding: calc(7px * var(--breve-scale, 1)) calc(12px * var(--breve-scale, 1));
+}
+
+.notice-mark {
+  border: 1px solid alpha(currentColor, 0.35);
+  border-radius: 9px;
+  padding: 0 calc(6px * var(--breve-scale, 1));
+  font-size: 0.78em;
+}
+
+.notice-mark image {
+  -gtk-icon-size: 1em;
+}
+
+.style-bubbles .edited-note,
+.style-bubbles .notice-mark,
+.style-bubbles .trust-warning {
+  margin-left: calc(13px * var(--breve-scale, 1));
+  margin-right: calc(13px * var(--breve-scale, 1));
+}
+
+/* A trust warning of an encrypted message: the error color, as a failed send. */
+.trust-warning {
+  color: @error_color;
+}
+
+.trust-warning image,
+.trust-note {
+  -gtk-icon-size: 0.82em;
+}
+
+/* Sender names are bold and compact. Your own messages take the accent color. */
+.message-sender {
+  font-weight: 700;
+}
+
+.message-sender.own,
+.member-name.own {
+  color: @breve_ink;
+}
+
+/* Text in the accent: the reply count of a thread and the title of a link
+   preview. Not the `.accent` of libadwaita, which reads the accent of the desktop. */
+.breve-ink {
+  color: @breve_ink;
+}
+
+/* One color for each sender, legible on the light and the dark view surface. */
+.message-sender.sender-c0,
+.member-name.sender-c0,
+.mention-sender.sender-c0 { color: @sender_c0; }
+.message-sender.sender-c1,
+.member-name.sender-c1,
+.mention-sender.sender-c1 { color: @sender_c1; }
+.message-sender.sender-c2,
+.member-name.sender-c2,
+.mention-sender.sender-c2 { color: @sender_c2; }
+.message-sender.sender-c3,
+.member-name.sender-c3,
+.mention-sender.sender-c3 { color: @sender_c3; }
+.message-sender.sender-c4,
+.member-name.sender-c4,
+.mention-sender.sender-c4 { color: @sender_c4; }
+.message-sender.sender-c5,
+.member-name.sender-c5,
+.mention-sender.sender-c5 { color: @sender_c5; }
+.message-sender.sender-c6,
+.member-name.sender-c6,
+.mention-sender.sender-c6 { color: @sender_c6; }
+.message-sender.sender-c7,
+.member-name.sender-c7,
+.mention-sender.sender-c7 { color: @sender_c7; }
+
+/* A 2px ring in the color of the sender. The radius keeps the ring round. */
+.sender-ring-0,
+.sender-ring-1,
+.sender-ring-2,
+.sender-ring-3,
+.sender-ring-4,
+.sender-ring-5,
+.sender-ring-6,
+.sender-ring-7 { border-radius: 9999px; }
+.sender-ring-0 { box-shadow: 0 0 0 2px @sender_c0; }
+.sender-ring-1 { box-shadow: 0 0 0 2px @sender_c1; }
+.sender-ring-2 { box-shadow: 0 0 0 2px @sender_c2; }
+.sender-ring-3 { box-shadow: 0 0 0 2px @sender_c3; }
+.sender-ring-4 { box-shadow: 0 0 0 2px @sender_c4; }
+.sender-ring-5 { box-shadow: 0 0 0 2px @sender_c5; }
+.sender-ring-6 { box-shadow: 0 0 0 2px @sender_c6; }
+.sender-ring-7 { box-shadow: 0 0 0 2px @sender_c7; }
+
+/* One color for each space: a chip in the buddy list and a dot in the header. */
+.space-dot {
+  min-width: calc(8px * var(--breve-scale, 1));
+  min-height: calc(8px * var(--breve-scale, 1));
+  border-radius: 9999px;
+}
+
+.space-chip {
+  min-width: calc(6px * var(--breve-scale, 1));
+  min-height: calc(6px * var(--breve-scale, 1));
+  border-radius: 9999px;
+}
+
+.space-crumb {
+  padding: 0 calc(4px * var(--breve-scale, 1));
+  min-height: 0;
+}
+
+/* A call is on in this room: a quiet pill of the ink beside the name. */
+.call-pill > button {
+  min-height: 0;
+  padding: 1px calc(8px * var(--breve-scale, 1));
+  border-radius: 9999px;
+  color: @breve_ink;
+  background-color: alpha(@breve_ink, 0.1);
+}
+
+.space-dot.space-c0, .space-chip.space-c0 { background-color: @space_c0; }
+.space-dot.space-c1, .space-chip.space-c1 { background-color: @space_c1; }
+.space-dot.space-c2, .space-chip.space-c2 { background-color: @space_c2; }
+.space-dot.space-c3, .space-chip.space-c3 { background-color: @space_c3; }
+.space-dot.space-c4, .space-chip.space-c4 { background-color: @space_c4; }
+.space-dot.space-c5, .space-chip.space-c5 { background-color: @space_c5; }
+.space-dot.space-c6, .space-chip.space-c6 { background-color: @space_c6; }
+.space-dot.space-c7, .space-chip.space-c7 { background-color: @space_c7; }
+
+/* A day, a long pause or the read marker: a heading at the text column over a hairline. */
+.date-divider,
+.time-gap {
+  padding-bottom: calc(2px * var(--breve-scale, 1));
+  margin: calc(10px * var(--breve-scale, 1)) 0 calc(4px * var(--breve-scale, 1)) 0;
+  font-size: 0.78em;
+  box-shadow: inset 0 -1px alpha(currentColor, 0.2);
+}
+
+/* A state line and the toggle of a run of room events: flat until a hover. */
+.state-line {
+  padding: 1px calc(6px * var(--breve-scale, 1));
+  margin-left: calc(-6px * var(--breve-scale, 1));
+  border-radius: 9px;
+  background: none;
+  box-shadow: none;
+}
+
+.state-line:hover {
+  background: alpha(currentColor, 0.07);
+}
+
+/* The toggle of the room events. */
+.tech-summary {
+  min-height: 0;
+  padding: 1px calc(6px * var(--breve-scale, 1));
+  margin: calc(4px * var(--breve-scale, 1)) 0 calc(2px * var(--breve-scale, 1)) calc(-6px * var(--breve-scale, 1));
+  border-radius: 9px;
+  font-size: 0.82em;
+  font-weight: 400;
+  opacity: var(--dim-opacity);
+  background: none;
+  box-shadow: none;
+}
+
+.tech-summary:hover {
+  background: alpha(currentColor, 0.07);
+}
+
+.tech-summary image {
+  -gtk-icon-size: 1em;
+}
+
+/* The read marker, in the accent ink. */
+.date-divider.unread-divider {
+  color: @breve_ink;
+  opacity: 1;
+  box-shadow: inset 0 -1px alpha(@breve_ink, 0.7);
+}
+
+/* Bubbles: neutral for others, an accent tint for your own. */
+.style-bubbles .msg-body {
+  background-color: alpha(currentColor, 0.07);
+  border-radius: 12px;
+  padding: calc(8px * var(--breve-scale, 1)) calc(13px * var(--breve-scale, 1));
+}
+
+.style-bubbles .from-me .msg-body {
+  background-color: alpha(@breve_fill, 0.16);
+}
+
+/* A fenced code block: a monospace card. A long line scrolls and does not widen the row. */
+.code-block {
+  font-family: monospace;
+  font-size: 0.92em;
+  padding: calc(6px * var(--breve-scale, 1)) calc(9px * var(--breve-scale, 1));
+}
+
+.code-scroller {
+  background-color: alpha(currentColor, 0.06);
+  border: 1px solid alpha(currentColor, 0.15);
+  border-radius: 9px;
+}
+
+/* The action bar: a solid fill over the message, at opacity 0 until `.revealed`. */
+.message-actions {
+  background-color: @popover_bg_color;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px alpha(black, 0.2);
+  padding: calc(2px * var(--breve-scale, 1));
+  border-spacing: 0;
+  opacity: 0;
+  transform: translateY(3px) scale(0.96);
+  transition:
+    opacity 150ms ease-out,
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.message-actions.revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* 28px keys (WCAG 2.2 minimum: 24px). */
+.message-actions > button,
+.message-actions > menubutton > button {
+  min-width: calc(28px * var(--breve-scale, 1));
+  min-height: calc(28px * var(--breve-scale, 1));
+  padding: 0;
+  border-radius: 9px;
+}
+
+/* The selected row of the completion list, which Tab accepts. It must look chosen with no hover. */
+.completion-selected {
+  background-color: @breve_fill;
+  color: @breve_fill_fg;
+}
+
+/* The quick reactions of the message menu and the hover bar: emoji at a size to read. */
+button.quick-reaction {
+  font-size: 1.3em;
+  padding-left: calc(4px * var(--breve-scale, 1));
+  padding-right: calc(4px * var(--breve-scale, 1));
+}
+
+/* The expression picker: larger emoji and a tight grid. */
+.expression-popover button.emoji-button {
+  font-size: 1.4em;
+  padding: calc(2px * var(--breve-scale, 1));
+  min-width: 0;
+  min-height: 0;
+}
+
+.expression-popover flowboxchild,
+.expression-popover gridview.emoji-grid > child {
+  padding: 0;
+}
+
+/* The grid view paints its own cell. The button inside is the target. */
+.expression-popover gridview.emoji-grid {
+  background: none;
+}
+
+/* A GIF tile: the shape of the preview while it loads, with the corners of a card. */
+.expression-popover button.gif-tile {
+  padding: 0;
+  border-radius: 9px;
+  background-color: alpha(currentColor, 0.06);
+}
+
+.expression-popover button.gif-tile:hover {
+  background-color: alpha(currentColor, 0.1);
+}
+
+/* The modes of the GIFs tab are a compact choice, not a row of commands. */
+.gif-modes > button {
+  min-height: calc(28px * var(--breve-scale, 1));
+  padding: 0 calc(12px * var(--breve-scale, 1));
+  font-weight: normal;
+}
+
+.gif-modes > button:checked {
+  font-weight: bold;
+}
+
+/* The favorite star has a chip under it, legible over any image. It shows on
+   the tile under the pointer or the focus, and always for a favorite. */
+.gif-star {
+  min-width: calc(24px * var(--breve-scale, 1));
+  min-height: calc(24px * var(--breve-scale, 1));
+  padding: 0;
+  background-color: alpha(black, 0.5);
+  color: white;
+  opacity: 0;
+}
+
+.gif-tile-overlay:hover .gif-star,
+.gif-tile-overlay:focus-within .gif-star,
+.gif-star:checked {
+  opacity: 1;
+}
+
+.gif-star:checked {
+  color: @yellow_2;
+}
+
+/* The preview of an attachment before the send: a rounded thumbnail of capped size. */
+.attach-preview {
+  border-radius: 12px;
+  margin-top: calc(4px * var(--breve-scale, 1));
+}
+
+/* The picture of a layout: the corners and the hairline of the window it shows. */
+.layout-picture {
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px alpha(currentColor, 0.15);
+}
+
+/* The settings sample: a real chat surface in a card, with padding off the corners. */
+.settings-sample {
+  padding: calc(4px * var(--breve-scale, 1)) 0;
+}
+
+/* Drag and drop: a tint on the chat and a hint, from named colors. */
+.drop-target .message-list {
+  background-image: linear-gradient(
+    to bottom,
+    alpha(@breve_fill, 0.08),
+    alpha(@breve_fill, 0.08)
+  );
+}
+
+.drop-hint {
+  background-color: @popover_bg_color;
+  color: @breve_ink;
+  border: 2px dashed @breve_fill;
+  border-radius: 12px;
+  padding: calc(16px * var(--breve-scale, 1)) calc(24px * var(--breve-scale, 1));
+  font-weight: bold;
+}
+
+/* The waveform of a voice message. The played part is the ink. The rest is a tint of it. */
+.voice-wave {
+  color: @breve_ink;
+  border-radius: 9px;
+}
+
+/* The waveform takes the arrow keys, so the focus shows on it. */
+.voice-wave:focus-visible {
+  outline: 2px solid alpha(@breve_ink, 0.5);
+  outline-offset: 2px;
+}
+
+/* The file name of an attachment: a small caption under its image. */
+.msg-body.media-caption {
+  font-size: 0.84em;
+  opacity: var(--dim-opacity);
+  margin-bottom: 1px;
+}
+
+.style-bubbles .msg-body.media-caption {
+  background: none;
+  box-shadow: none;
+  padding: 0 calc(2px * var(--breve-scale, 1));
+}
+
+/* The stand-in for a picture that stopped: a quiet control, not a broken image. */
+.media-retry {
+  font-size: 0.86em;
+  opacity: var(--dim-opacity);
+  padding: calc(2px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1));
+}
+
+.media-retry:hover {
+  opacity: 1;
+}
+
+/* Reaction pills: flush and compact. A hover grows a pill, and a press makes it smaller. */
+/* Control radius. */
+.reaction {
+  padding: 1px calc(7px * var(--breve-scale, 1));
+  /* The smallest target that WCAG 2.5.8 permits. */
+  min-height: calc(24px * var(--breve-scale, 1));
+  border-radius: 9px;
+  transition:
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 150ms ease-out;
+}
+
+.reaction:hover {
+  transform: scale(1.08);
+}
+
+/* A reaction of the user: a tint and a ring in the accent. */
+.reaction.mine {
+  background-color: alpha(@breve_fill, 0.18);
+  box-shadow: inset 0 0 0 1px @breve_ink;
+}
+
+.reaction:active {
+  transform: scale(0.9);
+}
+
+@keyframes reaction-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* `.entering` is only on a pill that a person adds while the row is on screen. */
+.reaction.entering {
+  animation: reaction-in 200ms ease-out;
+}
+
+/* A poll: the answers are rows of the card, each with a thin bar of its share. */
+.poll {
+  padding: calc(8px * var(--breve-scale, 1)) calc(6px * var(--breve-scale, 1)) calc(4px * var(--breve-scale, 1));
+}
+
+.poll-question {
+  margin: 0 calc(6px * var(--breve-scale, 1)) calc(2px * var(--breve-scale, 1));
+}
+
+.poll-answer {
+  padding: calc(6px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1));
+  border-radius: 9px;
+  font-weight: normal;
+}
+
+.poll-answer.chosen {
+  background-color: alpha(@breve_fill, 0.10);
+}
+
+.poll-answer .poll-check {
+  color: @breve_ink;
+}
+
+progressbar.poll-bar > trough {
+  min-height: calc(4px * var(--breve-scale, 1));
+  border-radius: 9px;
+  background-color: alpha(currentColor, 0.15);
+}
+
+progressbar.poll-bar > trough > progress {
+  min-height: calc(4px * var(--breve-scale, 1));
+  border-radius: 9px;
+  background-color: alpha(currentColor, 0.35);
+}
+
+/* The upload bar of a media echo: the same thin trough as a poll bar. */
+progressbar.upload-bar > trough,
+progressbar.upload-bar > trough > progress {
+  min-height: calc(4px * var(--breve-scale, 1));
+  border-radius: 9px;
+}
+
+progressbar.upload-bar > trough {
+  background-color: alpha(currentColor, 0.15);
+}
+
+progressbar.upload-bar > trough > progress {
+  background-color: @breve_fill;
+}
+
+.upload-cancel {
+  min-height: 0;
+  padding: 0 calc(6px * var(--breve-scale, 1));
+}
+
+.poll-answer.chosen progressbar.poll-bar > trough > progress {
+  background-color: @breve_fill;
+}
+
+.poll-footer {
+  margin: calc(2px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1)) calc(4px * var(--breve-scale, 1));
+}
+
+/* Right to left: each mark on the start side moves to the right. */
+.message-row.mention:dir(rtl) {
+  box-shadow: inset -3px 0 0 @breve_fill;
+  border-radius: 9px 0 0 9px;
+}
+
+.message-row.reply-target:dir(rtl),
+.message-row.landed:dir(rtl) {
+  box-shadow: inset -3px 0 0 @breve_ink;
+  border-radius: 9px 0 0 9px;
+}
+
+.reply-quote:dir(rtl) {
+  border-left-width: 0;
+  border-right: 2px solid @breve_fill;
+  border-radius: 9px 0 0 9px;
+}
+
+.quote-block:dir(rtl) {
+  border-left-width: 0;
+  border-right: 3px solid alpha(@breve_fill, 0.75);
+  border-radius: 9px 0 0 9px;
+}
+
+.msg-body.notice:dir(rtl) {
+  border-left-width: 0;
+  border-right: 2px solid alpha(currentColor, 0.85);
+  padding-left: 0;
+  padding-right: calc(8px * var(--breve-scale, 1));
+}
+
+/* A bubble keeps its whole outline in either direction. */
+.style-bubbles .msg-body.notice:dir(rtl) {
+  border: 1px dashed alpha(currentColor, 0.85);
+  padding: calc(7px * var(--breve-scale, 1)) calc(12px * var(--breve-scale, 1));
+}
+
+.state-line:dir(rtl) {
+  margin-left: 0;
+  margin-right: calc(-6px * var(--breve-scale, 1));
+}
+
+/* The pill of a history load: it floats on the timeline (`chat/backfill.rs`). */
+.backfill-pill {
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 0.86em;
+}

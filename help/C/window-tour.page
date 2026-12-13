@@ -24,7 +24,7 @@
     <item><p>Make a recovery key.</p></item>
     <item><p>Verify this device.</p></item>
     <item><p>Start or join a conversation.</p></item>
-    <item><p>Choose a layout.</p></item>
+    <item><p>Select a layout.</p></item>
     <item><p>Add your picture.</p></item>
   </list>
 
@@ -37,27 +37,30 @@
 
   <section id="setup">
     <title>The welcome setup</title>
-    <p>The setup lists its steps down the left and marks finished ones with a
-    green check. Use <gui>Next</gui> and <gui>Back</gui> to move through them,
-    or select <gui>Skip Setup</gui> (or close the dialog) to keep your current
-    settings.</p>
+    <p>The setup lists its numbered steps down the left and marks finished ones
+    with a green check. Select any step in the sidebar or use <gui>Next</gui>
+    and <gui>Back</gui> to move through them, or close the dialog to keep your
+    current settings.</p>
 
     <list>
-      <item><p><gui>Words</gui> picks the vocabulary used for rooms, spaces,
-      direct messages, and homeservers. Changing it restarts Breve and resumes at
-      <gui>Layout</gui>. See <link xref="appearance#words"/>.</p></item>
-      <item><p><gui>Layout</gui> chooses between Home and Classic, where each
+      <item><p><gui>Words</gui> selects the vocabulary used for rooms, spaces,
+      direct messages, and homeservers. Changing it offers <gui>Restart and
+      Continue</gui> so Breve restarts and resumes at <gui>Layout</gui>. See
+      <link xref="appearance#words"/>.</p></item>
+      <item><p><gui>Layout</gui> selects between Home and Classic, where each
       conversation opens in its own window.</p></item>
-      <item><p><gui>Appearance</gui> selects your message style.</p></item>
+      <item><p><gui>Appearance</gui> selects your message style beside a live
+      preview.</p></item>
       <item><p><gui>Encryption</gui> appears only if this device isn't verified
-      yet; select <gui>Skip</gui> if you want to handle it later.</p></item>
-      <item><p><gui>Tour</gui> labels the main parts of the window.</p></item>
-      <item><p><gui>Features</gui> summarizes what Breve can do.</p></item>
-      <item><p><gui>Start a Conversation</gui> appears when you have pending
-      invites.</p></item>
+      yet. Select <gui>Skip for Now</gui> if you want to handle it later.</p></item>
+      <item><p><gui>Tour</gui> highlights the main parts of the window
+      interactively.</p></item>
+      <item><p><gui>Features</gui> summarizes what Breve can do by area.</p></item>
+      <item><p><gui>Start a Conversation</gui> shows any pending invites and
+      offers <gui>New Direct Message</gui> and <gui>Join a Room</gui>.</p></item>
     </list>
 
-    <p>You can reopen this anytime from <gui>Help</gui> in the main menu by
+    <p>You can reopen this from <gui>Help</gui> in the main menu by
     selecting <gui>Run Setup Again</gui> on <gui>Learn Breve</gui>.</p>
   </section>
 
@@ -119,12 +122,12 @@
         <p>The three-line menu button sits at the top of the buddy list when a
         conversation is open beside it, or at the top right of the window (and
         at the right end of a separate conversation window's header bar).</p>
-        <p>It is grouped into three sections: account actions
-        (<gui>Account</gui>, <gui>Accounts on This Device…</gui>,
+        <p>It has four sections: account actions
+        (<gui>Account</gui>, <gui>Profiles…</gui>,
         <gui>Requests</gui>, <gui>Saved Messages</gui>, <gui>Mark All as
         Read</gui>), app options (<gui>Settings</gui>, <gui>Keyboard
-        Shortcuts</gui>, <gui>Help</gui>, <gui>Report a Problem…</gui>,
-        <gui>About Breve</gui>), and <gui>Sign Out…</gui> / <gui>Quit</gui>.
+        Shortcuts</gui>, <gui>Help</gui>), <gui>Report a Problem…</gui> and
+        <gui>About Breve</gui>, then <gui>Sign Out…</gui> and <gui>Quit</gui>.
         To start the tour, open <gui>Learn Breve</gui> in Help.</p>
       </item>
     </terms>

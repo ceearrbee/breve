@@ -22,8 +22,7 @@
     <p>Choose <gui>Report a Problem…</gui> from the main menu (or the sign-in
     menu) and describe what you did, what you expected, and what happened. Leave
     <gui>Add the diagnostics</gui> on to include your app version, system info,
-    and recent log lines (no messages or secrets), then use <gui>Copy the
-    Report</gui> or <gui>Copy and Open the Issues Page</gui> to paste it into
+    and recent log lines (no messages or secrets), then use <gui>Copy Report</gui> or <gui>Copy and Open Issues Page</gui> to paste it into
     GitHub. On the Advanced page of Settings, <gui>Log file</gui> (<gui>Open
     Folder</gui>) and <gui>Copy diagnostics</gui> give quick access to your
     logs.</p>
@@ -36,12 +35,12 @@
     Now</gui> / <gui>Try Again</gui> button:</p>
 
     <list>
-      <item><p><gui>Offline</gui>: no network; reconnects automatically when back
-      online.</p></item>
-      <item><p><gui>No Connection</gui>: dropped connection; Breve retries
+      <item><p><gui>Offline</gui>: no network. Breve reconnects automatically when the
+      network comes back.</p></item>
+      <item><p><gui>No Connection</gui>: dropped connection. Breve retries
       automatically.</p></item>
       <item><p><gui>Not Syncing</gui>: sync failed to start.</p></item>
-      <item><p><gui>Account Locked</gui>: locked by a homeserver admin; Breve
+      <item><p><gui>Account Locked</gui>: locked by a homeserver admin. Breve
       backs off up to five minutes between retries while you contact your
       admin.</p></item>
     </list>
@@ -59,9 +58,9 @@
     <p>If Breve can't unlock your saved session (for example, a locked keyring),
     it shows <gui>Couldn't Open Your Saved Session</gui> with the reason. Unlock
     your keyring and click <gui>Try Again</gui>, or click <gui>Sign In
-    Again</gui> (which prompts <gui>Delete the saved session?</gui> because
-    signing in fresh deletes old device keys; select <gui>Delete and Sign
-    In</gui> or <gui>Cancel</gui>).</p>
+    Again</gui>. <gui>Sign In Again</gui> asks <gui>Delete the saved
+    session?</gui> first, because signing in fresh deletes old device keys. Select <gui>Delete and Sign
+    In</gui> or <gui>Cancel</gui>.</p>
   </section>
 
   <section id="crash">
@@ -73,10 +72,10 @@
 
   <section id="update-notice">
     <title>Update notices</title>
-    <p>AppImage, standalone Flatpak, and APK builds check hourly for new
+    <p>AppImage and standalone Flatpak builds check hourly for new
     releases and show a dot on the main menu with <gui>Download Breve</gui> (and
-    a desktop notification with <gui>Download AppImage</gui>, <gui>Download
-    Flatpak</gui>, or <gui>Download APK</gui>) that opens the download in your
+    a desktop notification with <gui>Download AppImage</gui> or <gui>Download
+    Flatpak</gui>) that opens the download in your
     browser (<link xref="settings#updates"/>). Repository Flatpaks and source
     builds update through their own package manager or git.</p>
   </section>
@@ -92,8 +91,8 @@
 
   <section id="wsl">
     <title>Breve on Windows (WSL)</title>
-    <p>Breve runs on Windows 11 under WSL 2 (tested with the AppImage; Flatpak
-    steps are experimental). If no keyring is found, Breve offers <gui>Show
+    <p>Breve runs on Windows 11 under WSL 2 (tested with the AppImage). The Flatpak
+    steps are experimental. If no keyring is found, Breve offers <gui>Show
     Steps</gui> / <gui>Keyring Steps</gui> with copyable commands and <gui>Check
     Again</gui>.</p>
 
@@ -122,22 +121,22 @@
       <item><p>Notifications use Windows toast banners without action buttons,
       and hide message text by default (<gui>Show message text in Windows
       notifications</gui> in Settings).</p></item>
-      <item><p>Background tray mode isn't available on WSL; closing the window
+      <item><p>Background tray mode isn't available on WSL. Closing the window
       quits Breve. Override WSL detection with <code>BREVE_WSL=1</code> or
       <code>BREVE_WSL=0</code>.</p></item>
-      <item><p>The AppImage needs <code>libfuse2</code> on Debian/Ubuntu;
-      install <code>fonts-noto-color-emoji</code> for color emoji.</p></item>
+      <item><p>The AppImage needs <code>libfuse2</code> on Debian/Ubuntu.
+      Install <code>fonts-noto-color-emoji</code> for color emoji.</p></item>
       <item><p>If menus misbehave, run <code>wsl --update</code> or launch with
       <code>GDK_BACKEND=x11</code> (disables edge resizing).</p></item>
     </list>
 
-    <p>You can reopen the WSL limits notice anytime from <gui>What Breve can't
+    <p>You can reopen the WSL limits notice from <gui>What Breve can't
     do here</gui> on the <gui>Advanced</gui> page of <gui>Settings</gui>.</p>
   </section>
 
   <section id="packages">
     <title>Flatpak and AppImage limits</title>
-    <p>Review package-specific limits anytime under <gui>What Breve can't do
+    <p>Review package-specific limits under <gui>What Breve can't do
     here</gui> on the <gui>Advanced</gui> page of <gui>Settings</gui>:</p>
 
     <list>
@@ -163,7 +162,14 @@
       notification rule, set actions, and configure account/room defaults and
       keywords).</p></item>
       <item><p>Scanning QR codes with a camera (Breve displays codes for other
-      devices to scan).</p></item>
+      devices to scan). Breve can show a code that signs in a new device, but
+      can't sign itself in from one.</p></item>
+      <item><p>Math and tables, which show as plain text.</p></item>
+      <item><p>A reply field in notifications, outside desktops that offer one
+      such as KDE Plasma. Elsewhere, <gui>Reply</gui> opens the
+      conversation.</p></item>
+      <item><p>Linked accounts on other devices. Linking two accounts as one
+      person applies only on this device.</p></item>
       <item><p>Translations (Breve is currently English-only).</p></item>
     </list>
   </section>
@@ -171,7 +177,7 @@
   <section id="stuck">
     <title>When every room looks empty</title>
     <p>If all rooms show no messages, the local store and its index are out of
-    sync. Breve repairs this automatically on restart; if a room is still empty
+    sync. Breve repairs this automatically on restart. If a room is still empty
     after restarting, please report it.</p>
   </section>
 </page>

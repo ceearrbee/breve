@@ -1,0 +1,8 @@
+/* SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* Dark mode. sheets::dark_css puts the dark ink before this sheet and the sender palette after it. */
+
+/* The tool colors of the breve skin, lifted for the dark view. */
+@define-color breve_icon_add #6fcf8f;
+@define-color breve_icon_emoji #f2b544;

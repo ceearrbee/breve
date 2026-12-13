@@ -29,19 +29,17 @@
 
     <p>If you forget your password, select <gui>Forgot Password?</gui> below the
     password field, then enter your account's email address and a new password.
-    Your homeserver will email you a confirmation link; open it, then select
+    Your homeserver will email you a confirmation link. Open it, then select
     <gui>Change Password</gui> in Breve. Changing your password signs out your
     other devices. Email resets only work if your homeserver supports them and
-    your account has an email address on file; otherwise, ask your homeserver's
+    your account has an email address on file. Otherwise, ask your homeserver's
     administrators.</p>
 
     <p>To register a new account, select <gui>Create Account</gui> (shown when
     your homeserver supports registration on its web page). If you don't have an
-    account or homeserver yet, select <gui>New to Matrix? Find a
-    homeserver</gui>.</p>
+    account or homeserver yet, select <gui>New to Matrix? Find a homeserver.</gui></p>
 
-    <p>The sign-in window's menu gives you quick access to <gui>Accounts on
-    This Device…</gui>, <gui>Settings</gui>, <gui>Help</gui>, <gui>Report a
+    <p>The sign-in window's menu gives you quick access to <gui>Profiles…</gui>, <gui>Settings</gui>, <gui>Help</gui>, <gui>Report a
     Problem…</gui>, <gui>About Breve</gui>, and <gui>Quit</gui>.</p>
 
     <p>Breve keeps your session token in your desktop's keyring and never

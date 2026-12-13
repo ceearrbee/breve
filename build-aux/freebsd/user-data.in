@@ -1,0 +1,17 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# First-boot script for the FreeBSD cloud image (nuageinit). vm.sh replaces
+# @KEY@ with the public key of its cache and writes it to the seed disk.
+set -eu
+mkdir -p /root/.ssh
+chmod 700 /root/.ssh
+echo '@KEY@' > /root/.ssh/authorized_keys
+chmod 600 /root/.ssh/authorized_keys
+sysrc sshd_enable=YES
+# A killed VM leaves a dirty disk; repair it at boot instead of single-user mode.
+sysrc fsck_y_enable=YES background_fsck=NO
+grep -q '^PermitRootLogin prohibit-password' /etc/ssh/sshd_config ||
+    echo 'PermitRootLogin prohibit-password' >> /etc/ssh/sshd_config
+service sshd restart || service sshd start

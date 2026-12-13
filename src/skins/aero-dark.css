@@ -1,0 +1,69 @@
+/* SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* Aero in dark mode: a night sky. Tokens only, because it loads for every conversation. */
+
+@define-color aero_sky_top #2a3f5c;
+@define-color aero_sky_low #1b2a3f;
+@define-color aero_veil alpha(#ffffff, 0.1);
+@define-color aero_seam alpha(#ffffff, 0.12);
+/* A slight lift: light text stays above 4.5:1 on the night sky. */
+@define-color aero_hover_wash alpha(#ffffff, 0.1);
+@define-color aero_hover_wash_strong alpha(#ffffff, 0.14);
+@define-color aero_glass_edge alpha(#000000, 0.55);
+@define-color aero_glass_fg #eef3fa;
+@define-color aero_face #262a31;
+@define-color aero_content #1f2228;
+@define-color aero_content_fg #e6e8eb;
+@define-color aero_muted #9aa0a6;
+@define-color aero_rule alpha(#ffffff, 0.1);
+@define-color aero_link #6fb0ff;
+@define-color aero_select_bg #2f7fe0;
+@define-color aero_select_fg #ffffff;
+@define-color aero_sel #24456b;
+@define-color aero_sel_edge #3f6fa6;
+@define-color aero_hov #262d36;
+@define-color aero_hov_edge #34404e;
+@define-color aero_btn_a #3a414b;
+@define-color aero_btn_b #2e343c;
+@define-color aero_btn_edge #58616d;
+@define-color aero_btn_fg #e6e8eb;
+@define-color aero_btn_hov_a #34567e;
+@define-color aero_btn_hov_b #284567;
+@define-color aero_btn_hov_edge #6d9bd4;
+@define-color aero_btn_prs_a #213a58;
+@define-color aero_btn_prs_b #1c3350;
+@define-color aero_btn_prs_edge #4f84c4;
+@define-color aero_orb_top #3aa4ef;
+@define-color aero_orb_low #1060b8;
+@define-color aero_orb_edge #000000;
+@define-color aero_orb_shine alpha(#ffffff, 0.3);
+@define-color aero_danger_fg #ff8a80;
+@define-color aero_field #262a31;
+@define-color aero_field_edge #4a5361;
+@define-color aero_field_top #4a5361;
+@define-color aero_field_focus #5a9be0;
+@define-color aero_menu #2a2f37;
+@define-color aero_menu_edge alpha(#000000, 0.55);
+@define-color aero_tip_a #3a3d42;
+@define-color aero_tip_b #2c2e32;
+@define-color aero_tip_edge #111214;
+@define-color aero_tip_fg #d9dce1;
+@define-color aero_trough #3a414b;
+@define-color aero_trough_edge #58616d;
+@define-color aero_prog_a #5de37c;
+@define-color aero_prog_b #06b025;
+@define-color aero_mention #3a3220;
+@define-color aero_mention_edge #6b5a2a;
+@define-color aero_bubble_me #24456b;
+@define-color aero_section_fg #9cc0ee;
+@define-color aero_heading #9cc0ee;
+@define-color aero_icon_blue #6fb0ff;
+@define-color aero_icon_green #5cc97a;
+@define-color aero_icon_slate #b6c6da;
+@define-color aero_icon_amber #f0b43c;
+@define-color aero_dp_edge alpha(#000000, 0.5);
+@define-color aero_dp_matte #3a4250;
+@define-color aero_rail_sel_a #3d5a80;
+@define-color aero_rail_sel_b #2b4262;
+@define-color aero_rail_sel_edge #6d9bd4;

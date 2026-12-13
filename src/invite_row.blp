@@ -1,0 +1,114 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// One pending invite: avatar, room name and Join / Decline actions. Bound to a `RoomObject` by the
+// roster's invites factory (see `roster.rs`).
+template $InviteRow: Adw.Bin {
+  Gtk.Box {
+    orientation: vertical;
+    spacing: 4;
+    margin-start: 6;
+    margin-end: 6;
+    margin-top: 6;
+    margin-bottom: 6;
+
+    styles ["invite-knock"]
+
+    Gtk.Box {
+      spacing: 8;
+
+      // A knock: the invite shows someone waiting to be let in. The mark is visual only; the list
+      // item describes the invite in words.
+      Gtk.Label knock_mark {
+        label: "🚪";
+        valign: center;
+        accessible-role: presentation;
+        styles ["knock-mark"]
+      }
+
+      Adw.Avatar avatar {
+        size: 28;
+        show-initials: true;
+      }
+
+      // The text and buttons appear at the avatars stage of the buddy list.
+      Gtk.Box words_box {
+        orientation: vertical;
+        hexpand: true;
+        valign: center;
+
+        Gtk.Label name_label {
+          xalign: 0;
+          ellipsize: end;
+          styles ["heading"]
+        }
+
+        Gtk.Label inviter_label {
+          visible: false;
+          xalign: 0;
+          ellipsize: end;
+
+          styles ["dimmed", "caption"]
+        }
+
+        // A stranger: someone who shares no room with you. Spam often arrives this way.
+        Gtk.Label stranger_label {
+          visible: false;
+          xalign: 0;
+          wrap: true;
+          label: _("You don't share any rooms with this person.");
+
+          styles ["warning", "caption"]
+        }
+
+        // The warning for a possible spammer: an icon and text, which open the details
+        // (shell/invite_risk.rs).
+        Gtk.MenuButton risk_button {
+          visible: false;
+          halign: start;
+          always-show-arrow: false;
+
+          styles ["flat", "invite-risk"]
+        }
+      }
+    }
+
+    Gtk.Box actions_box {
+      spacing: 6;
+      halign: end;
+
+      Gtk.Button profile_button {
+        label: _("View Profile");
+        tooltip-text: _("Show the rooms you share with the person who invited you");
+        halign: start;
+        hexpand: true;
+        styles ["flat"]
+      }
+
+      // Decline, or decline and block the person who invited you. Each asks
+      // first (roster/invite.rs).
+      Adw.SplitButton decline_button {
+        label: _("Decline");
+        dropdown-tooltip: _("More ways to decline");
+
+        popover: Gtk.Popover {
+          Gtk.Button block_button {
+            label: _("Decline and Block");
+
+            styles ["flat", "destructive-action"]
+          }
+        };
+
+        styles ["flat", "destructive-action"]
+      }
+
+      Gtk.Button join_button {
+        label: _("Join");
+        styles ["suggested-action"]
+      }
+    }
+  }
+}

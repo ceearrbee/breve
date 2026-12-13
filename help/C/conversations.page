@@ -25,15 +25,15 @@
     </media>
 
     <p>Each tab shows the room's picture (or its initial letter if it doesn't
-    have one); you can turn off <gui>Room pictures on tabs</gui> on the
+    have one). You can turn off <gui>Room pictures on tabs</gui> on the
     <gui>Layout</gui> page of Settings. When only one tab is open, the header
     shows the room name, with its picture, space, topic, pinned messages, and
     active call status underneath. The <gui>All tabs</gui> button at the end of
     the tab bar shows how many tabs are open and lets you jump between them.</p>
 
     <p>Every conversation remembers your scroll position: if you're at the
-    bottom, it follows new messages; if you're reading older messages or step
-    into a thread, it returns right where you left off. Opening a conversation
+    bottom, it follows new messages. If you're reading older messages or step
+    into a thread, it returns to where you left off. Opening a conversation
     that is already open focuses its existing tab (threads opened in their own
     tab stay separate from the room's main tab).</p>
 
@@ -64,7 +64,7 @@
     <p>You can also drag a tab near the edge of a pane to create a split on that
     side, or drop it in the center to move it into an existing pane. The tab
     menu also moves tabs left, right, up, or down between panes. A pane closes
-    automatically when its last tab closes or moves; <gui>Close Pane</gui>
+    automatically when its last tab closes or moves. <gui>Close Pane</gui>
     merges its tabs into the neighboring pane without closing any
     conversations, and the last remaining pane falls back to Home.</p>
 
@@ -82,7 +82,7 @@
     (for members, threads, and pins), and the <gui>Room menu</gui>
     (<gui>Search and History</gui>, the side panel, <gui>Files and
     Widgets</gui>, <gui>Invite People…</gui>, <gui>Open Another View</gui>,
-    <gui>Room Settings</gui>, and <gui>Leave…</gui>; see
+    <gui>Room Settings</gui>, and <gui>Leave…</gui>, see
     <link xref="panels#menu"/>).</p>
 
     <p>Right-click a row in the buddy list to mark it as <gui>Favorite</gui> or
@@ -121,7 +121,7 @@
       conversations (excluding spaces and replaced rooms). Duplicate names show
       their address or user ID underneath. Search, check the rooms you want, and
       click <gui>Forward to …</gui>. If any destination fails, those rows stay
-      checked so you can retry; closing the dialog continues the send in the
+      checked so you can retry. Closing the dialog continues the send in the
       background.</p></item>
       <item><p>From the message box, press
       <keyseq><key>Ctrl</key><key>Up</key></keyseq> to select a message with the
@@ -130,12 +130,12 @@
       <link xref="keyboard#messages"/>).</p></item>
     </list>
 
-    <p>Edited messages show <gui>(Edited)</gui>; click it to open the edit
+    <p>Edited messages show <gui>(Edited)</gui>. Click it to open the edit
     history, where added words or lines appear bold and underlined and removed
     text is struck through. Messages from bots or the homeserver (type
     <code>m.notice</code>) show a side stripe, dimmer text, and a
     <gui>Notice</gui> label. Small profile pictures next to a message show who
-    read it; click one to open that person's profile.</p>
+    read it. Click one to open that person's profile.</p>
 
     <p>Web links, email addresses, and <code>matrix:</code> links in messages,
     captions, and reply quotes are clickable. If the sender attached a link
@@ -145,7 +145,7 @@
     <p>To bookmark a message, choose <gui>More</gui>, then <gui>Save
     Message</gui>. <gui>Saved Messages</gui> in the main menu keeps your 500
     most recent bookmarks (dropping the oldest when full) in your account data
-    without storing message text; click any entry to jump to it. To reread from
+    without storing message text. Click any entry to jump to it. To reread from
     a specific point, choose <gui>More</gui>, then <gui>Mark Unread from
     Here</gui>, which marks the room unread and places the new-messages line
     above that message.</p>
@@ -184,7 +184,7 @@
 
   <section id="export">
     <title>Export a conversation</title>
-    <p>Open Room Settings and select <gui>Export Conversation…</gui> on the
+    <p>Open Room Settings and select <gui>Export conversation…</gui> on the
     <gui>General</gui> page, or select <gui>Export Results…</gui> inside
     <gui>Search and History</gui>. Choose a format: web page, Markdown, plain
     text, or JSON. Breve walks back to the first message (and notes in the file
@@ -194,7 +194,7 @@
     decrypting files locally up to your <gui>Largest file</gui> limit (larger
     files stay links). Under <gui>Save as</gui>, choose an HTML page with a
     companion folder, a self-contained single page (embedding files up to 100
-    MB), or a ZIP file. You can close the progress dialog while it runs;
+    MB), or a ZIP file. You can close the progress dialog while it runs.
     <gui>Stop Export</gui> cancels and removes partial files.</p>
   </section>
 </page>

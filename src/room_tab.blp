@@ -1,0 +1,531 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// One room's chat as a reusable widget (a page of the tabbed `ChatWindow`). Wraps the `ChatView`.
+// An action and info bar shows encryption, alias and topic and the members/threads/settings
+// controls. A single end side panel tabs between the room members and an open thread.
+template $RoomTab: Adw.Bin {
+  Adw.ToolbarView tab_toolbar {
+    // The bar of a conversation outside a pane: the name and the tools. In a pane the pane's bar
+    // holds the tabs, and the tab lends it the tools (`chat_window/header.rs`), so this bar hides.
+    [top]
+    Adw.HeaderBar room_header {
+      styles ["room-header", "focus-region"]
+
+      show-start-title-buttons: false;
+      show-end-title-buttons: false;
+
+      title-widget: Gtk.Label header_name {
+        ellipsize: end;
+        single-line-mode: true;
+
+        styles ["heading"]
+      };
+
+      // Search, the side panel and the room menu, in that order. A Bin, so the pane's bar can take
+      // them and give them back.
+      [end]
+      Adw.Bin tools_home {
+        child: Gtk.Box room_tools {
+          spacing: 6;
+
+          Gtk.Button search_button {
+            icon-name: "system-search-symbolic";
+            tooltip-text: _("Search this conversation");
+
+            accessibility {
+              label: _("Search this conversation");
+            }
+
+            styles ["action-search"]
+          }
+          // Down while the side panel is open. It opens on the members. The panel
+          // switches between the members, the threads and the widgets.
+          Gtk.ToggleButton panel_toggle {
+            icon-name: "sidebar-show-right-symbolic";
+            tooltip-text: _("Side panel");
+
+            accessibility {
+              label: _("Side panel");
+            }
+
+            styles ["action-panel"]
+          }
+
+          Gtk.MenuButton header_overflow {
+            icon-name: "view-more-symbolic";
+            tooltip-text: _("Room menu");
+            menu-model: room_tools_menu;
+            always-show-arrow: false;
+
+            accessibility {
+              label: _("Room menu");
+            }
+          }
+
+        };
+      }
+    }
+
+    // The line under the bar: the picture, the lock, the space, the topic, the
+    // pins and a call. It stays in the tab. A right-click or a long press on
+    // it copies the name, the address or the room ID.
+    [top]
+    Gtk.Box room_info {
+      spacing: 6;
+
+      styles ["room-info"]
+
+      // The picture of the room. Opens the profile or the room.
+      Gtk.Button header_profile_button {
+        visible: false;
+        valign: center;
+        tooltip-text: _("View profile");
+
+        styles ["flat", "image-button", "header-avatar"]
+
+        accessibility {
+          label: _("View profile");
+        }
+
+        Adw.Avatar header_avatar {
+          size: 32;
+          show-initials: true;
+        }
+      }
+
+      Gtk.Box header_title {
+        spacing: 6;
+        hexpand: true;
+
+        // The lock says, in the chat itself, that only room members can read the messages. Shown
+        // for an encrypted room (set in code).
+        Gtk.Image header_lock {
+          visible: false;
+          valign: center;
+          icon-name: "channel-secure-symbolic";
+          tooltip-text: _("Encrypted. Only room members can read the messages.");
+
+          accessibility {
+            label: _("Encrypted");
+          }
+
+          styles ["dimmed"]
+        }
+
+        // "Space › Room" breadcrumb: which space this room belongs to, with the space's color dot.
+        // Clicking opens the space's page. Hidden for orphan rooms.
+        Gtk.Button header_space_button {
+          visible: false;
+
+          styles ["flat", "space-crumb"]
+
+          accessibility {
+            label: _("Open space");
+          }
+
+          child: Gtk.Box {
+            spacing: 4;
+
+            Gtk.Box header_space_dot {
+              valign: center;
+
+              styles ["space-dot"]
+            }
+
+            Gtk.Label header_space_label {
+              ellipsize: end;
+              single-line-mode: true;
+              max-width-chars: 28;
+
+              styles ["dimmed", "caption"]
+            }
+          };
+        }
+
+        Gtk.MenuButton header_topic_button {
+          visible: false;
+          always-show-arrow: false;
+
+          styles ["flat", "header-topic-button"]
+
+          child: Gtk.Label header_topic {
+            ellipsize: end;
+            single-line-mode: true;
+
+            styles ["dimmed", "caption"]
+          };
+
+          popover: Gtk.Popover {
+            Gtk.ScrolledWindow {
+              hscrollbar-policy: never;
+              propagate-natural-height: true;
+              propagate-natural-width: true;
+              max-content-height: 320;
+              max-content-width: 380;
+
+              Gtk.Label header_topic_full {
+                wrap: true;
+                xalign: 0;
+                max-width-chars: 46;
+                margin-top: 6;
+                margin-bottom: 6;
+                margin-start: 8;
+                margin-end: 8;
+              }
+            }
+          };
+        }
+      }
+
+      // The room's pins: a count, and a list of them in a popover (`room_tab/pin_chip.rs`). Hidden
+      // for a room with no pins.
+      Gtk.MenuButton pin_chip {
+        visible: false;
+        valign: center;
+        always-show-arrow: false;
+
+        // Code adds the count to the name.
+        accessibility {
+          label: _("Pinned messages");
+        }
+
+        styles ["flat", "call-pill", "pin-chip"]
+
+        child: Gtk.Box {
+          spacing: 4;
+
+          Gtk.Image {
+            icon-name: "view-pin-symbolic";
+            accessible-role: presentation;
+          }
+
+          Gtk.Label pin_chip_label {
+            styles ["caption", "numeric"]
+          }
+        };
+
+        popover: Gtk.Popover pin_popover {
+          styles ["menu"]
+
+          Gtk.Box pin_list {
+            orientation: vertical;
+            width-request: 320;
+          }
+        };
+      }
+
+      // A call is on in this room. Breve can't join it, so the popover says who is in it and opens
+      // a call widget in the browser. Shown and worded in code: `room_tab/call_mark.rs`.
+      Gtk.MenuButton call_pill {
+        visible: false;
+        valign: center;
+        always-show-arrow: false;
+
+        styles ["flat", "call-pill"]
+
+        // Code adds the count to the name.
+        accessibility {
+          label: _("People in a call");
+        }
+
+        child: Gtk.Box {
+          spacing: 4;
+
+          Gtk.Image {
+            icon-name: "audio-headset-symbolic";
+            accessible-role: presentation;
+          }
+
+          Gtk.Label call_pill_label {
+            styles ["caption", "numeric"]
+          }
+        };
+
+        popover: Gtk.Popover call_popover {
+          Gtk.Box call_users {
+            orientation: vertical;
+            spacing: 6;
+            margin-top: 6;
+            margin-bottom: 6;
+            margin-start: 6;
+            margin-end: 6;
+          }
+        };
+      }
+    }
+
+    // Every part of the tab needs somewhere to say what happened: the member list runs moderation,
+    // and it isn't inside the `ChatView`'s toasts.
+    content: Adw.ToastOverlay tab_toasts {
+      // Its breakpoint lays the side panel over the chat in a narrow pane (`room_tab/panels.rs`).
+      child: Adw.BreakpointBin tab_bin {
+      width-request: 240;
+      height-request: 120;
+
+      child: Adw.OverlaySplitView side_split {
+      sidebar-position: end;
+      collapsed: false;
+      // A change of `collapsed` at the breakpoint keeps the panel open or closed, as the user left
+      // it.
+      pin-sidebar: true;
+      show-sidebar: false;
+      max-sidebar-width: 400;
+
+      styles ["room-side-split"]
+
+      content: Gtk.Box {
+        orientation: vertical;
+
+        // Shown only while a thread is the main chat of this tab: the way back to the room this
+        // thread belongs to. Hidden in the ordinary case, so the chat still starts at the top of
+        // the tab.
+        Gtk.Button main_thread_back {
+          visible: false;
+          halign: start;
+          margin-start: 4;
+          margin-top: 4;
+          margin-bottom: 2;
+
+          child: Adw.ButtonContent main_thread_back_content {
+            icon-name: "go-previous-symbolic";
+            label: _("Back to Room");
+          };
+
+          styles ["flat"]
+        }
+
+        // A widget beside the log, and the pinned widgets over it (`room_tab/widgets/`). Both stay
+        // hidden in a build without the web view.
+        Gtk.Paned widget_pane_split {
+          orientation: horizontal;
+          vexpand: true;
+          resize-end-child: false;
+          shrink-end-child: false;
+          shrink-start-child: false;
+
+          start-child: Gtk.Paned widget_strip_split {
+            orientation: vertical;
+            resize-start-child: false;
+            shrink-start-child: false;
+            shrink-end-child: false;
+
+            start-child: Gtk.Box widget_strip {
+              visible: false;
+              orientation: horizontal;
+              homogeneous: true;
+              height-request: 80;
+
+              styles ["widget-strip"]
+            };
+
+            end-child: $ChatView chat_view {
+              vexpand: true;
+            };
+          };
+
+          end-child: Gtk.Box widget_pane {
+            visible: false;
+            orientation: vertical;
+            width-request: 280;
+
+            styles ["widget-pane"]
+          };
+        }
+      };
+
+      // Hidden while the panel is closed: `OverlaySplitView` measures a sidebar that is not shown.
+      // `visible` follows `show-sidebar` in code. The bin gives the switcher its width: names where
+      // they fit, icons below (`room_tab/panels.rs`).
+      [sidebar]
+      Adw.BreakpointBin side_bin {
+        visible: false;
+        width-request: 180;
+        height-request: 120;
+
+        child: Adw.ToolbarView side_panel {
+          [top]
+          Adw.HeaderBar {
+
+            show-start-title-buttons: false;
+            show-end-title-buttons: false;
+
+            title-widget: Adw.InlineViewSwitcher side_switcher {
+              stack: side_stack;
+              homogeneous: false;
+            };
+
+            [end]
+            Gtk.MenuButton thread_menu {
+              visible: false;
+              icon-name: "view-more-symbolic";
+              menu-model: thread_menu_model;
+              tooltip-text: _("Thread menu");
+
+              accessibility {
+                label: _("Thread menu");
+              }
+            }
+
+            // Follow or unfollow the open thread (MSC4306). Shown only when the homeserver supports
+            // it and a thread is open.
+            [end]
+            Gtk.ToggleButton thread_follow {
+              visible: false;
+              icon-name: "preferences-system-notifications-symbolic";
+              tooltip-text: _("Follow thread");
+
+              accessibility {
+                label: _("Follow thread");
+              }
+            }
+
+            [end]
+            Gtk.Button thread_close {
+              icon-name: "window-close-symbolic";
+              tooltip-text: _("Close panel");
+
+              accessibility {
+                label: _("Close panel");
+              }
+            }
+          }
+
+          content: Adw.ViewStack side_stack {
+            Adw.ViewStackPage {
+              name: "participants";
+              title: _("Members");
+              icon-name: "system-users-symbolic";
+
+              child: $MembersView members_view {};
+            }
+
+            Adw.ViewStackPage {
+              name: "thread";
+              title: _("Threads");
+              icon-name: "mail-reply-all-symbolic";
+
+              // Inner stack: the thread list to pick from, then the chosen thread.
+              child: Gtk.Stack thread_inner {
+                Gtk.StackPage {
+                  name: "list";
+                  child: $ThreadListView thread_list_view {};
+                }
+
+                Gtk.StackPage {
+                  name: "chat";
+                  child: Gtk.Box {
+                    orientation: vertical;
+
+                    Gtk.Button thread_back {
+                      halign: start;
+                      margin-start: 4;
+                      margin-top: 4;
+                      margin-bottom: 2;
+
+                      child: Adw.ButtonContent {
+                        icon-name: "go-previous-symbolic";
+                        label: _("Threads");
+                      };
+
+                      styles ["flat"]
+                    }
+
+                    $ChatView thread_chat {
+                      vexpand: true;
+                    }
+                  };
+                }
+              };
+            }
+          };
+        };
+      }
+      };
+      };
+    };
+  }
+}
+
+// What to do with the thread that is open in the side panel. Shown only while one is open (see
+// `room_tab.rs`).
+menu thread_menu_model {
+  section {
+    item {
+      label: _("Open in _New Window");
+      action: "room.thread-window";
+      hidden-when: "action-disabled";
+    }
+
+    item {
+      label: _("Open in _Main View");
+      action: "room.thread-main";
+    }
+  }
+}
+
+// The room menu: zoom, the room's tools, the people, the room's settings, and leaving. A tool with
+// more than one part opens on one surface with tabs. Options that sort a room stay in the menu of
+// its buddy-list row.
+menu room_tools_menu {
+  // The zoom row is built in Rust (`room_tab/zoom.rs`).
+  section {
+    item {
+      custom: "zoom";
+    }
+  }
+
+  section {
+    item {
+      label: _("_Search and History");
+      action: "room.search";
+      accel: "<Control>f";
+    }
+
+    // The side panel, at the tab it showed last.
+    item {
+      label: _("_Members, Threads, Pins");
+      action: "room.side-panel";
+      accel: "F9";
+    }
+
+    item {
+      label: _("_Files and Widgets");
+      action: "room.files";
+    }
+  }
+
+  // If the room's power levels don't allow it, Invite is insensitive. The button above the member
+  // list shows the reason, because a menu item can't have a tooltip.
+  section {
+    item {
+      label: _("_Invite People…");
+      action: "room.invite";
+    }
+
+    // A second tab of this room, with a scroll position of its own.
+    item {
+      label: _("_Open Another View");
+      action: "room.another-view";
+    }
+  }
+
+  section {
+    item {
+      label: _("_Room Settings");
+      action: "room.settings";
+      accel: "<Alt>Return";
+    }
+  }
+
+  // `room_tab/header.rs` sets the kind: room, space or conversation.
+  section {
+    item {
+      label: _("_Leave…");
+      action: "room.leave";
+    }
+  }
+}

@@ -1,0 +1,352 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// The parts of a message row that most messages never show: code, poll, picture, video, place, link
+// preview and thread summary. A row builds them for the first message that needs one
+// (`ChatRow::ensure_extras`).
+using Gtk 4.0;
+using Adw 1;
+
+template $ChatRowExtras: Gtk.Box {
+  orientation: vertical;
+  spacing: 1;
+  visible: false;
+
+  // Fenced code blocks render here as a distinct, collapsible, horizontally scrollable monospace
+  // block (populated in `chat.rs`).
+  Gtk.Expander code_expander {
+    visible: false;
+    margin-top: 2;
+
+    child: Gtk.ScrolledWindow {
+      hscrollbar-policy: automatic;
+      vscrollbar-policy: automatic;
+      propagate-natural-width: true;
+      propagate-natural-height: true;
+      max-content-height: 280;
+
+      Gtk.Label code_label {
+        xalign: 0;
+        yalign: 0;
+        selectable: true;
+        wrap: false;
+        styles ["code-block"]
+      }
+
+      styles ["code-scroller"]
+    };
+  }
+
+  // Poll: question plus one row per answer (count and vote button), built in `chat.rs` for
+  // `KIND_POLL` items.
+  Gtk.Box poll_box {
+    visible: false;
+    orientation: vertical;
+    spacing: 4;
+    margin-top: 4;
+
+    styles ["card", "poll"]
+  }
+
+  // Inline image preview. Two constraints pull opposite ways:
+  //
+  //  - A bare Picture is height-for-width. A list row measures it with width -1, and it reports 0
+  //    natural height and collapses to nothing. So `chat/media.rs` gives it an explicit
+  //    aspect-correct *height* request once the image loads (which also keeps the row height
+  //    stable, so a send doesn't bounce the timeline).
+  //  - A size request is a GTK *minimum*. Requesting the capped width too made every image force
+  //    the whole chat pane at least that wide, unshrinkable. So the width cap lives on this Clamp
+  //    (a maximum) and the Picture is `can-shrink`, letting a narrow pane scale the image down
+  //    instead.
+  Adw.Clamp media_clamp {
+    visible: false;
+    halign: start;
+    // The sizes are pixels at the interface size already. In `sp` the text scale would grow the
+    // width a second time.
+    unit: px;
+    margin-top: 2;
+
+    // The Overlay holds the play badge for an animation the user hasn't started. It adds no size
+    // request of its own, so the Clamp's width cap and the Picture's `can-shrink` still decide the
+    // size.
+    child: Gtk.Overlay media_animation_overlay {
+      child: Gtk.Picture media_picture {
+        content-fit: contain;
+        halign: start;
+        valign: start;
+        can-shrink: true;
+      };
+
+      [overlay]
+      Gtk.Button media_animation_play {
+        visible: false;
+        halign: center;
+        valign: center;
+        icon-name: "media-playback-start-symbolic";
+        tooltip-text: _("Play this animation");
+
+        accessibility {
+          label: _("Play this animation");
+        }
+
+        styles ["video-play-overlay", "circular"]
+      }
+    };
+  }
+
+  // Replaces the reserved (empty) image box after an image has stopped retrying, or while it waits
+  // out a busy origin server: a blank space is indistinguishable from a slow load, so say which it
+  // is and let the user ask again. It also stands for an image or video that the media preview
+  // settings hide, and a click shows it. `apply_media` sets the icon, label and tooltip for the
+  // state.
+  Gtk.Button media_retry {
+    visible: false;
+    halign: start;
+    margin-top: 2;
+    tooltip-text: _("Try downloading this image again");
+
+    styles ["flat", "media-retry"]
+
+    child: Adw.ButtonContent media_retry_content {
+      icon-name: "image-missing-symbolic";
+      label: _("Try Again");
+    };
+  }
+
+  // A place somebody shared. The row draws no map: this application has no tile source, and a tile
+  // request goes to a third party. The button hands the address to the application the user has.
+  Gtk.Button location_button {
+    visible: false;
+    halign: start;
+    margin-top: 2;
+    tooltip-text: _("Open this location in another app");
+
+    styles ["flat", "media-retry"]
+
+    child: Adw.ButtonContent {
+      icon-name: "mark-location-symbolic";
+      label: _("Open Map");
+    };
+  }
+
+  // The card of a video before its play: the poster where the video has one, else a dark frame,
+  // with a play badge and the length and size. A click loads and plays it. The Clamp keeps it in
+  // the box of the player (`row::video::fit`).
+  Adw.Clamp media_poster_frame {
+    visible: false;
+    halign: start;
+    // The sizes are pixels at the interface size already. In `sp` the text scale would grow the
+    // width a second time.
+    unit: px;
+    margin-top: 2;
+    maximum-size: 420;
+    tightening-threshold: 420;
+
+    child: Gtk.Overlay {
+      styles ["video-card"]
+
+      child: Gtk.Picture media_poster {
+        content-fit: cover;
+        can-shrink: true;
+        height-request: 236;
+      };
+
+      [overlay]
+      Gtk.Button media_poster_play {
+        halign: center;
+        valign: center;
+        icon-name: "media-playback-start-symbolic";
+        tooltip-text: _("Play");
+
+        accessibility {
+          label: _("Play");
+        }
+
+        styles ["video-play-overlay", "circular"]
+      }
+
+      [overlay]
+      Gtk.Label media_poster_meta {
+        visible: false;
+        halign: end;
+        valign: end;
+        margin-end: 8;
+        margin-bottom: 8;
+        can-target: false;
+        styles ["video-card-meta", "caption", "numeric"]
+      }
+    };
+  }
+
+  // Inline player for audio/video attachments. "Play" downloads and decrypts the file on demand,
+  // then reveals the video widget (which shows transport controls and, for audio, plays with no
+  // picture).
+  Gtk.Button play_button {
+    visible: false;
+    halign: start;
+    margin-top: 2;
+    tooltip-text: _("Play");
+
+    child: Adw.ButtonContent {
+      icon-name: "media-playback-start-symbolic";
+      label: _("Play");
+    };
+
+    styles ["flat"]
+  }
+
+  // The player is built on the first play: see `row::video`.
+  Gtk.Box media_video_slot {
+    visible: false;
+    halign: start;
+    margin-top: 2;
+  }
+
+  // Inline player for a direct video-file URL in a text message. "Play video" streams the URL into
+  // the video widget on demand.
+  Gtk.Button link_video_play {
+    visible: false;
+    halign: start;
+    margin-top: 4;
+    tooltip-text: _("Play video");
+
+    child: Adw.ButtonContent {
+      icon-name: "media-playback-start-symbolic";
+      label: _("Play Video");
+    };
+
+    styles ["flat"]
+  }
+
+  // The player is built on the first play: see `row::video`.
+  Gtk.Box link_video_slot {
+    visible: false;
+    halign: start;
+    margin-top: 2;
+  }
+
+  // A video-site (YouTube/Vimeo) link always gets a "Watch on…" button that opens it externally, so
+  // it reads as a video without an OpenGraph preview from the homeserver (many serve none). Hidden
+  // once a real preview card loads for the same link.
+  Gtk.Button link_site_button {
+    visible: false;
+    halign: start;
+    margin-top: 4;
+
+    child: Adw.ButtonContent link_site_content {
+      icon-name: "media-playback-start-symbolic";
+      label: _("Watch Video");
+    };
+
+    styles ["flat"]
+  }
+
+  // OpenGraph link preview card, populated for messages with a URL. A flat button so the whole card
+  // opens the link.
+  Gtk.Button url_preview_card {
+    visible: false;
+    halign: start;
+    margin-top: 4;
+    tooltip-text: _("Open link");
+
+    accessibility {
+      label: _("Open link");
+    }
+
+    styles ["card", "url-preview"]
+
+    child: Gtk.Box {
+      spacing: 8;
+
+      // The thumbnail is a fixed 72px square, and it has to *measure* as one: a `Gtk.Picture`'s
+      // natural size is the image's intrinsic pixel size, so a 1200px OpenGraph image sized the
+      // whole card (a width/height request is only a minimum). The spacer below is the overlay's
+      // measured child. The Picture rides as an unmeasured overlay and is cover-cropped into the
+      // square.
+      Gtk.Overlay url_preview_thumb {
+        visible: false;
+        valign: center;
+
+        child: Gtk.Box {
+          width-request: 72;
+          height-request: 72;
+        };
+
+        [overlay]
+        Gtk.Picture url_preview_image {
+          content-fit: cover;
+          can-shrink: true;
+        }
+
+        [overlay]
+        Gtk.Image video_play_overlay {
+          visible: false;
+          icon-name: "media-playback-start-symbolic";
+          halign: center;
+          valign: center;
+
+          styles ["video-play-overlay"]
+        }
+      }
+
+      Gtk.Box {
+        orientation: vertical;
+        spacing: 2;
+        hexpand: true;
+        valign: center;
+        margin-start: 4;
+        margin-end: 10;
+        margin-top: 6;
+        margin-bottom: 6;
+
+        Gtk.Label url_preview_title {
+          xalign: 0;
+          wrap: true;
+          wrap-mode: word_char;
+          lines: 2;
+          ellipsize: end;
+          max-width-chars: 40;
+          styles ["heading"]
+        }
+
+        Gtk.Label url_preview_description {
+          xalign: 0;
+          visible: false;
+          wrap: true;
+          wrap-mode: word_char;
+          lines: 2;
+          ellipsize: end;
+          max-width-chars: 40;
+          styles ["dimmed", "caption"]
+        }
+      }
+    };
+  }
+
+  Gtk.Button thread_summary_button {
+    visible: false;
+    halign: start;
+    margin-top: 2;
+    tooltip-text: _("Open thread");
+
+    styles ["flat"]
+
+    child: Gtk.Box {
+      orientation: vertical;
+      spacing: 0;
+
+      Gtk.Label thread_replies_label {
+        xalign: 0;
+        styles ["caption-heading", "breve-ink"]
+      }
+
+      Gtk.Label thread_preview_label {
+        xalign: 0;
+        visible: false;
+        ellipsize: end;
+        max-width-chars: 36;
+        styles ["dimmed", "caption"]
+      }
+    };
+  }
+}

@@ -38,17 +38,17 @@
 
     <p>When your homeserver sets a retention policy, <gui>Messages on the
     homeserver</gui> shows how long the homeserver keeps messages. Upgraded
-    rooms show <gui>Earlier room</gui> to open the previous room
+    rooms show <gui>Previous room</gui> to open the previous room
     (<link xref="rooms-spaces-threads#upgrade"/>). Under <gui>Export, leave or
-    report</gui>, you can <gui>Export Conversation…</gui>, <gui>Report
+    report</gui>, you can <gui>Export conversation…</gui>, <gui>Report
     Room…</gui>, <gui>Leave Room…</gui>, or <gui>Forget Room…</gui> (labeled
     for spaces or direct messages where appropriate).</p>
   </section>
 
   <section id="profile">
     <title>Your room profile</title>
-    <p>On the <gui>General</gui> page, <gui>Your name in this room</gui> and
-    <gui>Your picture in this room</gui> override how you appear in this room
+    <p>In the <gui>Your room profile</gui> group of the <gui>General</gui> page,
+    <gui>Display name</gui> and <gui>Picture</gui> override how you appear in this room
     without changing your global account profile. <gui>Your power level</gui>
     shows what your role allows here.</p>
   </section>
@@ -94,7 +94,7 @@
       </item>
     </terms>
     <p><gui>Keywords in this room</gui> adds room-only trigger words (stored on
-    your homeserver; silenced while muted), and <gui>Sound</gui> sets a
+    your homeserver and silent while the room is muted), and <gui>Sound</gui> sets a
     per-room alert sound.</p>
   </section>
 
@@ -113,18 +113,18 @@
     individually for <gui>Joins</gui>, <gui>Departures</gui>,
     <gui>Invites</gui>, <gui>Bans</gui>, <gui>Name and picture changes</gui>,
     and <gui>Other room events</gui>. Consecutive events fold into a single
-    expandable summary line; <gui>Recent room events</gui> lists hidden events
+    expandable summary line. <gui>Recent room events</gui> lists hidden events
     below (<link xref="privacy#room-events"/>).</p>
 
     <p><gui>Link previews</gui> lets you disable <gui>Show link previews</gui>
-    for this room across your account (compatible with Element; your global
-    Settings switch still takes priority).</p>
+    for this room across your account (Element reads the same setting). Your global
+    Settings switch still takes priority.</p>
   </section>
 
   <section id="permissions">
     <title>People and Permissions</title>
-    <p><gui>People with power</gui> lists owners and anyone with an elevated
-    power level, with role menus and <gui>Give a Role…</gui>. <gui>Muted
+    <p><gui>Admins and moderators</gui> lists owners and anyone with an elevated
+    power level, with role menus and <gui>Assign a role…</gui>. <gui>Muted
     people</gui> and <gui>Banned people</gui> provide <gui>Unmute</gui> and
     <gui>Unban</gui> actions, and <gui>What members can do</gui> sets the
     default member power level.</p>

@@ -1,0 +1,311 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// Join a Room: a list of public rooms at the start, and the details of the selected room at the
+// end. Below 640 sp the details are a separate page with a Back button. From 960 sp the pane shows
+// each section in full (`window.rs`). It is a resizable window of its own, opened from the main
+// menu and with Ctrl+J (`app.join-room`).
+template $RoomDirectoryDialog: Adw.Window {
+  title: _("Join a Room");
+
+  Adw.Breakpoint {
+    condition ("max-width: 640sp")
+
+    setters {
+      split.collapsed: true;
+    }
+  }
+
+  Adw.Breakpoint wide_breakpoint {
+    condition ("min-width: 960sp")
+  }
+
+  content: Adw.ToastOverlay toasts {
+    child: Adw.NavigationSplitView split {
+      min-sidebar-width: 300;
+      max-sidebar-width: 420;
+      sidebar-width-fraction: 0.42;
+
+      sidebar: Adw.NavigationPage {
+        title: _("Join a Room");
+        tag: "list";
+
+        child: Adw.ToolbarView {
+          [top]
+          Adw.HeaderBar {}
+
+          content: Gtk.Box {
+            orientation: vertical;
+
+            Gtk.Box {
+              orientation: vertical;
+              spacing: 6;
+              margin-start: 12;
+              margin-end: 12;
+              margin-bottom: 6;
+
+              Gtk.SearchEntry field {
+                hexpand: true;
+                input-hints: no_spellcheck;
+                placeholder-text: _("Search rooms or type an address");
+
+                accessibility {
+                  label: _("Search rooms or type an address");
+                }
+              }
+
+              Gtk.Box {
+                spacing: 6;
+
+                // The server whose directory the list shows. Built in code.
+                Gtk.MenuButton server_button {
+                  hexpand: true;
+                  tooltip-text: _("The homeserver whose public rooms to list");
+                  always-show-arrow: true;
+
+                  accessibility {
+                    label: _("The homeserver whose public rooms to list");
+                  }
+                }
+
+                Gtk.MenuButton filters_button {
+                  tooltip-text: _("Filters");
+
+                  child: Gtk.Box {
+                    spacing: 4;
+
+                    Gtk.Label {
+                      label: _("Filters");
+                    }
+
+                    Gtk.Label filters_dot {
+                      label: "•";
+                      visible: false;
+
+                      styles [
+                        "directory-choice-dot",
+                      ]
+                    }
+                  };
+
+                  styles [
+                    "flat",
+                  ]
+                }
+
+                Gtk.MenuButton sort_button {
+                  tooltip-text: _("Sort");
+
+                  child: Gtk.Box {
+                    spacing: 4;
+
+                    Gtk.Label {
+                      label: _("Sort");
+                    }
+
+                    Gtk.Label sort_dot {
+                      label: "•";
+                      visible: false;
+
+                      styles [
+                        "directory-choice-dot",
+                      ]
+                    }
+                  };
+
+                  styles [
+                    "flat",
+                  ]
+                }
+              }
+
+              Adw.ToggleGroup kind {
+                homogeneous: true;
+                active-name: "all";
+
+                Adw.Toggle {
+                  name: "all";
+                  label: _("All");
+                }
+
+                Adw.Toggle {
+                  name: "rooms";
+                  label: _("Rooms");
+                }
+
+                Adw.Toggle {
+                  name: "spaces";
+                  label: _("Spaces");
+                }
+
+                accessibility {
+                  label: _("Which kind of room to list");
+                }
+              }
+
+              Gtk.Label count_label {
+                xalign: 0;
+                wrap: true;
+
+                styles [
+                  "dimmed",
+                  "caption",
+                ]
+              }
+            }
+
+            Gtk.Separator {}
+
+            Gtk.Stack stack {
+              vexpand: true;
+
+              Gtk.StackPage {
+                name: "list";
+
+                child: Gtk.ScrolledWindow scroller {
+                  hscrollbar-policy: never;
+
+                  Gtk.ListView list {
+                    tab-behavior: item;
+
+                    accessibility {
+                      label: _("Rooms");
+                    }
+
+                    styles [
+                      "navigation-sidebar",
+                      "directory-list",
+                    ]
+                  }
+                };
+              }
+
+              Gtk.StackPage {
+                name: "loading";
+
+                child: Adw.Spinner {
+                  halign: center;
+                  valign: center;
+                  width-request: 32;
+                  height-request: 32;
+                };
+              }
+
+              Gtk.StackPage {
+                name: "failed";
+
+                child: Adw.StatusPage failed_page {
+                  icon-name: "dialog-warning-symbolic";
+                  title: _("Couldn't Load Rooms");
+
+                  child: Gtk.Button retry_button {
+                    label: _("Try Again");
+                    halign: center;
+
+                    styles [
+                      "pill",
+                    ]
+                  };
+
+                  styles [
+                    "compact",
+                  ]
+                };
+              }
+
+              Gtk.StackPage {
+                name: "empty";
+
+                child: Adw.StatusPage empty_page {
+                  icon-name: "system-search-symbolic";
+                  title: _("No Public Rooms");
+
+                  styles [
+                    "compact",
+                  ]
+                };
+              }
+
+              Gtk.StackPage {
+                name: "nomatch";
+
+                child: Adw.StatusPage nomatch_page {
+                  icon-name: "system-search-symbolic";
+                  title: _("No Rooms Match");
+                  description: _("Change your search words or filters.");
+
+                  child: Gtk.Button clear_button {
+                    label: _("Clear Filters");
+                    halign: center;
+
+                    styles [
+                      "pill",
+                    ]
+                  };
+
+                  styles [
+                    "compact",
+                  ]
+                };
+              }
+            }
+          };
+        };
+      };
+
+      content: Adw.NavigationPage details_page {
+        title: _("Room Details");
+        tag: "details";
+
+        child: Adw.ToolbarView {
+          [top]
+          Adw.HeaderBar {}
+
+          content: Gtk.Stack details_stack {
+            Gtk.StackPage {
+              name: "none";
+
+              child: Adw.StatusPage {
+                icon-name: "view-reveal-symbolic";
+                title: _("Select a Room");
+
+                styles [
+                  "compact",
+                ]
+              };
+            }
+
+            Gtk.StackPage {
+              name: "room";
+
+              child: Gtk.ScrolledWindow details_scroller {
+                hscrollbar-policy: never;
+
+                Adw.Clamp {
+                  maximum-size: 640;
+
+                  Gtk.Box details_box {
+                    orientation: vertical;
+                    spacing: 18;
+                    margin-start: 18;
+                    margin-end: 18;
+                    margin-top: 12;
+                    margin-bottom: 24;
+                    accessible-role: region;
+
+                    accessibility {
+                      label: _("Room details");
+                    }
+                  }
+                }
+              };
+            }
+          };
+        };
+      };
+    };
+  };
+}

@@ -1,0 +1,95 @@
+{
+  "id": "io.github.ceearrbee.Breve",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "51",
+  "sdk": "org.gnome.Sdk",
+  "sdk-extensions": ["org.freedesktop.Sdk.Extension.rust-stable"],
+  "command": "breve",
+  "finish-args": [
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--device=dri",
+    "--share=ipc",
+    "--share=network",
+    "--socket=pulseaudio",
+    "--talk-name=org.freedesktop.Notifications",
+    "--talk-name=org.kde.StatusNotifierWatcher",
+    "--talk-name=com.canonical.Unity",
+    "--env=RUST_BACKTRACE=1"
+  ],
+  "build-options": {
+    "append-path": "/usr/lib/sdk/rust-stable/bin",
+    "env": {
+      "//": "cargo-sources.json puts the crates and the cargo config under CARGO_HOME. Run `just flatpak-sources` after a change of Cargo.lock.",
+      "CARGO_HOME": "/run/build/breve/cargo",
+      "CARGO_NET_OFFLINE": "true"
+    },
+    "arch": {
+      "aarch64": {
+        "env": {
+          "//": "just dist-arm runs each compiler through qemu, where the thin LTO of the last crate takes hours with no output. The release manifest keeps LTO.",
+          "CARGO_PROFILE_RELEASE_LTO": "off"
+        }
+      }
+    }
+  },
+  "modules": [
+    {
+      "//": "Inline composer spellcheck. gtksourceview5, enchant and the hunspell dictionaries are in the GNOME runtime.",
+      "name": "libspelling",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Ddocs=false",
+        "-Dsysprof=false",
+        "-Dvapi=false",
+        "-Dintrospection=disabled"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://download.gnome.org/sources/libspelling/0.4/libspelling-0.4.10.tar.xz",
+          "sha256": "56e3f01a3a18b575beea4c34349f99cdaba316e1f7c271b1231f7bcf5d9af73b"
+        }
+      ]
+    },
+    {
+      "name": "breve",
+      "buildsystem": "meson",
+      "//": "build.rs bakes the key files of the working tree (.klipy, .giphy), sealed. The bundle of this build checks for a newer one. The manifest in release/ builds a tag, bakes none and checks for nothing: each user saves a key in Settings.",
+      "config-opts": ["-Dbake-gif-keys=true", "-Dupdate-notice=flatpak"],
+      "sources": [
+        {
+          "//": "The working tree. Each folder that .gitignore names is skipped, and tests/flatpak.rs holds the two together.",
+          "type": "dir",
+          "path": "../..",
+          "skip": [
+            ".git",
+            ".flatpak-builder",
+            ".pixiewood",
+            "_appimage",
+            "_macos",
+            "_win",
+            "_build",
+            "_build-pkg",
+            "_dist",
+            "_flatpak-build",
+            "_flatpak-build-aarch64",
+            "_flatpak-repo",
+            "_pkg",
+            "_pkg-stage",
+            "_site",
+            "site",
+            "element-web",
+            "gtk-android-builder",
+            "help/edit",
+            "subprojects",
+            "target",
+            "tools/strings/target",
+            "crates/ste/target"
+          ]
+        },
+        "cargo-sources.json"
+      ]
+    }
+  ]
+}

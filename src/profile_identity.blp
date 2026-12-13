@@ -1,0 +1,228 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// A profile's identity page: picture, name, user ID and actions.
+// `src/new_conversation/profile/mod.rs` fills it and adds the message and invite rows.
+template $ProfileIdentity: Adw.PreferencesPage {
+  Adw.PreferencesGroup {
+    Gtk.Box {
+      orientation: horizontal;
+      spacing: 16;
+      halign: start;
+      margin-top: 8;
+      margin-bottom: 4;
+
+      Adw.Avatar avatar {
+        size: 96;
+        show-initials: true;
+        valign: center;
+      }
+
+      Gtk.Box {
+        orientation: vertical;
+        valign: center;
+        spacing: 2;
+
+        // Another user writes the name, so it's limited to two lines.
+        Gtk.Label name_label {
+          xalign: 0;
+          wrap: true;
+          wrap-mode: word_char;
+          lines: 2;
+          ellipsize: end;
+
+          styles [
+            "title-1",
+          ]
+        }
+
+        // Which name the header shows, when a different name shows below.
+        Gtk.Label caption_label {
+          xalign: 0;
+          visible: false;
+
+          styles [
+            "dim-label",
+          ]
+        }
+      }
+    }
+  }
+
+  Adw.PreferencesGroup {
+    // The name in the member event, when a nickname takes the header.
+    Adw.ActionRow room_name_row {
+      title: _("Name in this room");
+      subtitle-selectable: true;
+      visible: false;
+
+      styles [
+        "property",
+      ]
+    }
+
+    // The account profile, when it differs from the header.
+    Adw.ActionRow account_row {
+      title: _("On the homeserver");
+      subtitle-selectable: true;
+      visible: false;
+
+      [prefix]
+      Adw.Avatar account_avatar {
+        size: 32;
+        show-initials: true;
+        valign: center;
+        visible: false;
+      }
+
+      styles [
+        "property",
+      ]
+    }
+
+    // From the member event; hidden for a person who is not in the room.
+    Adw.ActionRow role_row {
+      title: _("Role in this room");
+      visible: false;
+
+      styles [
+        "property",
+      ]
+    }
+
+    Adw.ActionRow since_row {
+      title: _("In this room since");
+      visible: false;
+
+      styles [
+        "property",
+      ]
+    }
+
+    Adw.ActionRow id_row {
+      title: _("User ID");
+      subtitle-selectable: true;
+
+      styles [
+        "property",
+      ]
+    }
+  }
+
+  // Hidden until the crypto store answers. `profile/trust.rs` fills it and adds
+  // the Devices row.
+  Adw.PreferencesGroup trust {
+    title: _("Encryption");
+    visible: false;
+
+    Adw.ActionRow trust_row {
+      title: _("Verification");
+      subtitle-lines: 0;
+
+      [prefix]
+      Gtk.Image trust_icon {
+        valign: center;
+        accessible-role: presentation;
+      }
+
+      styles [
+        "property",
+      ]
+    }
+  }
+
+  Adw.PreferencesGroup {
+    // The pills wrap to a second line in a narrow window.
+    Adw.WrapBox {
+      child-spacing: 8;
+      line-spacing: 8;
+      halign: start;
+      margin-top: 4;
+
+      // Your own profile: your name and picture in this room.
+      Gtk.Button edit_own {
+        label: _("Edit My Room Profile…");
+        visible: false;
+
+        styles [
+          "pill",
+        ]
+      }
+
+      Gtk.Button dm {
+        label: _("Direct Message");
+
+        styles [
+          "pill",
+          "suggested-action",
+        ]
+      }
+
+      // Shown when the profile was opened from a joined room.
+      Gtk.Button mention {
+        label: _("Mention");
+        visible: false;
+
+        styles [
+          "pill",
+        ]
+      }
+
+      // Shown when the verification state allows starting a flow.
+      Gtk.Button verify {
+        label: _("Verify");
+        visible: false;
+
+        styles [
+          "pill",
+        ]
+      }
+
+      // Block and Report take one more click, away from the everyday buttons.
+      Gtk.MenuButton more {
+        icon-name: "view-more-symbolic";
+        tooltip-text: _("More");
+
+        accessibility {
+          label: _("More");
+        }
+
+        styles [
+          "pill",
+        ]
+
+        popover: Gtk.Popover more_popover {
+          Gtk.Box {
+            orientation: vertical;
+            spacing: 6;
+
+            Gtk.Button block {
+              label: _("Block…");
+
+              styles [
+                "flat",
+                "destructive-action",
+              ]
+            }
+
+            Gtk.Button report {
+              label: _("Report…");
+
+              styles [
+                "flat",
+              ]
+            }
+          }
+        };
+      }
+    }
+  }
+
+  Adw.PreferencesGroup about {
+    title: _("What they say about themselves");
+    visible: false;
+  }
+}

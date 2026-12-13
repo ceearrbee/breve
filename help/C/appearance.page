@@ -49,9 +49,9 @@
 
   <section id="words">
     <title>Terminology sets</title>
-    <p>If you're more used to another chat app's terms, choose a word set under
-    <gui>Words</gui> on the Appearance page (requires a restart, English only;
-    this manual keeps Matrix terms):</p>
+    <p>This manual uses the Matrix terms. If you're more used to another chat
+    app's terms, choose a word set under <gui>Words</gui> on the Appearance
+    page (English only, applies after a restart):</p>
 
     <list>
       <item><p><gui>Matrix</gui>: room, space, direct message, homeserver.</p></item>
@@ -99,7 +99,7 @@
 
     <p>Under <gui>Low performance mode</gui> on the Appearance page,
     <gui>Automatic</gui> (default) enables it on machines with two or fewer CPU
-    cores, under 3.5 GiB of RAM, or no hardware graphics acceleration; you can
+    cores, under 3.5 GiB of RAM, or no hardware graphics acceleration. You can
     also force it <gui>On</gui> or <gui>Off</gui>.</p>
   </section>
 </page>

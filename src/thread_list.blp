@@ -1,0 +1,63 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// The thread list of a room: an embeddable list of thread roots with previews, hosted in the chat
+// window's Thread side-panel tab. Activating a row opens that thread in the panel's thread view.
+template $ThreadListView: Adw.Bin {
+  Gtk.Stack threads_stack {
+    Gtk.StackPage {
+      name: "list";
+      child: Gtk.ScrolledWindow {
+        hscrollbar-policy: never;
+        vexpand: true;
+
+        Gtk.ListView threads_list {
+          styles ["navigation-sidebar"]
+        }
+      };
+    }
+
+    // The pages of `crate::support::list_state::Page`. A thread list has no search, so no "nomatch"
+    // page.
+    Gtk.StackPage {
+      name: "loading";
+      child: Adw.Spinner {
+        width-request: 32;
+        height-request: 32;
+        halign: center;
+        valign: center;
+
+        accessibility {
+          label: _("Loading threads…");
+        }
+      };
+    }
+
+    Gtk.StackPage {
+      name: "failed";
+      child: Adw.StatusPage {
+        icon-name: "dialog-warning-symbolic";
+        title: _("Couldn't Load Threads");
+
+        Gtk.Button threads_retry {
+          label: _("Try Again");
+          halign: center;
+
+          styles ["pill"]
+        }
+      };
+    }
+
+    Gtk.StackPage {
+      name: "empty";
+      child: Adw.StatusPage {
+        icon-name: "breve-threads-symbolic";
+        title: _("No Threads");
+        description: _("This room has no threads yet.");
+      };
+    }
+  }
+}

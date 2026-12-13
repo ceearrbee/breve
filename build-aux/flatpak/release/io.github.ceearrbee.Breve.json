@@ -1,0 +1,61 @@
+{
+  "id": "io.github.ceearrbee.Breve",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "51",
+  "sdk": "org.gnome.Sdk",
+  "sdk-extensions": ["org.freedesktop.Sdk.Extension.rust-stable"],
+  "command": "breve",
+  "finish-args": [
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--device=dri",
+    "--share=ipc",
+    "--share=network",
+    "--socket=pulseaudio",
+    "--talk-name=org.freedesktop.Notifications",
+    "--talk-name=org.kde.StatusNotifierWatcher",
+    "--talk-name=com.canonical.Unity",
+    "--env=RUST_BACKTRACE=1"
+  ],
+  "build-options": {
+    "append-path": "/usr/lib/sdk/rust-stable/bin",
+    "env": {
+      "//": "cargo-sources.json puts the crates and the cargo config under CARGO_HOME. Run `just flatpak-sources` after a change of Cargo.lock.",
+      "CARGO_HOME": "/run/build/breve/cargo",
+      "CARGO_NET_OFFLINE": "true"
+    }
+  },
+  "modules": [
+    {
+      "//": "Inline composer spellcheck. gtksourceview5, enchant and the hunspell dictionaries are in the GNOME runtime.",
+      "name": "libspelling",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Ddocs=false",
+        "-Dsysprof=false",
+        "-Dvapi=false",
+        "-Dintrospection=disabled"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://download.gnome.org/sources/libspelling/0.4/libspelling-0.4.10.tar.xz",
+          "sha256": "56e3f01a3a18b575beea4c34349f99cdaba316e1f7c271b1231f7bcf5d9af73b"
+        }
+      ]
+    },
+    {
+      "name": "breve",
+      "buildsystem": "meson",
+      "sources": [
+        {
+          "//": "Flathub wants the commit of the tag beside it: just release-pin, once the tag is in the public repository.",
+          "type": "git",
+          "url": "https://github.com/ceearrbee/Breve.git",
+          "tag": "v0.2.0"
+        },
+        "cargo-sources.json"
+      ]
+    }
+  ]
+}

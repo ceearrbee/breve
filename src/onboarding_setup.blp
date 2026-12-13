@@ -1,0 +1,115 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// The welcome setup after sign-in: a step list beside one page per step. `onboarding/setup`
+// fills `step_list` and `pages` from the steps that show; no page scrolls.
+template $OnboardingSetup: Adw.Dialog {
+  title: _("Welcome to Breve");
+  content-width: 1000;
+  content-height: 640;
+
+  Adw.Breakpoint {
+    condition ("max-width: 640sp")
+
+    setters {
+      split.collapsed: true;
+    }
+  }
+
+  child: Adw.NavigationSplitView split {
+    min-sidebar-width: 230;
+    max-sidebar-width: 260;
+
+    sidebar: Adw.NavigationPage {
+      title: _("Set Up Breve");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {
+          show-end-title-buttons: false;
+        }
+
+        content: Gtk.Box {
+          orientation: vertical;
+
+          Gtk.ListBox step_list {
+            vexpand: true;
+            selection-mode: single;
+
+            styles [
+              "navigation-sidebar",
+            ]
+          }
+
+          Gtk.Separator {
+            orientation: horizontal;
+          }
+
+          Gtk.Box {
+            orientation: vertical;
+            spacing: 6;
+            margin-start: 12;
+            margin-end: 12;
+            margin-top: 12;
+            margin-bottom: 12;
+
+            Gtk.Label done_label {
+              xalign: 0;
+
+              styles [
+                "caption",
+                "dim-label",
+              ]
+            }
+
+            Gtk.ProgressBar done_bar {}
+          }
+        };
+      };
+    };
+
+    content: Adw.NavigationPage content_page {
+      title: _("Welcome to Breve");
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {
+          title-widget: Adw.WindowTitle step_title {};
+
+          [start]
+          Gtk.Button back_button {
+            label: _("Back");
+          }
+
+          [end]
+          Gtk.Button next_button {
+            label: _("Next");
+
+            styles [
+              "suggested-action",
+            ]
+          }
+
+          [end]
+          Gtk.Button skip_button {
+            label: _("Skip for Now");
+            visible: false;
+          }
+        }
+
+        content: Gtk.ScrolledWindow {
+          hscrollbar-policy: never;
+          vscrollbar-policy: automatic;
+
+          child: Gtk.Stack pages {
+            transition-type: crossfade;
+            vhomogeneous: false;
+          };
+        };
+      };
+    };
+  };
+}

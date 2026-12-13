@@ -25,7 +25,7 @@
     </media>
 
     <p>Breve checks your spelling as you type when a system dictionary is
-    installed; you can toggle this under <gui>Composer</gui> on the
+    installed. You can toggle this under <gui>Composer</gui> on the
     <gui>Conversations</gui> page of Settings.</p>
 
     <p>Two quick shortcuts act on your most recent message:
@@ -64,7 +64,7 @@
     <p>The Emoji tab starts with a <gui>Recent</gui> row synced to your account
     (shared with Element). For emoji with skin tones, right-click, long-press,
     or press <key>Menu</key> /
-    <keyseq><key>Shift</key><key>F10</key></keyseq> to pick a tone; your choice
+    <keyseq><key>Shift</key><key>F10</key></keyseq> to pick a tone. Your choice
     is remembered in <gui>Recent</gui>.</p>
 
     <p>GIFs you pick are downloaded by Breve and re-uploaded to your homeserver
@@ -82,8 +82,7 @@
     packs, and writes the legacy format for broad compatibility.</p>
 
     <p>Select <gui>Import Pack…</gui> in <gui>My Stickers</gui> and enter a
-    room address to copy its stickers into your pack (uncheck <gui>Leave the
-    room after the copy</gui> if you want to stay). Select <gui>Edit
+    room address to copy its stickers into your pack (uncheck <gui>Leave room after importing</gui> if you want to stay). Select <gui>Edit
     Pack…</gui> to rename your pack, edit shortcodes, toggle whether each
     image acts as a sticker, an emoticon, or both, or use <gui>Import
     ZIP…</gui> (up to 200 PNG, GIF, WebP, or JPEG files) and <gui>Export
@@ -121,7 +120,7 @@
 
     <p>Because queries go to an external service, Breve asks <gui>Search the
     web?</gui> once before your first search. You can pick your default search
-    engines on the Privacy and Network page of Settings; none require an API
+    engines on the Privacy and Network page of Settings. None require an API
     key.</p>
   </section>
 
@@ -129,14 +128,14 @@
     <title>Setting up GIF search</title>
     <p>Breve uses KLIPY or GIPHY for GIF search (choose your <gui>GIF
     provider</gui> under Privacy and Network in Settings). Both services require
-    a free per-app API key; some builds include one, and adding your own key
+    a free per-app API key. Some builds include one, and adding your own key
     overrides it and saves securely in your system keyring:</p>
 
     <steps>
       <item><p>Open <gui>Settings</gui>, go to <gui>Privacy and Network</gui>,
       and pick a <gui>GIF provider</gui>.</p></item>
       <item><p>Select <gui>Get a free key</gui>. On KLIPY (partner.klipy.com),
-      add a platform, create a key, and leave ads off; on GIPHY
+      add a platform, create a key, and leave ads off. On GIPHY
       (developers.giphy.com), create an API app and copy its key.</p></item>
       <item><p>Paste it into <gui>KLIPY API key</gui> or <gui>GIPHY API
       key</gui> and click the check mark to save.</p></item>
@@ -177,15 +176,16 @@
       stopping) to review it.</p></item>
       <item><p>Select <gui>Send the voice message</gui> (or <key>Tab</key> then
       <key>Enter</key>) to send.</p></item>
-      <item><p>Select <gui>Delete the recording</gui> to discard it immediately;
-      pressing <key>Escape</key> asks <gui>Delete the Recording?</gui> first.</p></item>
+      <item><p>Select <gui>Delete the recording</gui> to discard it immediately.
+      Pressing <key>Escape</key> asks <gui>Delete the Recording?</gui> first.</p></item>
     </list>
 
     <p>Recordings stop automatically at 15 minutes, and clips under one second
     aren't sent. Breve prompts before discarding an active recording if you
     switch chats or close the window, and keeps stopped unsent recordings on
     this device for up to seven days if your session expires (signing out clears
-    them). If no microphone is available, Breve lets you know.</p>
+    them). If no microphone is available, Breve shows <gui>Breve can't record. Check
+    the microphone and its permission.</gui></p>
   </section>
 
   <section id="reply">
@@ -196,7 +196,7 @@
     edit history.</p>
 
     <p>While replying, a bar above the message box previews the message you're
-    answering and highlights it in the timeline; click <gui>Cancel</gui> to
+    answering and highlights it in the timeline. Click <gui>Cancel</gui> to
     clear it. Text replies notify the author unless you turn off
     <gui>Mention</gui> on the reply bar (files, voice messages, and locations
     always notify).</p>
@@ -216,7 +216,7 @@
     two choices, then pick <gui>Results visible</gui> (live tallies) or
     <gui>Results hidden until the end</gui>.</p>
 
-    <p>Click an option to vote; each option shows a progress bar, vote count,
+    <p>Click an option to vote. Each option shows a progress bar, vote count,
     and percentage, with a check mark on your choice. Polls can allow more than
     one answer or be anonymous (hiding results until closed). Breve also reads
     polls and votes from other Matrix clients across both older and newer poll

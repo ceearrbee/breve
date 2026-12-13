@@ -104,7 +104,7 @@
     <title>Your recovery key</title>
     <p>If you lose access to all your other verified devices, your recovery key
     is the only way to unlock your encrypted history. Save it somewhere safe
-    outside this computer; nobody can recover it for you.</p>
+    outside this computer. Nobody can recover it for you.</p>
 
     <p>The first time you sign in to an account without recovery set up, Breve
     offers to turn it on. Select <gui>Turn On Recovery</gui>, or <gui>Not
@@ -118,7 +118,7 @@
 
     <p>Breve shows your new recovery key once. Select <gui>Copy Recovery
     Key</gui> and store it somewhere safe. While recovery is unlocking your
-    history, seeing a notice that no backup key was found is normal; keys unlock
+    history, seeing a notice that no backup key was found is normal. Keys unlock
     as each room loads.</p>
   </section>
 
@@ -148,7 +148,7 @@
     longer has, a banner above the buddy list says <gui>Finish encryption
     setup</gui>. Select <gui>Review</gui>, then choose <gui>Replace
     Backup…</gui> and <gui>Replace</gui> on the <gui>Encryption</gui> page.
-    Breve creates a fresh backup and recovery key; messages stored only in the
+    Breve creates a fresh backup and recovery key. Messages stored only in the
     old backup are lost.</p>
   </section>
 
@@ -196,7 +196,7 @@
     </list>
 
     <p>If this device can recover the key, a button under the message opens the
-    Encryption page: <gui>Unlock the Encrypted History…</gui> or <gui>Verify
+    Encryption page: <gui>Unlock Encrypted History…</gui> or <gui>Verify
     This Device…</gui>. Breve retries automatically as soon as the key
     arrives.</p>
   </section>
@@ -236,7 +236,7 @@
     </list>
 
     <p>If you had verified them before, the button reads <gui>Remove
-    Verification</gui>; verify them again from their profile if you want them
+    Verification</gui>. Verify them again from their profile if you want them
     marked as verified.</p>
   </section>
 
@@ -244,7 +244,7 @@
     <title>Exporting and importing keys</title>
     <p>Under <gui>Encryption keys</gui> on the <gui>Encryption</gui> page,
     <gui>Export keys</gui> saves your room keys to a passphrase-protected file,
-    and <gui>Import keys</gui> loads one back in. This is handy for moving
+    and <gui>Import keys</gui> loads one back in. This helps when moving
     history to a device that can't reach your key backup.</p>
   </section>
 

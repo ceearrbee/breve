@@ -1,0 +1,666 @@
+/* SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im> */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/*
+ * Aero skin: Windows 7 glass on Breve's frame.
+ *
+ *  1. The libadwaita surfaces go through its `:root` variables, which hold over the user layer.
+ *  2. Glass is only on the bars, the rail and the tab strip: a painted sky of two layers. The list
+ *     and the timeline share the one view surface.
+ *  3. A widget that repeats (a row, an avatar, a tab, a message) takes no blur: a hover and a
+ *     selection are a flat fill and a 1 px inset edge.
+ *  4. A transition animates the background color only.
+ *  5. Gloss is on the push buttons and the send orb. Corners are 9 px and 12 px.
+ *  6. The bar of a window and its controls belong to the desktop.
+ *  7. `aero-dark.css` redefines the tokens for dark mode.
+ */
+
+/* Palette. The sky is Aero blue, whatever the desktop accent is. */
+@define-color aero_sky_top #e3effb;
+@define-color aero_sky_low #c3daf2;
+@define-color aero_veil alpha(#ffffff, 0.7);
+@define-color aero_seam alpha(#ffffff, 0.85);
+@define-color aero_glass_edge alpha(#1c3e69, 0.28);
+@define-color aero_glass_fg #0f2440;
+@define-color aero_face #f0f3f7;
+@define-color aero_content #ffffff;
+@define-color aero_content_fg #1e1e1e;
+@define-color aero_muted #5f6368;
+@define-color aero_rule alpha(#000000, 0.1);
+@define-color aero_link #1f6fd1;
+@define-color aero_select_bg #1f6fd1;
+@define-color aero_select_fg #ffffff;
+@define-color aero_sel #d6e8fb;
+@define-color aero_sel_edge #9ec4ec;
+@define-color aero_hov #edf5fd;
+@define-color aero_hov_edge #cfe3f8;
+@define-color aero_btn_a #fbfcfe;
+@define-color aero_btn_b #e6ebf1;
+@define-color aero_btn_edge #9aa5b3;
+@define-color aero_btn_fg #1e1e1e;
+@define-color aero_btn_hov_a #f1f8fe;
+@define-color aero_btn_hov_b #cbe6fb;
+@define-color aero_btn_hov_edge #3c7fb1;
+@define-color aero_btn_prs_a #c9e4f6;
+@define-color aero_btn_prs_b #9fd0ee;
+@define-color aero_btn_prs_edge #2c628b;
+@define-color aero_orb_top #3aa4ef;
+@define-color aero_orb_low #1060b8;
+@define-color aero_orb_edge #0a4a8f;
+@define-color aero_orb_shine alpha(#ffffff, 0.35);
+@define-color aero_hover_wash alpha(#ffffff, 0.45);
+@define-color aero_hover_wash_strong alpha(#ffffff, 0.55);
+@define-color aero_danger_fg #b3261e;
+@define-color aero_field #ffffff;
+@define-color aero_field_edge #c3cbd6;
+@define-color aero_field_top #abb4c0;
+@define-color aero_field_focus #3d7bad;
+@define-color aero_menu #f7f9fb;
+@define-color aero_menu_edge alpha(#1c3e69, 0.25);
+@define-color aero_tip_a #ffffff;
+@define-color aero_tip_b #e8ebf2;
+@define-color aero_tip_edge #8a8f99;
+@define-color aero_tip_fg #3d4148;
+@define-color aero_trough #e3e7ec;
+@define-color aero_trough_edge #c3cbd6;
+@define-color aero_prog_a #5de37c;
+@define-color aero_prog_b #06b025;
+@define-color aero_mention #fff6dc;
+@define-color aero_mention_edge #efd78e;
+@define-color aero_bubble_me #e3effb;
+@define-color aero_section_fg #1e3287;
+@define-color aero_heading #003399;
+@define-color aero_icon_blue #1f6fd1;
+@define-color aero_icon_green #2e9e4a;
+@define-color aero_icon_slate #54698a;
+@define-color aero_icon_amber #c88700;
+@define-color aero_dp_edge alpha(#1c3e69, 0.3);
+@define-color aero_dp_matte #f6f9fc;
+@define-color aero_rail_sel_a #ffffff;
+@define-color aero_rail_sel_b #e4f0fc;
+@define-color aero_rail_sel_edge #8fb8e6;
+@define-color aero_scene_fade @aero_sky_low;
+
+/* The libadwaita surfaces. The control accent is Aero blue. */
+:root {
+  --window-bg-color: @aero_face;
+  --window-fg-color: @aero_content_fg;
+  --view-bg-color: @aero_content;
+  --view-fg-color: @aero_content_fg;
+  --sidebar-bg-color: @aero_content;
+  --sidebar-fg-color: @aero_content_fg;
+  --sidebar-backdrop-color: @aero_content;
+  --secondary-sidebar-bg-color: @aero_content;
+  --secondary-sidebar-fg-color: @aero_content_fg;
+  --card-bg-color: @aero_content;
+  --card-fg-color: @aero_content_fg;
+  --dialog-bg-color: @aero_face;
+  --dialog-fg-color: @aero_content_fg;
+  --popover-bg-color: @aero_menu;
+  --popover-fg-color: @aero_content_fg;
+  --thumbnail-bg-color: @aero_content;
+  --accent-bg-color: @aero_select_bg;
+  --accent-fg-color: @aero_select_fg;
+  --accent-color: @aero_link;
+}
+
+/* Glass: the bars, the rail and the tab strip. One sky under one veil, with a bright seam and a hairline. */
+tabbar:not(.inline) .box,
+.rail-head,
+.identity-card,
+.room-header {
+  background-color: @aero_sky_low;
+  background-image:
+    linear-gradient(to bottom, @aero_veil, alpha(@aero_veil, 0) 60%),
+    linear-gradient(to bottom, @aero_sky_top, @aero_sky_low);
+  color: @aero_glass_fg;
+  box-shadow:
+    inset 0 -1px 0 @aero_seam,
+    0 1px 0 @aero_glass_edge;
+}
+
+/* The tabs in the bar of a pane sit on its glass, with no glass of their own. */
+tabbar.inline .box {
+  background: none;
+  box-shadow: none;
+}
+
+tabbar.inline tab {
+  border-radius: 9px;
+}
+
+/* The info line goes on under the glass of the bar, in its lower sky. */
+.room-info {
+  background-color: @aero_sky_low;
+  color: @aero_glass_fg;
+  box-shadow: inset 0 -1px 0 @aero_glass_edge;
+}
+
+.rail-head + separator {
+  background-color: @aero_glass_edge;
+  background-image: none;
+}
+
+.spaces-rail {
+  background-color: transparent;
+  background-image: none;
+}
+
+.identity-card .identity-name,
+.room-header .title {
+  font-size: 1.15em;
+  font-weight: bold;
+}
+
+/* The command bars sit on the window surface, with a hairline. */
+.search-bar,
+actionbar > revealer > box,
+searchbar > revealer > box {
+  background-color: @aero_face;
+  background-image: none;
+  color: @aero_content_fg;
+  box-shadow: inset 0 -1px 0 @aero_rule;
+}
+
+/* The composer sits on the view surface of the timeline. */
+.composer {
+  background-color: @aero_content;
+  background-image: none;
+  border-top: none;
+  box-shadow: none;
+}
+
+/* Content: the one view surface, whatever the desktop palette says. */
+.roster-list,
+.message-list,
+.home-page {
+  background-color: @aero_content;
+  color: @aero_content_fg;
+}
+
+.roster-section {
+  color: @aero_section_fg;
+}
+
+separator,
+paned > separator {
+  background-color: @aero_rule;
+  background-image: none;
+}
+
+/* Rows: the pale blue box of Explorer, flat. */
+.navigation-sidebar row,
+list > row,
+listview > row {
+  border-radius: 9px;
+}
+
+.navigation-sidebar row:hover,
+list > row.activatable:hover,
+listview > row:hover {
+  background-color: @aero_hov;
+  background-image: none;
+  box-shadow: inset 0 0 0 1px @aero_hov_edge;
+}
+
+.navigation-sidebar row:selected,
+list > row:selected,
+listview > row:selected,
+gridview > child:selected,
+flowbox > flowboxchild:selected {
+  background-color: @aero_sel;
+  background-image: none;
+  color: @aero_content_fg;
+  box-shadow: inset 0 0 0 1px @aero_sel_edge;
+}
+
+/* Tabs on the glass. The open tab is the view surface and joins the timeline. */
+tabbar tab {
+  border-radius: 9px 9px 0 0;
+  background-color: transparent;
+  background-image: none;
+  color: @aero_glass_fg;
+  box-shadow: none;
+}
+
+tabbar tab:hover {
+  background-color: @aero_hover_wash;
+}
+
+tabbar tab:selected {
+  background-color: @aero_content;
+  color: @aero_content_fg;
+  box-shadow: inset 0 1px 0 @aero_seam, 0 0 0 1px @aero_glass_edge;
+}
+
+/* The space rail: rounded tiles. The open one is a white glass tile. */
+.spaces-rail button {
+  border-radius: 9px;
+  background-image: none;
+  box-shadow: none;
+}
+
+.spaces-rail avatar {
+  box-shadow: 0 0 0 1px @aero_dp_edge;
+}
+
+.spaces-rail button:hover {
+  background-color: @aero_hover_wash;
+}
+
+.spaces-rail button:checked,
+.spaces-rail button.selected {
+  background-color: @aero_rail_sel_b;
+  background-image: linear-gradient(@aero_rail_sel_a, @aero_rail_sel_b);
+  box-shadow: inset 0 0 0 1px @aero_rail_sel_edge;
+}
+
+/* Push buttons: glass of two stops, a frame, the libadwaita corners. */
+button {
+  background-image: linear-gradient(@aero_btn_a, @aero_btn_b);
+  color: @aero_btn_fg;
+  box-shadow: inset 0 0 0 1px @aero_btn_edge;
+}
+
+button:hover {
+  background-image: linear-gradient(@aero_btn_hov_a, @aero_btn_hov_b);
+  box-shadow: inset 0 0 0 1px @aero_btn_hov_edge;
+}
+
+button:active,
+button:checked {
+  background-image: linear-gradient(@aero_btn_prs_a, @aero_btn_prs_b);
+  box-shadow: inset 0 0 0 1px @aero_btn_prs_edge;
+}
+
+button:disabled {
+  background-image: none;
+  background-color: alpha(@aero_btn_b, 0.5);
+  color: alpha(@aero_btn_fg, 0.45);
+  box-shadow: inset 0 0 0 1px alpha(@aero_btn_edge, 0.45);
+}
+
+/* A GNOME suggested action is a blue glass button, the color of the send orb. */
+button.suggested-action,
+.composer button.suggested-action {
+  background-color: @aero_orb_low;
+  background-image:
+    linear-gradient(@aero_orb_shine, alpha(@aero_orb_shine, 0) 50%),
+    linear-gradient(@aero_orb_top, @aero_orb_low);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px alpha(#ffffff, 0.3), 0 0 0 1px @aero_orb_edge;
+}
+
+button.suggested-action:hover,
+.composer button.suggested-action:hover {
+  background-image:
+    linear-gradient(alpha(#ffffff, 0.5), alpha(#ffffff, 0) 50%),
+    linear-gradient(@aero_orb_top, @aero_orb_low);
+}
+
+button.suggested-action:active,
+.composer button.suggested-action:active {
+  background-image: linear-gradient(@aero_orb_low, @aero_orb_top);
+}
+
+button.destructive-action {
+  color: @aero_danger_fg;
+}
+
+/* In a flat place, a button stays flat until a hover. */
+button.flat,
+button.link,
+button.osd,
+button.card,
+.identity-card button,
+.search-bar button,
+headerbar button,
+.toolbar button,
+actionbar button,
+searchbar button,
+tabbar button,
+popover.menu button,
+.composer button {
+  background-image: none;
+  box-shadow: none;
+}
+
+.identity-card button,
+.search-bar button,
+headerbar button,
+.toolbar button,
+actionbar button,
+searchbar button {
+  color: inherit;
+}
+
+/* A window bar keeps the look of the desktop: its buttons take no glass. */
+headerbar button:hover,
+headerbar button:active,
+headerbar button:checked {
+  background-image: none;
+  box-shadow: none;
+}
+
+button.flat:hover,
+.identity-card button:hover,
+.search-bar button:hover,
+.room-header button:hover,
+.room-info button:hover,
+.toolbar button:hover,
+actionbar button:hover,
+searchbar button:hover,
+tabbar button:hover,
+.composer button:hover {
+  background-color: @aero_hover_wash_strong;
+  background-image: none;
+  box-shadow: inset 0 0 0 1px @aero_hov_edge;
+}
+
+button.flat:active,
+button.flat:checked,
+.room-header button:active,
+.room-header button:checked,
+.room-info button:active,
+.room-info button:checked,
+.toolbar button:active,
+.toolbar button:checked {
+  background-color: @aero_sel;
+  background-image: none;
+  box-shadow: inset 0 0 0 1px @aero_sel_edge;
+}
+
+/* A disabled button in a flat place stays flat. */
+button.flat:disabled,
+headerbar button:disabled,
+.toolbar button:disabled,
+actionbar button:disabled,
+searchbar button:disabled,
+.identity-card button:disabled,
+.search-bar button:disabled {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+
+/* Send: a round gel orb of blue glass, sized in em. */
+.composer button.suggested-action {
+  min-width: 2.2em;
+  min-height: 2.2em;
+  padding: 0;
+  border-radius: 50%;
+}
+
+/* Buttons that the base sheet draws as its own shape keep that shape. */
+button.color-swatch,
+button.gif-star,
+button.gif-tile,
+button.video-play-overlay,
+button.emoji-button,
+button.state-line,
+button.tech-summary {
+  background-image: none;
+  box-shadow: none;
+}
+
+button.color-swatch {
+  box-shadow: inset 0 0 0 1px alpha(#000000, 0.3);
+}
+
+button.gif-star,
+button.video-play-overlay,
+.video-controls button {
+  color: #ffffff;
+}
+
+/* Window controls take no glass, also in the room header of a docked window. */
+windowcontrols > button.image-button,
+windowcontrols > button.image-button:hover,
+windowcontrols > button.image-button:active {
+  background-image: none;
+  box-shadow: none;
+}
+
+/* Fields: white, with the darker top edge of a Windows 7 text box. */
+entry,
+spinbutton,
+.composer-box {
+  background-color: @aero_field;
+  color: @aero_content_fg;
+  box-shadow:
+    inset 0 0 0 1px @aero_field_edge,
+    inset 0 1px 0 @aero_field_top;
+}
+
+/* The message box is a card: the field of the composer and its tools. */
+.composer-box {
+  border-radius: 12px;
+}
+
+/* A field inside the box takes no second frame. */
+.composer-box entry {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+entry:focus-within,
+spinbutton:focus-within,
+.composer-box.focused {
+  outline-color: transparent;
+  box-shadow: inset 0 0 0 2px @aero_field_focus;
+}
+
+/* Checks and radios: a white box with a blue mark. */
+check,
+radio {
+  background-color: @aero_field;
+  background-image: none;
+  color: @aero_select_bg;
+  box-shadow: inset 0 0 0 1px @aero_btn_edge;
+}
+
+check:hover,
+radio:hover {
+  box-shadow: inset 0 0 0 1px @aero_btn_hov_edge;
+}
+
+check:checked,
+check:indeterminate,
+radio:checked,
+radio:indeterminate {
+  background-color: @aero_field;
+  color: @aero_select_bg;
+}
+
+/* Switches: a blue track and a glass knob. */
+switch {
+  background-color: @aero_trough;
+  box-shadow: inset 0 0 0 1px @aero_trough_edge;
+}
+
+switch:checked {
+  background-color: @aero_select_bg;
+  box-shadow: inset 0 0 0 1px @aero_orb_edge;
+}
+
+switch > slider {
+  background-image: linear-gradient(@aero_btn_a, @aero_btn_b);
+  box-shadow: 0 0 0 1px @aero_dp_edge;
+}
+
+/* Scales, progress and level bars: a trough with a hairline. Progress is the green of Windows 7. */
+scale > trough,
+progressbar > trough,
+levelbar > trough {
+  background-color: @aero_trough;
+  background-image: none;
+  box-shadow: inset 0 0 0 1px @aero_trough_edge;
+}
+
+progressbar > trough > progress,
+levelbar > trough > block.filled {
+  background-color: @aero_prog_b;
+  background-image: linear-gradient(@aero_prog_a, @aero_prog_b);
+}
+
+scale > trough > highlight {
+  background-color: @aero_select_bg;
+  background-image: none;
+}
+
+scale > trough > slider {
+  background-image: linear-gradient(@aero_btn_a, @aero_btn_b);
+  box-shadow: 0 0 0 1px @aero_btn_edge;
+}
+
+/* Menus and popovers: a pale pane with a hairline. A hover row is a pale blue box. */
+popover > contents {
+  background-color: @aero_menu;
+  color: @aero_content_fg;
+}
+
+popover > arrow {
+  background-color: @aero_menu;
+  border-color: @aero_menu_edge;
+}
+
+popover.menu modelbutton:hover,
+popover.menu modelbutton:selected {
+  background-color: @aero_hov;
+  background-image: none;
+  box-shadow: inset 0 0 0 1px @aero_hov_edge;
+}
+
+tooltip {
+  border-radius: 9px;
+  background-color: @aero_tip_b;
+  background-image: linear-gradient(@aero_tip_a, @aero_tip_b);
+  color: @aero_tip_fg;
+  box-shadow: inset 0 0 0 1px @aero_tip_edge;
+}
+
+/* Lists and cards keep the libadwaita corners, with a hairline. */
+.boxed-list,
+.card {
+  box-shadow: 0 0 0 1px @aero_rule;
+}
+
+/* A dialog wears a thin glass frame. */
+floating-sheet > sheet {
+  box-shadow:
+    0 0 0 1px @aero_glass_edge,
+    0 0 0 5px @aero_sky_low,
+    0 0 0 6px @aero_glass_edge;
+}
+
+/* The chat. */
+.message-row {
+  border-radius: 9px;
+}
+
+.message-row:hover {
+  background-color: alpha(@aero_hov, 0.7);
+  background-image: none;
+}
+
+.message-row.mention {
+  background-color: @aero_mention;
+  background-image: none;
+  box-shadow: inset 0 0 0 1px @aero_mention_edge;
+}
+
+.style-bubbles .msg-body:not(.media-caption) {
+  background-color: @aero_face;
+  background-image: none;
+  color: @aero_content_fg;
+  box-shadow: inset 0 0 0 1px @aero_rule;
+}
+
+.style-bubbles .from-me .msg-body:not(.media-caption) {
+  background-color: @aero_bubble_me;
+  background-image: none;
+  color: @aero_content_fg;
+  box-shadow: inset 0 0 0 1px @aero_sel_edge;
+}
+
+.reaction:checked {
+  background-color: @aero_sel;
+  background-image: none;
+  box-shadow: inset 0 0 0 1px @aero_sel_edge;
+}
+
+.date-divider {
+  background-color: transparent;
+  background-image: none;
+  color: @aero_muted;
+  box-shadow: none;
+}
+
+.url-preview {
+  border-radius: 12px;
+  background-color: @aero_face;
+  background-image: none;
+  box-shadow: inset 0 0 0 1px @aero_rule;
+}
+
+.code-scroller {
+  background-color: @aero_face;
+  box-shadow: inset 0 0 0 1px @aero_rule;
+}
+
+.message-actions {
+  background-color: @aero_menu;
+  background-image: none;
+  box-shadow: 0 0 0 1px @aero_menu_edge;
+}
+
+/* Avatars keep their shape: one hairline ring, no blur. */
+avatar {
+  box-shadow: 0 0 0 1px @aero_dp_edge;
+}
+
+/* A picture sits on a matte, so no scene shows through its corners. */
+avatar.image {
+  background-color: @aero_dp_matte;
+}
+
+.receipt-avatar > avatar {
+  box-shadow: 0 0 0 1px @aero_content;
+}
+
+/* Icons by meaning: blue to find or format, green to add, slate for tools, amber for emoji and alerts. */
+/* A menu button takes the class, and the button inside it draws the icon. */
+button.action-search,
+menubutton.action-format > button {
+  color: @aero_icon_blue;
+}
+
+menubutton.action-new > button,
+button.action-requests {
+  color: @aero_icon_green;
+}
+
+button.action-panel,
+menubutton.action-attach > button,
+button.action-mentions {
+  color: @aero_icon_slate;
+}
+
+menubutton.action-emoji > button,
+button.action-mentions.has-mentions {
+  color: @aero_icon_amber;
+}
+
+/* Hover fades animate the color only. */
+button,
+list > row,
+listview > row,
+.navigation-sidebar row,
+tabbar tab {
+  transition: background-color 150ms ease-out;
+}
+
+/* Headings in blue, as the main instructions of Windows 7. */
+preferencesgroup box.labels > label.heading {
+  color: @aero_heading;
+}

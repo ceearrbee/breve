@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!--
+SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+What of a page of the web site (site/*.html) is text to edit: each element
+that carries `data-s`, the `alt` of a picture, an `aria-label` and the description of
+the page, each under the context `web site`.
+`just strings` puts these in po/review.po beside the strings of the app; they
+stay out of po/breve.pot, because the app does not show them.
+-->
+<its:rules xmlns:its="http://www.w3.org/2005/11/its"
+           xmlns:gt="https://www.gnu.org/s/gettext/ns/its/extensions/1.0"
+           version="2.0">
+  <its:translateRule selector="/*" translate="no"/>
+  <its:translateRule selector="//*[@data-s]" translate="yes"/>
+  <its:translateRule selector="//img/@alt[string-length(.) &gt; 0]" translate="yes"/>
+  <its:translateRule selector="//*[@aria-label]/@aria-label" translate="yes"/>
+  <its:translateRule selector="//meta[@name='description']/@content" translate="yes"/>
+  <!-- The context `web site` keeps a phrase apart from the same words in the app, so an edit of
+       one never rewrites the other. Each page names it on its root element. -->
+  <gt:contextRule selector="//*[@data-s] | //img/@alt | //@aria-label | //meta/@content"
+                  contextPointer="/html/@data-context"/>
+</its:rules>

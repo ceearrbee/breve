@@ -1,0 +1,260 @@
+// SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Gtk 4.0;
+using Adw 1;
+
+// Security and encryption: the Encryption page of Settings. It covers this device (verification and
+// the backup), recovery, device verification and the keys.
+template $SecurityPage: Adw.PreferencesPage {
+  title: _("Security");
+  icon-name: "channel-secure-symbolic";
+
+  Adw.PreferencesGroup {
+    title: _("This device");
+
+    Adw.ActionRow session_row {
+      title: _("Verification");
+      subtitle: _("Checking…");
+      styles ["property"]
+    }
+
+    Adw.ActionRow recovery_row {
+      title: _("Recovery");
+      subtitle: _("Checking…");
+      styles ["property"]
+    }
+  }
+
+  // Shown for a backup that exists while this session lacks the secrets (Unlock).
+  Adw.PreferencesGroup restore_group {
+    visible: false;
+    title: _("Unlock with your recovery key");
+    description: _("This device can't read your encrypted history until you enter it");
+
+    Adw.PasswordEntryRow recovery_key_row {
+      title: _("Recovery key");
+    }
+
+    Gtk.Button restore_button {
+      label: _("Restore");
+      halign: center;
+      margin-top: 8;
+      styles ["pill", "suggested-action"]
+    }
+
+    Gtk.Label restore_status {
+      visible: false;
+      wrap: true;
+      justify: center;
+      margin-top: 4;
+      styles ["dimmed", "caption"]
+    }
+  }
+
+  // Shown with the restore group, and when the server backup can't be opened: the last resort for
+  // a user who lost the recovery key and every verified device.
+  Adw.PreferencesGroup reset_group {
+    visible: false;
+    title: _("Lost your recovery key?");
+    description: _("Reset your identity to start over. Encrypted history stays unreadable, and contacts see a new identity for you.");
+
+    Adw.ActionRow {
+      title: _("Reset identity");
+      subtitle: _("Deletes the backup and creates new keys");
+      activatable-widget: reset_identity_button;
+
+      [suffix]
+      Gtk.Button reset_identity_button {
+        label: _("Reset…");
+        valign: center;
+        styles ["flat", "destructive-action"]
+      }
+    }
+  }
+
+  // Shown when there is no backup yet (Create), or when the server has a backup that this device
+  // can't open (Reset). `populate` sets the text.
+  Adw.PreferencesGroup setup_group {
+    visible: false;
+    title: _("Turn on recovery");
+    description: _("A backup holds your encrypted history. Your recovery key unlocks it.");
+
+    Gtk.Button setup_button {
+      halign: center;
+      margin-top: 8;
+      styles ["pill", "suggested-action", "text-button"]
+
+      // It wraps; at twice the text size a label that doesn't would widen the page.
+      child: Gtk.Label setup_button_label {
+        label: _("Turn On Recovery…");
+        wrap: true;
+        justify: center;
+      };
+    }
+
+    Gtk.Label setup_status {
+      visible: false;
+      wrap: true;
+      justify: center;
+      margin-top: 4;
+      styles ["dimmed", "caption"]
+    }
+  }
+
+  // Shown when secure backup is on: create a new key, or turn the backup off.
+  Adw.PreferencesGroup manage_group {
+    visible: false;
+    title: _("Recovery");
+    description: _("Enabled. Your recovery key unlocks your encrypted history on new devices.");
+
+    Adw.ActionRow {
+      title: _("Change recovery key");
+      activatable-widget: change_key_button;
+      subtitle: _("Invalidates your previous key");
+
+      [suffix]
+      Gtk.Button change_key_button {
+        label: _("Change…");
+        valign: center;
+        styles ["flat"]
+      }
+    }
+
+    Adw.ActionRow {
+      title: _("Turn off recovery");
+      activatable-widget: disable_backup_button;
+      subtitle: _("A new device can't read your earlier messages");
+
+      [suffix]
+      Gtk.Button disable_backup_button {
+        label: _("Turn Off…");
+        valign: center;
+        styles ["flat", "destructive-action"]
+      }
+    }
+  }
+
+  // Revealed when setting up, replacing or changing recovery produces a new key: the key, a copy
+  // button and a one-time "save it now" warning.
+  Adw.PreferencesGroup key_group {
+    visible: false;
+
+    Gtk.Box {
+      orientation: vertical;
+      spacing: 8;
+
+      Gtk.Label {
+        label: _("Your recovery key");
+        halign: center;
+        styles ["heading"]
+      }
+
+      Gtk.Label setup_key_label {
+        selectable: true;
+        wrap: true;
+        wrap-mode: word_char;
+        justify: center;
+        halign: center;
+        styles ["monospace", "card", "recovery-key"]
+      }
+
+      Gtk.Button setup_key_copy_button {
+        label: _("Copy Recovery Key");
+        halign: center;
+        styles ["pill"]
+      }
+
+      Gtk.Label {
+        label: _("Save this key now. You can't see it again.");
+        wrap: true;
+        justify: center;
+        halign: center;
+        styles ["warning", "caption"]
+      }
+    }
+  }
+
+  // Hidden when this device is already verified.
+  Adw.PreferencesGroup verify_group {
+    title: _("Verify this device");
+    description: _("Compare a row of emoji with another device where you're signed in");
+
+    Gtk.Button verify_button {
+      halign: center;
+      margin-top: 8;
+      styles ["pill", "text-button"]
+
+      child: Gtk.Label {
+        label: _("Verify with Another Device");
+        wrap: true;
+        justify: center;
+      };
+    }
+  }
+
+  // Shown when recovery is on and the homeserver supports dehydrated devices (MSC3814).
+  // `security/dehydrated.rs` fills it.
+  Adw.PreferencesGroup dehydrated_group {
+    visible: false;
+    title: _("Signed-out messages");
+
+    Adw.SwitchRow dehydrated_row {
+      title: _("Receive messages while signed out");
+      subtitle-lines: 0;
+    }
+
+    // Shown when the switch is on and the current run doesn't renew the device.
+    Adw.ActionRow dehydrated_renew_row {
+      visible: false;
+      title: _("Renew offline device");
+      subtitle: _("Requires your recovery key");
+      activatable-widget: dehydrated_renew_button;
+
+      [suffix]
+      Gtk.Button dehydrated_renew_button {
+        label: _("Renew…");
+        valign: center;
+        styles ["flat"]
+      }
+    }
+  }
+
+  Adw.PreferencesGroup {
+    title: _("Key sharing");
+
+    Adw.SwitchRow verified_only_row {
+      title: _("Send keys only to verified devices");
+      subtitle: _("An unverified device can't read your new messages. The change takes effect after Breve restarts.");
+    }
+  }
+
+  Adw.PreferencesGroup {
+    title: _("Encryption keys");
+    description: _("Save your message keys to a passphrase-protected file, or import keys from such a file");
+
+    Adw.ActionRow {
+      title: _("Export keys");
+      activatable-widget: export_keys_button;
+
+      [suffix]
+      Gtk.Button export_keys_button {
+        label: _("Export…");
+        valign: center;
+        styles ["flat"]
+      }
+    }
+
+    Adw.ActionRow {
+      title: _("Import keys");
+      activatable-widget: import_keys_button;
+
+      [suffix]
+      Gtk.Button import_keys_button {
+        label: _("Import…");
+        valign: center;
+        styles ["flat"]
+      }
+    }
+  }
+}

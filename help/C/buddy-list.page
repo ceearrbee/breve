@@ -78,7 +78,7 @@
 
   <section id="rail">
     <title>The icon column</title>
-    <p>The narrow strip along the left edge filters what the buddy list
+    <p>The narrow strip at the edge of the buddy list filters what the list
     shows:</p>
 
     <terms>
@@ -103,6 +103,10 @@
         <p>Shows conversations with unread messages only.</p>
       </item>
     </terms>
+
+    <p>The <gui>Layout</gui> page of Settings can put the list on the right side
+    of the window, except in the Classic layout, and the icon column on the
+    right side of the list.</p>
 
     <p>Below those filters, each space has its own icon. Selecting a space shows
     only its rooms, with a header displaying its room and member counts. Click

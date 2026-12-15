@@ -66,6 +66,14 @@ pub(super) fn top_right(root: &Node) -> Option<PaneId> {
         .map(|(id, _)| *id)
 }
 
+pub(super) fn top_left(root: &Node) -> Option<PaneId> {
+    let mut all = Vec::new();
+    areas(root, UNIT, &mut all);
+    all.iter()
+        .find(|(_, area)| area.x0.abs() < EPSILON && area.y0.abs() < EPSILON)
+        .map(|(id, _)| *id)
+}
+
 /// The pane that touches `pane` on `side`. If more than one does, the one that shares the longest
 /// edge wins, then the first in reading order.
 pub(super) fn neighbor(root: &Node, pane: PaneId, side: Side) -> Option<PaneId> {

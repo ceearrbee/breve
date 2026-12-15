@@ -1,7 +1,10 @@
 //! Closing the buddy-list window can ask, run in the background or quit. The close dialog writes
 //! the choice when the user opts out of being asked. The Notifications page can change it.
 
-use super::keys::CLOSE_ACTION;
+use gtk::prelude::ToVariant;
+
+use super::keys::{CLOSE_ACTION, OPEN_AT_LOGIN};
+use super::SETTINGS;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum CloseAction {
@@ -66,6 +69,15 @@ fn can_return_from(tray: bool, desktop: Option<&str>, wsl: bool) -> bool {
 
 pub(crate) fn set_close_action(action: CloseAction) {
     CLOSE_ACTION.set(action.as_key());
+}
+
+/// Main's setting in every profile: all of them share one login entry.
+pub(crate) fn open_at_login() -> bool {
+    SETTINGS.with(|s| s.of_main().flag(OPEN_AT_LOGIN))
+}
+
+pub(crate) fn set_open_at_login(on: bool) {
+    SETTINGS.with(|s| s.of_main().write(OPEN_AT_LOGIN.name, &on.to_variant()));
 }
 
 #[cfg(test)]

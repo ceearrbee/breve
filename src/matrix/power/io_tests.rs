@@ -105,7 +105,7 @@ async fn test_homeserver_event_beats_store() {
 
     commit(
         &room,
-        &give("@dave:localhost", UserLevel::Exact(50)),
+        &give("@mod:localhost", UserLevel::Exact(50)),
         &[],
         None,
     )
@@ -115,7 +115,7 @@ async fn test_homeserver_event_beats_store() {
     let sent = sent.lock().expect("the lock");
     assert_eq!(
         sent[0]["users"],
-        json!({ME: 100, "@carol:localhost": 50, "@dave:localhost": 50})
+        json!({ME: 100, "@carol:localhost": 50, "@mod:localhost": 50})
     );
 }
 
@@ -432,4 +432,85 @@ async fn test_homeserver_moves_before_commit() {
         Err(PowerError::Refused(Refusal::NotBelowYou))
     ));
     assert!(sent.lock().expect("the lock").is_empty());
+}
+
+fn mute_all(users: &[&str], to: UserLevel) -> Change {
+    Change::People {
+        user_ids: users
+            .iter()
+            .map(|user| OwnedUserId::try_from(*user).expect("a user id"))
+            .collect(),
+        to,
+    }
+}
+
+#[async_test]
+async fn test_group_mute_is_one_write() {
+    let server = MatrixMockServer::new().await;
+    let room = room_with(&server, RoomVersionId::V11, ME, None).await;
+    // Carol's level isn't in the store: another admin set it since the last sync.
+    serves(
+        &server,
+        json!({"users": {ME: 100, "@bob:localhost": 50, "@carol:localhost": 75}}),
+    )
+    .await;
+    let sent = record_writes(&server).await;
+
+    let people = mute_all(
+        &["@alice:localhost", "@bob:localhost", "@mod:localhost"],
+        UserLevel::Mute,
+    );
+    commit(&room, &people, &[], None)
+        .await
+        .expect("the change goes out");
+
+    let sent = sent.lock().expect("the lock");
+    assert_eq!(sent.len(), 1, "one event for everyone");
+    assert_eq!(
+        sent[0]["users"],
+        json!({
+            ME: 100,
+            "@alice:localhost": -1,
+            "@bob:localhost": -1,
+            "@carol:localhost": 75,
+            "@mod:localhost": -1
+        })
+    );
+}
+
+#[async_test]
+async fn test_one_admin_stops_group_mute() {
+    let server = MatrixMockServer::new().await;
+    let room = room_with(&server, RoomVersionId::V11, ME, None).await;
+    serves(&server, json!({"users": {ME: 100, "@bob:localhost": 100}})).await;
+    let sent = record_writes(&server).await;
+
+    let people = mute_all(&["@alice:localhost", "@bob:localhost"], UserLevel::Mute);
+    let refused = commit(&room, &people, &[], None).await;
+
+    assert!(matches!(
+        refused,
+        Err(PowerError::Refused(Refusal::NotBelowYou))
+    ));
+    assert!(sent.lock().expect("the lock").is_empty(), "nobody muted");
+}
+
+#[async_test]
+async fn test_group_unmute_keeps_moderator() {
+    let server = MatrixMockServer::new().await;
+    let room = room_with(&server, RoomVersionId::V11, ME, None).await;
+    serves(
+        &server,
+        json!({"users": {ME: 100, "@alice:localhost": -1, "@bob:localhost": 50}}),
+    )
+    .await;
+    let sent = record_writes(&server).await;
+
+    let people = mute_all(&["@alice:localhost", "@bob:localhost"], UserLevel::Unmute);
+    commit(&room, &people, &[], None)
+        .await
+        .expect("the change goes out");
+
+    let sent = sent.lock().expect("the lock");
+    assert_eq!(sent[0]["users"], json!({ME: 100, "@bob:localhost": 50}));
 }

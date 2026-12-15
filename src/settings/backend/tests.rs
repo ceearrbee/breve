@@ -26,9 +26,7 @@ fn schema_settings() -> Option<(super::Settings, gtk::gio::Settings, tempfile::T
     let schema = crate::test_support::required_or_none(found, "compiled schema")?;
     let dir = tempfile::tempdir().expect("a temp dir");
     let file = dir.path().join("settings.keyfile");
-    let root = format!("/{}/", crate::config::APP_ID.replace('.', "/"));
-    let backend =
-        gtk::gio::keyfile_settings_backend_new(&file.to_string_lossy(), &root, Some("Settings"));
+    let backend = super::keyfile(&file);
     let inner = gtk::gio::Settings::new_full(&schema, Some(&backend), None);
     let settings = super::Settings {
         inner: Some(inner.clone()),
@@ -41,6 +39,29 @@ fn wakes_of(inner: &gtk::gio::Settings, key: &str) -> std::rc::Rc<std::cell::Cel
     let counted = wakes.clone();
     inner.connect_changed(Some(key), move |_, _| counted.set(counted.get() + 1));
     wakes
+}
+
+// Two processes have the file of Main open: Main, and another profile for the login switch.
+#[test]
+fn login_switch_reaches_running_main() {
+    skip_without_gtk!();
+    let Some((main, inner, dir)) = schema_settings() else {
+        return;
+    };
+    let other = || {
+        let backend = super::keyfile(&dir.path().join("settings.keyfile"));
+        let schema = inner.settings_schema().expect("a schema");
+        super::Settings {
+            inner: Some(gtk::gio::Settings::new_full(&schema, Some(&backend), None)),
+        }
+    };
+    main.write(OPEN_AT_LOGIN.name, &true.to_variant());
+    main.write(WINDOW_WIDTH, &900_i32.to_variant());
+    assert!(other().flag(OPEN_AT_LOGIN), "reads the choice of Main");
+    other().write(OPEN_AT_LOGIN.name, &false.to_variant());
+    crate::test_support::pump_until(|| !main.flag(OPEN_AT_LOGIN));
+    assert!(!main.flag(OPEN_AT_LOGIN), "Main sees the write");
+    assert_eq!(inner.int(WINDOW_WIDTH), 900, "the rest stays");
 }
 
 #[test]
@@ -377,6 +398,8 @@ const BOOLS: &[Key<bool>] = &[
     LAND_ON_HOME,
     GROUP_ROOMS_BY_SPACE,
     SPACES_REORDER,
+    ROSTER_ON_RIGHT,
+    ICON_STRIP_ON_RIGHT,
     TAB_FILTER,
     TAB_ROOM_AVATARS,
     AUTO_SCALE_TO_WINDOW,

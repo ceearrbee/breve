@@ -386,7 +386,9 @@ impl super::ChatRow {
         crate::moderation::change_power(self, room, &name, change, |_| {});
     }
 
-    fn sender_target(&self) -> Option<(matrix_sdk::Room, crate::moderation::Target)> {
+    pub(in crate::chat::row) fn sender_target(
+        &self,
+    ) -> Option<(matrix_sdk::Room, crate::moderation::Target)> {
         let room = self.imp().room.borrow().clone()?;
         let (sender_id, name) = self.on_bound(|item| (item.sender_id(), item.sender()))?;
         let user_id = matrix_sdk::ruma::OwnedUserId::try_from(sender_id).ok()?;

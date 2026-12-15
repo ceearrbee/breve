@@ -125,6 +125,10 @@ pub struct Preferences {
     #[template_child]
     pub tab_grouping_row: TemplateChild<adw::ComboRow>,
     #[template_child]
+    pub roster_on_right_row: TemplateChild<adw::SwitchRow>,
+    #[template_child]
+    pub icon_strip_on_right_row: TemplateChild<adw::SwitchRow>,
+    #[template_child]
     pub spaces_reorder_row: TemplateChild<adw::SwitchRow>,
     #[template_child]
     pub auto_scale_row: TemplateChild<adw::SwitchRow>,

@@ -43,6 +43,8 @@ pub(super) struct MemberMenuFacts {
     /// A member other than the user, who can get an invite to another room.
     pub(super) other: bool,
     pub(super) bot: bool,
+    /// The user can remove, ban or mute the member, so a selection takes them.
+    pub(super) selectable: bool,
 }
 
 // Member is the room's default level. A role above `own_level` is hidden, and the guard refuses it.
@@ -83,6 +85,12 @@ fn member_section(facts: MemberMenuFacts) -> gio::Menu {
         person.append(
             Some(&gettextrs::gettext("_Invite to a Room…")),
             Some(&action("invite")),
+        );
+    }
+    if facts.selectable {
+        person.append(
+            Some(&gettextrs::gettext("_Select")),
+            Some(&action("select")),
         );
     }
     person
@@ -208,6 +216,7 @@ pub(super) fn install_actions(row: &MemberRow) {
     add("copy-id", MemberRow::copy_user_id);
     add("verify", MemberRow::verify);
     add("invite", MemberRow::invite_elsewhere);
+    add("select", MemberRow::select);
     add("kick", |row| row.moderate(crate::moderation::Action::Kick));
     add("ban", |row| row.moderate(crate::moderation::Action::Ban));
     add("unban", |row| {
@@ -307,6 +316,7 @@ mod tests {
         muted: false,
         other: true,
         bot: true,
+        selectable: true,
     };
 
     // The action of each item of each section, in order. A submenu reads as its label.
@@ -336,7 +346,13 @@ mod tests {
         assert_eq!(
             rules::plain_labels(&read),
             [
-                vec!["Profile", "Verify…", "Copy User ID", "Invite to a Room…"],
+                vec![
+                    "Profile",
+                    "Verify…",
+                    "Copy User ID",
+                    "Invite to a Room…",
+                    "Select"
+                ],
                 vec!["Role", "Mute"],
                 vec!["Remove from Room…", "Ban…", "Moderation Bot"],
                 vec!["Link Another Account…", "Keep These Accounts Apart"],
@@ -472,6 +488,7 @@ mod tests {
             muted: false,
             other: false,
             bot: false,
+            selectable: false,
         });
         assert_eq!(
             plain,

@@ -110,8 +110,13 @@ impl Settings {
     /// database, and dconf drops each write there.
     #[cfg(not(test))]
     pub(super) fn backend() -> gio::SettingsBackend {
+        Self::backend_of(crate::profile::current())
+    }
+
+    #[cfg(not(test))]
+    fn backend_of(profile: &crate::profile::Profile) -> gio::SettingsBackend {
         let mut path = crate::support::paths::config_root();
-        path.push(crate::profile::current().settings_key());
+        path.push(profile.settings_key());
         if let Err(error) = std::fs::create_dir_all(&path) {
             tracing::warn!(%error, "failed to create the settings directory");
         }
@@ -129,10 +134,7 @@ impl Settings {
             .open(&path),
         );
         Self::restrict(&path, 0o600);
-        let root_path = format!("/{}/", crate::config::APP_ID.replace('.', "/"));
-        // `root_group` is required. With `None` the keyfile backend refuses to store keys
-        // directly at `root_path`.
-        gio::keyfile_settings_backend_new(&path.to_string_lossy(), &root_path, Some("Settings"))
+        keyfile(&path)
     }
 
     // The keyfile backend writes through a rename that keeps the mode of the file it replaces.
@@ -157,6 +159,29 @@ impl Settings {
     #[cfg(test)]
     pub(super) fn backend() -> gio::SettingsBackend {
         gio::memory_settings_backend_new()
+    }
+
+    #[cfg(test)]
+    fn backend_of(_: &crate::profile::Profile) -> gio::SettingsBackend {
+        Self::backend()
+    }
+
+    /// Main's settings, read from its file while another profile runs.
+    pub(super) fn of_main(&self) -> Self {
+        if crate::profile::current().is_default() {
+            return self.handle();
+        }
+        let inner = self.inner.as_ref().map(|_| {
+            let backend = Self::backend_of(&crate::profile::Profile::default());
+            gio::Settings::with_backend(crate::config::APP_ID, &backend)
+        });
+        Self { inner }
+    }
+
+    pub(super) fn flag(&self, key: Key<bool>) -> bool {
+        self.inner
+            .as_ref()
+            .map_or(key.default, |settings| settings.boolean(key.name))
     }
 
     pub(super) fn bind_window_state<W: IsA<gtk::Window> + IsA<glib::Object>>(&self, window: &W) {
@@ -421,6 +446,13 @@ impl Settings {
     }
 }
 
+fn keyfile(path: &std::path::Path) -> gio::SettingsBackend {
+    let root_path = format!("/{}/", crate::config::APP_ID.replace('.', "/"));
+    // `root_group` is required. With `None` the keyfile backend refuses to store keys
+    // directly at `root_path`.
+    gio::keyfile_settings_backend_new(&path.to_string_lossy(), &root_path, Some("Settings"))
+}
+
 impl Key<bool> {
     /// Served from `BOOL_CACHE` after the first read.
     pub(crate) fn get(self) -> bool {
@@ -430,11 +462,7 @@ impl Key<bool> {
         if let Some(cached) = cached_bool(self.name) {
             return cached;
         }
-        let value = SETTINGS.with(|s| {
-            s.inner
-                .as_ref()
-                .map_or(self.default, |settings| settings.boolean(self.name))
-        });
+        let value = SETTINGS.with(|s| s.flag(self));
         cache_bool(self.name, value);
         value
     }

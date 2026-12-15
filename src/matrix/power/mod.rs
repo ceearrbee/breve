@@ -14,7 +14,7 @@ mod write;
 use matrix_sdk::ruma::events::room::power_levels::{
     PowerLevelsError, RoomPowerLevels, UserPowerLevel,
 };
-use matrix_sdk::ruma::OwnedUserId;
+use matrix_sdk::ruma::{OwnedUserId, UserId};
 
 pub(crate) use guard::{Refusal, Risk};
 pub(crate) use role::{Role, ADMIN, MODERATOR};
@@ -71,13 +71,22 @@ pub(crate) enum UserLevel {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Change {
-    Person { user_id: OwnedUserId, to: UserLevel },
+    Person {
+        user_id: OwnedUserId,
+        to: UserLevel,
+    },
+    /// One write for everyone. A refusal for one person stops it for all.
+    People {
+        user_ids: Vec<OwnedUserId>,
+        to: UserLevel,
+    },
     Rules(Vec<(Rule, i64)>),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Resolved {
     Person { user_id: OwnedUserId, level: i64 },
+    People(Vec<(OwnedUserId, i64)>),
     Rules(Vec<(Rule, i64)>),
 }
 
@@ -94,21 +103,28 @@ pub(crate) fn flatten(level: UserPowerLevel) -> i64 {
 pub(crate) fn resolve(change: &Change, levels: &RoomPowerLevels) -> Resolved {
     match change {
         Change::Rules(rules) => Resolved::Rules(rules.clone()),
-        Change::Person { user_id, to } => {
-            let current = flatten(levels.for_user(user_id));
-            let level = match *to {
-                UserLevel::Exact(level) => level,
-                UserLevel::Default => levels.users_default.into(),
-                // Only a muted user returns to the default. Unmuting a moderator keeps their level.
-                UserLevel::Unmute if mute::is_muted(levels, current) => levels.users_default.into(),
-                UserLevel::Unmute => current,
-                UserLevel::Mute => mute::mute_level(levels, current),
-            };
-            Resolved::Person {
-                user_id: user_id.clone(),
-                level,
-            }
-        }
+        Change::Person { user_id, to } => Resolved::Person {
+            user_id: user_id.clone(),
+            level: level_for(levels, user_id, *to),
+        },
+        Change::People { user_ids, to } => Resolved::People(
+            user_ids
+                .iter()
+                .map(|user_id| (user_id.clone(), level_for(levels, user_id, *to)))
+                .collect(),
+        ),
+    }
+}
+
+fn level_for(levels: &RoomPowerLevels, user_id: &UserId, to: UserLevel) -> i64 {
+    let current = flatten(levels.for_user(user_id));
+    match to {
+        UserLevel::Exact(level) => level,
+        UserLevel::Default => levels.users_default.into(),
+        // Only a muted user returns to the default. Unmuting a moderator keeps their level.
+        UserLevel::Unmute if mute::is_muted(levels, current) => levels.users_default.into(),
+        UserLevel::Unmute => current,
+        UserLevel::Mute => mute::mute_level(levels, current),
     }
 }
 

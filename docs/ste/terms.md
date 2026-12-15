@@ -25,7 +25,7 @@ thing.
 | space | group, folder | A Matrix space, which holds rooms. |
 | conversation | chat | A room or a direct message, when either fits. |
 | direct message | DM, private chat | Write it in full the first time. |
-| buddy list | roster, sidebar, room list | The list on the left. `roster` stays as a module name. |
+| buddy list | roster, sidebar, room list | The list beside the conversation. `roster` stays as a module name. |
 | thread | sub-conversation | |
 | timeline | message list, history feed | |
 | composer | input box, message box, editor | |

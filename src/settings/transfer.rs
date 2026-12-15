@@ -42,6 +42,8 @@ pub(crate) const TRANSFERABLE: &[&str] = &[
     "home-sort-waiting",
     "group-rooms-by-space",
     "spaces-reorder",
+    "roster-on-right",
+    "icon-strip-on-right",
     "member-list-sections",
     "mention-badge-when-muted",
     "show-room-names-in-links",

@@ -105,6 +105,17 @@
 
   <!-- The release notes are not for translation: they are a log. -->
   <releases translate="no">
+    <release version="0.2.1" date="2026-12-15">
+      <description translate="no">
+        <p>Default profile at start, the list on either side, group moderation</p>
+        <ul>
+          <li>The launcher and Open at login open your default profile</li>
+          <li>The buddy list and its icon column can each go on the right</li>
+          <li>Select several members to remove, ban, mute or unmute them</li>
+          <li>Right-click a name or picture in a conversation to mute, remove or ban</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-13">
       <description translate="no">
         <p>First Public Release</p>

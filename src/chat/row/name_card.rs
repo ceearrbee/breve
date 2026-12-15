@@ -6,11 +6,15 @@ use adw::subclass::prelude::*;
 use matrix_sdk::ruma::OwnedUserId;
 use matrix_sdk::Room;
 
+use super::actions::power::{moderation_power, Power};
+use super::sender_menu::set_muted;
 use super::ChatRow;
 use crate::domain::name_card::{buttons, card_lines, Lines};
 use crate::domain::profile_header::pill_name;
+use crate::matrix::power::UserLevel;
+use crate::moderation::Target;
 
-const CARD_CLASS: &str = "name-card";
+pub(super) const CARD_CLASS: &str = "name-card";
 
 impl ChatRow {
     /// A rebind shows another event, so a card of the old sender must close.
@@ -129,15 +133,62 @@ impl ChatRow {
         }
         crate::support::widgets::unparent_when_closed(&popover);
         card.setup_buttons(&popover, &room, &user_id);
+        if !self.is_earlier() {
+            self.offer_mute(&card, &popover, &room, &user_id);
+        }
         card.load(room, user_id);
         popover.popup();
+    }
+}
+
+impl ChatRow {
+    // The button shows once the power read says the user can change this person's level.
+    fn offer_mute(&self, card: &Card, popover: &gtk::Popover, room: &Room, user_id: &OwnedUserId) {
+        let (room, user_id) = (room.clone(), user_id.clone());
+        let known = card.public_name.clone();
+        let popover = popover.downgrade();
+        crate::support::widgets::when_ready(
+            &card.mute,
+            moderation_power(&room),
+            weak!(self as row, move |button: &gtk::Button, power: Power| {
+                let muted = power.and_then(|power| power.mute_of(user_id.as_str()));
+                let Some(muted) = muted.filter(|_| room.state() == matrix_sdk::RoomState::Joined)
+                else {
+                    return;
+                };
+                let (label, to) = mute_choice(muted);
+                button.set_label(&label);
+                button.set_visible(true);
+                button.connect_clicked(weak!(row, move |_| {
+                    if let Some(popover) = popover.upgrade() {
+                        popover.popdown();
+                    }
+                    let target = Target {
+                        user_id: user_id.clone(),
+                        name: known
+                            .borrow()
+                            .clone()
+                            .unwrap_or_else(|| user_id.to_string()),
+                    };
+                    set_muted(&row, room.clone(), &target, to);
+                }));
+            }),
+        );
+    }
+}
+
+fn mute_choice(muted: bool) -> (String, UserLevel) {
+    if muted {
+        (gettextrs::gettext("_Unmute"), UserLevel::Unmute)
+    } else {
+        (gettextrs::gettext("M_ute"), UserLevel::Mute)
     }
 }
 
 // Reads the room profile from the store with no request, and lazy loading can leave the member out.
 // `known` is the name the card showed, which may be the account name if the room has no member
 // event.
-fn mention(room: Room, user_id: OwnedUserId, known: Option<String>) {
+pub(super) fn mention(room: Room, user_id: OwnedUserId, known: Option<String>) {
     glib::spawn_future_local(async move {
         if let Some(name) = known {
             if let Some(app) = crate::application::instance() {
@@ -177,6 +228,7 @@ struct Card {
     message: gtk::Button,
     mention: gtk::Button,
     profile: gtk::Button,
+    mute: gtk::Button,
     // Public name, set once the reads end. It is never a nickname.
     public_name: std::rc::Rc<std::cell::RefCell<Option<String>>>,
 }
@@ -242,6 +294,10 @@ impl Card {
         let message = gtk::Button::with_mnemonic(&gettextrs::gettext("_Message"));
         let mention = gtk::Button::with_mnemonic(&gettextrs::gettext("M_ention"));
         let profile = gtk::Button::with_mnemonic(&gettextrs::gettext("_Full Profile"));
+        let mute = gtk::Button::builder()
+            .use_underline(true)
+            .visible(false)
+            .build();
         let row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         row.set_homogeneous(true);
         row.append(&message);
@@ -254,6 +310,7 @@ impl Card {
         root.set_margin_end(6);
         root.append(&top);
         root.append(&row);
+        root.append(&mute);
         Self {
             root,
             avatar,
@@ -266,6 +323,7 @@ impl Card {
             message,
             mention,
             profile,
+            mute,
             public_name: std::rc::Rc::default(),
         }
     }
@@ -415,6 +473,13 @@ mod tests {
         assert!(!card.is_visible(), "old card closed");
         card.unparent();
         window.destroy();
+    }
+
+    #[test]
+    fn card_mute_follows_state() {
+        use crate::matrix::power::UserLevel;
+        assert_eq!(super::mute_choice(false).1, UserLevel::Mute);
+        assert_eq!(super::mute_choice(true).1, UserLevel::Unmute);
     }
 
     #[test]

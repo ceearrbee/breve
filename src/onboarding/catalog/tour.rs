@@ -98,7 +98,7 @@ fn list_chapters() -> Vec<TourPage> {
             "buddy-list#rail",
             gettextrs::gettext("The icon strip"),
             gettextrs::gettext(
-                "Use the left strip to filter conversations. Your spaces appear below the \
+                "Use the icon strip to filter conversations. Your spaces appear below the \
                  filters. Select a space to show only its rooms.",
             ),
         ),

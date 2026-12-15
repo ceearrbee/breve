@@ -116,16 +116,23 @@ fn member_expander() -> gtk::TreeExpander {
     // A click on the 32 px indent beside a row with no arrow opens the profile.
     let click = gtk::GestureClick::new();
     click.connect_released(|gesture, _, x, y| {
+        let state = gesture.current_event_state();
         let Some(expander) = gesture.widget().and_downcast::<gtk::TreeExpander>() else {
             return;
         };
         if opens_profile(expander.pick(x, y, gtk::PickFlags::DEFAULT).as_ref()) {
             if let Some(row) = expander.child().and_downcast::<MemberRow>() {
-                row.view_profile();
+                row.pressed(state);
             }
         }
     });
     expander.add_controller(click);
+    crate::support::platform::on_context_press(&expander, |expander, _, _| {
+        let expander = expander.downcast_ref::<gtk::TreeExpander>();
+        if let Some(row) = expander.and_then(|it| it.child().and_downcast::<MemberRow>()) {
+            row.open_menu();
+        }
+    });
     expander.set_cursor_from_name(Some("pointer"));
     expander
 }
@@ -140,7 +147,9 @@ pub(super) fn row_factory(view: &MembersView) -> gtk::SignalListItemFactory {
 
     factory.connect_setup(|_, item| {
         let expander = member_expander();
-        expander.set_child(Some(&MemberRow::default()));
+        let row = MemberRow::default();
+        row.set_list_item(list_item(item));
+        expander.set_child(Some(&row));
         list_item(item).set_child(Some(&expander));
     });
     factory.connect_bind(weak!(view, move |_, item| {
@@ -161,6 +170,7 @@ pub(super) fn row_factory(view: &MembersView) -> gtk::SignalListItemFactory {
         } else if let Some(account) = list_row.item().and_downcast::<MemberObject>() {
             row.bind_account(&account, room, &view);
         }
+        view.mark_row(&row);
     }));
     factory.connect_unbind(|_, item| {
         let Some(expander) = list_item(item).child().and_downcast::<gtk::TreeExpander>() else {

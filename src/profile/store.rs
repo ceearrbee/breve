@@ -179,14 +179,16 @@ pub(crate) fn create(roots: &Roots, label: &str, isolated: bool) -> Result<Entry
 /// Profile a start with no `--profile` opens. `None` (the unnamed profile) also covers a missing
 /// file, a bad name and a deleted profile.
 pub(crate) fn default_name(roots: &Roots) -> Option<ProfileName> {
-    let text = std::fs::read_to_string(roots.profiles_dir().join(DEFAULT_FILE)).ok()?;
-    let Ok(Parsed::Named(name)) = ProfileName::parse(text.trim()) else {
-        return None;
-    };
+    let name = default_mark(roots)?;
     list(roots)
         .into_iter()
         .map(|entry| entry.name)
         .find(|listed| *listed == name)
+}
+
+fn default_mark(roots: &Roots) -> Option<ProfileName> {
+    let text = std::fs::read_to_string(roots.profiles_dir().join(DEFAULT_FILE)).ok()?;
+    ProfileName::parse(text.trim()).ok()?.named()
 }
 
 /// `None` restores the unnamed profile as the default.
@@ -319,6 +321,13 @@ impl Deletion {
             moved.push((dir, aside));
         }
         self.retired = moved.into_iter().map(|(_, aside)| aside).collect();
+        // A new profile with this name must not become the default.
+        if default_mark(&self.roots).as_ref() == Some(&self.name) {
+            crate::logging::warn_err(
+                "failed to clear default profile",
+                set_default(&self.roots, None),
+            );
+        }
         Ok(())
     }
 
@@ -455,8 +464,21 @@ mod tests {
         set_default(&roots, Some(&work)).unwrap();
         delete(&roots, &work).unwrap();
         assert_eq!(default_name(&roots), None, "deleted default is unnamed");
+        create(&roots, "Work", false).unwrap();
+        assert_eq!(default_name(&roots), None, "old mark gone");
         std::fs::write(roots.profiles_dir().join(DEFAULT_FILE), b"../x").unwrap();
         assert_eq!(default_name(&roots), None);
+    }
+
+    #[test]
+    fn deleting_other_profile_keeps_default() {
+        let dir = tempfile::tempdir().unwrap();
+        let roots = roots(dir.path());
+        let work = create(&roots, "Work", false).unwrap().name;
+        let home = create(&roots, "Home", false).unwrap().name;
+        set_default(&roots, Some(&work)).unwrap();
+        delete(&roots, &home).unwrap();
+        assert_eq!(default_name(&roots), Some(work));
     }
 
     #[test]

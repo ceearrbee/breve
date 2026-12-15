@@ -15,8 +15,8 @@ if desktop_file_validate.found()
   test('validate-desktop', desktop_file_validate, args: [desktop_file])
 endif
 
-# The desktop entry says DBusActivatable, so the shell starts the application
-# over D-Bus. Without this file that start has nothing to activate.
+# The launcher runs `breve` itself, so a start opens the default profile. Login
+# entries written by 0.2.0 still start Breve over D-Bus and need this file.
 configure_file(
   input: '@0@.service.in'.format(application_id),
   output: '@0@.service'.format(application_id),

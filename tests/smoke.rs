@@ -27,6 +27,17 @@ fn every_file_states_the_same_version() {
     );
 }
 
+// D-Bus activation starts the base app ID, which is always the unnamed profile. The launcher has to
+// run the command to open the default profile (issue 7).
+#[test]
+fn main_launcher_runs_bare_command() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let desktop = std::fs::read_to_string(root.join("data/io.github.ceearrbee.Breve.desktop.in"))
+        .expect("the desktop file");
+    assert!(!desktop.contains("DBusActivatable"));
+    assert_eq!(between(&desktop, "Exec=", "\n"), Some("breve %u"));
+}
+
 #[test]
 fn every_surface_states_same_summary() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));

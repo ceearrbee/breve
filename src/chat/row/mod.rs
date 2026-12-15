@@ -27,6 +27,7 @@ mod notice;
 pub(in crate::chat) mod reactions;
 mod receipt_state;
 mod refresh;
+mod sender_menu;
 mod trust;
 mod upload;
 pub(in crate::chat) mod video;

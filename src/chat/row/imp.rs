@@ -186,6 +186,7 @@ impl ObjectImpl for ChatRow {
         self.setup_media_gestures(&obj);
         self.setup_avatar_click(&obj);
         obj.setup_name_click();
+        obj.setup_sender_menu();
         self.setup_state_click(&obj);
         Self::setup_hover_focus(&obj);
         self.setup_action_buttons(&obj);
@@ -256,11 +257,10 @@ impl ChatRow {
     }
 
     fn setup_touch_tooltips(&self) {
+        // A long press on the name opens its menu.
         let labels = [
             &self.timestamp_label,
             &self.gutter_time,
-            &self.sender_label,
-            &self.gutter_nick,
             &self.account_label,
             &self.edited_label,
         ];

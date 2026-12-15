@@ -9,6 +9,7 @@ use matrix_sdk::Room;
 use crate::models::{build_member_list_sliced, IdentityObject, RoomObject};
 
 mod row;
+mod select;
 mod tree;
 
 // Wait after a burst's first member event before reloading. A steady stream reloads this often.
@@ -35,6 +36,23 @@ mod imp {
         pub knock_banner_holder: TemplateChild<gtk::Box>,
         #[template_child]
         pub members_retry: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub select_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub select_bar: TemplateChild<gtk::Box>,
+        #[template_child]
+        pub select_count: TemplateChild<gtk::Label>,
+        #[template_child]
+        pub select_cancel: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub select_remove: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub select_ban: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub select_mute: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub select_unmute: TemplateChild<gtk::Button>,
+        pub(crate) selection: select::Selection,
         pub(crate) phase: std::cell::Cell<crate::support::list_state::Phase>,
         pub(crate) knock_banner: OnceCell<crate::requests::KnockBanner>,
         pub(crate) store: OnceCell<gio::ListStore>,
@@ -47,7 +65,8 @@ mod imp {
         // An older load that is still running its slices stops.
         pub(crate) load: crate::support::generation::Generation,
         // A new load, or `dispose`, drops it.
-        pub(crate) member_watch: RefCell<Option<matrix_sdk::event_handler::EventHandlerDropGuard>>,
+        pub(crate) member_watch:
+            RefCell<Option<[matrix_sdk::event_handler::EventHandlerDropGuard; 2]>>,
         // A member event arrived while the list was off screen. The next map reads the store.
         pub(crate) stale: std::cell::Cell<bool>,
         pub(crate) shown: std::cell::Cell<crate::matrix::MembersShown>,
@@ -107,22 +126,27 @@ mod imp {
                 .set_factory(Some(&tree::row_factory(&self.obj())));
             tree::bind_member_sections(&self.members_list);
 
-            // The row isn't a button, so Return and Space open the profile like a click.
+            // The row isn't a button, so Return and Space work like a click.
             let keys = gtk::EventControllerKey::new();
             keys.connect_key_pressed(glib::clone!(
                 #[weak(rename_to = list)]
                 self.members_list,
                 #[upgrade_or]
                 glib::Propagation::Proceed,
-                move |_, keyval, _, _| {
-                    if !crate::support::widgets::activates_the_control(keyval) {
+                move |_, keyval, _, state| {
+                    let menu = opens_menu(keyval, state);
+                    if !menu && !crate::support::widgets::activates_the_control(keyval) {
                         return glib::Propagation::Proceed;
                     }
                     let row = list.focus_child().and_then(|child| {
                         crate::support::widgets::descendant::<row::MemberRow>(&child)
                     });
                     if let Some(row) = row {
-                        row.view_profile();
+                        if menu {
+                            row.open_menu();
+                        } else {
+                            row.pressed(state);
+                        }
                         return glib::Propagation::Stop;
                     }
                     glib::Propagation::Proceed
@@ -181,6 +205,7 @@ mod imp {
                 .set(filter_model)
                 .expect("filter model is set once");
             self.obj().update_empty_state();
+            self.obj().setup_selection();
         }
     }
 
@@ -206,6 +231,9 @@ impl MembersView {
         let Some(sdk_room) = room.room() else {
             return;
         };
+        if !self.is_showing_room(sdk_room.room_id()) {
+            self.end_selection();
+        }
         self.imp().room.replace(Some(sdk_room.clone()));
         self.watch_call(room);
         self.watch_members(&sdk_room);
@@ -216,8 +244,8 @@ impl MembersView {
 
     // Reloads on a member event from sync (a join, a new name), and a burst loads once.
     fn watch_members(&self, room: &Room) {
-        let (guard, mut changes) = crate::matrix::watch_member_events(room);
-        self.imp().member_watch.replace(Some(guard));
+        let (guards, mut changes) = crate::matrix::watch_member_events(room);
+        self.imp().member_watch.replace(Some(guards));
         let view = self.downgrade();
         let reload = crate::support::debounce::coalesce(MEMBER_RELOAD_MS, move || {
             let Some(view) = view.upgrade() else {
@@ -332,6 +360,7 @@ impl MembersView {
                 .and_then(|index| crate::matrix::MembersShown::ALL.get(index).copied())
                 .unwrap_or_default();
             if view.imp().shown.replace(picked) != picked {
+                view.end_selection();
                 view.reload();
             }
         }));
@@ -488,11 +517,17 @@ impl MembersView {
         };
         if current() {
             view.set_phase(crate::support::list_state::Phase::Loaded);
+            view.refresh_selection();
             if view.is_mapped() && view.imp().stale.replace(false) {
                 view.refresh_from_store();
             }
         }
     }
+}
+
+fn opens_menu(key: gtk::gdk::Key, state: gtk::gdk::ModifierType) -> bool {
+    let shift = state.contains(gtk::gdk::ModifierType::SHIFT_MASK);
+    key == gtk::gdk::Key::Menu || (key == gtk::gdk::Key::F10 && shift)
 }
 
 // A refusal names the level the room requires and the level the user has.
@@ -730,7 +765,7 @@ mod tests {
                 assert_eq!(user_id, "@alice:example.org");
                 assert_eq!(to, UserLevel::Exact(7));
             }
-            other @ Change::Rules(_) => panic!("a change of a person, not {other:?}"),
+            other => panic!("a change of a person, not {other:?}"),
         }
     }
 

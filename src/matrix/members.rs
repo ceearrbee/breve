@@ -115,22 +115,30 @@ pub(crate) async fn load_stored(
         .collect())
 }
 
-/// Ticks on each synced member event so an open member list re-reads the store, which already
-/// holds the change. Dropping the guard removes the handler.
+/// Ticks on each synced member or power level event so an open member list re-reads the store,
+/// which already holds the change. Dropping the guards removes the handlers.
 pub(crate) fn watch_member_events(
     room: &Room,
 ) -> (
-    matrix_sdk::event_handler::EventHandlerDropGuard,
+    [matrix_sdk::event_handler::EventHandlerDropGuard; 2],
     tokio::sync::mpsc::UnboundedReceiver<()>,
 ) {
     use matrix_sdk::ruma::events::room::member::SyncRoomMemberEvent;
+    use matrix_sdk::ruma::events::room::power_levels::SyncRoomPowerLevelsEvent;
     let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
     let client = room.client();
-    let handle = client.add_room_event_handler(room.room_id(), move |_: SyncRoomMemberEvent| {
+    let levels_tx = tx.clone();
+    let members = client.add_room_event_handler(room.room_id(), move |_: SyncRoomMemberEvent| {
         let _ = tx.send(());
         async {}
     });
-    (client.event_handler_drop_guard(handle), rx)
+    let levels =
+        client.add_room_event_handler(room.room_id(), move |_: SyncRoomPowerLevelsEvent| {
+            let _ = levels_tx.send(());
+            async {}
+        });
+    let guards = [members, levels].map(|handle| client.event_handler_drop_guard(handle));
+    (guards, rx)
 }
 
 /// Name and ID of each joined member for `@` completion. This is lighter than [`load`].

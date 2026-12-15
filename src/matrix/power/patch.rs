@@ -1,7 +1,7 @@
 //! Edits the `m.room.power_levels` content as JSON. Keys the change doesn't name keep their value
 //! and form, and a key this build doesn't know goes back to the homeserver unchanged.
 
-use matrix_sdk::ruma::OwnedUserId;
+use matrix_sdk::ruma::{OwnedUserId, UserId};
 use serde_json::{Map, Value};
 
 use super::{Resolved, Rule};
@@ -75,13 +75,10 @@ pub(super) fn apply(content: &mut Map<String, Value>, change: &Resolved, creator
                 set_rule(content, rule, *level);
             }
         }
-        Resolved::Person { user_id, level } => {
-            let default = users_default(content);
-            let users = object(content, "users");
-            if *level == default {
-                users.remove(user_id.as_str());
-            } else {
-                users.insert(user_id.to_string(), Value::from(*level));
+        Resolved::Person { user_id, level } => set_level(content, user_id, *level),
+        Resolved::People(people) => {
+            for (user_id, level) in people {
+                set_level(content, user_id, *level);
             }
         }
     }
@@ -89,6 +86,16 @@ pub(super) fn apply(content: &mut Map<String, Value>, change: &Resolved, creator
         for creator in creators {
             users.remove(creator.as_str());
         }
+    }
+}
+
+fn set_level(content: &mut Map<String, Value>, user_id: &UserId, level: i64) {
+    let default = users_default(content);
+    let users = object(content, "users");
+    if level == default {
+        users.remove(user_id.as_str());
+    } else {
+        users.insert(user_id.to_string(), Value::from(level));
     }
 }
 

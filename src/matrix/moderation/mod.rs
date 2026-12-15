@@ -1,11 +1,13 @@
 //! Kicks, bans and unbans a member, and redacts their messages on a kick or ban.
 //! It tries the homeserver purge ([`purge`]) first and then redacts the local event cache.
 
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use matrix_sdk::ruma::{OwnedUserId, UserId};
 use matrix_sdk::Room;
 
 use super::archive::read_redactable;
-use super::bulk::{paced_outcomes, Pacing, Retry, PACING};
+use super::bulk::{paced_outcomes, stopped, Pacing, Retry, PACING};
 use super::members::{ban, kick, unban, MembersError};
 
 mod purge;
@@ -73,6 +75,59 @@ pub(crate) async fn apply(room: &Room, request: &Request) -> Result<Report, Memb
         Action::Delete => return Ok(redact_recent(room, &request.user_id, reason).await),
     }
     Ok(Report::default())
+}
+
+/// [`apply`] for each request in turn, with one result per request. It ends when the session does
+/// or when `stop` is set, and the requests it didn't send have no result.
+pub(crate) async fn apply_many(
+    room: &Room,
+    requests: &[Request],
+    pacing: Pacing,
+    stop: &AtomicBool,
+) -> Vec<Result<Report, MembersError>> {
+    let session = crate::matrix::current_session_generation();
+    let mut results = Vec::with_capacity(requests.len());
+    for request in requests {
+        if stop.load(Ordering::Relaxed) || !crate::matrix::session_is(session) {
+            break;
+        }
+        let result = apply_paced(room, request, pacing, stop).await;
+        let held_back = matches!(&result, Err(MembersError::Sdk(error))
+            if super::media_limiter::rate_limit(error).is_some());
+        // The homeserver didn't act on this person, so a stop leaves them with no result too.
+        if held_back && stop.load(Ordering::Relaxed) {
+            break;
+        }
+        results.push(result);
+    }
+    results
+}
+
+// Retries only a rate limit, which changed nothing. After a timeout the kick may have worked, and
+// a second one would report a false refusal. A set `stop` ends the wait with the rate limit.
+pub(crate) async fn apply_paced(
+    room: &Room,
+    request: &Request,
+    pacing: Pacing,
+    stop: &AtomicBool,
+) -> Result<Report, MembersError> {
+    let mut attempt = 1;
+    loop {
+        let error = match apply(room, request).await {
+            Err(MembersError::Sdk(error)) if attempt < pacing.tries => error,
+            done => return done,
+        };
+        let Some(limit) = super::media_limiter::rate_limit(&error) else {
+            return Err(error.into());
+        };
+        let wait = tokio::time::sleep(pacing.wait(attempt, limit.retry_after));
+        tokio::select! {
+            biased;
+            () = stopped(stop) => return Err(error.into()),
+            () = wait => {}
+        }
+        attempt += 1;
+    }
 }
 
 // Newest cached messages first, up to `REDACT_CAP`. Each edit is its own event, so a message

@@ -80,6 +80,12 @@ fn notice_signal(id: u32, signal_id: u32, pressed: bool) -> NoticeSignal {
 // the action listener.
 type RoomsById = Arc<Mutex<HashMap<u32, OwnedRoomId>>>;
 
+// `default` is a click on the body. Without it GNOME Shell starts the launcher, which can open
+// another profile.
+fn notice_actions(button: &str) -> [&str; 4] {
+    ["default", button, "download", button]
+}
+
 /// Posts a roomless notification (new version, verification request) on its own connection;
 /// [`Portal`] needs a session. Its button sends once over `clicked`, which drops on a press, the
 /// notice ending, a dropped receiver or [`NOTICE_WAIT`].
@@ -98,7 +104,7 @@ pub(crate) async fn show_update(
         "desktop-entry",
         Value::from(crate::profile::desktop_entry()),
     );
-    let actions = ["download", button.as_str()];
+    let actions = notice_actions(&button);
     let id = proxy
         .notify(
             "Breve",
@@ -638,6 +644,12 @@ mod tests {
             0
         );
         assert_eq!(lines[&room].len(), 1);
+    }
+
+    #[test]
+    fn notice_body_acts_as_button() {
+        let actions = notice_actions("Show");
+        assert_eq!(actions[..], ["default", "Show", "download", "Show"]);
     }
 
     #[test]

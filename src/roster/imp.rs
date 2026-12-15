@@ -35,6 +35,10 @@ pub struct RosterView {
     #[template_child]
     pub header_start_controls: TemplateChild<gtk::WindowControls>,
     #[template_child]
+    pub header_end_controls: TemplateChild<gtk::WindowControls>,
+    #[template_child]
+    pub columns: TemplateChild<gtk::Box>,
+    #[template_child]
     pub header_menu_slot: TemplateChild<adw::Bin>,
     pub day_clock: std::cell::Cell<bool>,
     #[template_child]

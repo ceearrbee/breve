@@ -220,12 +220,7 @@ pub(crate) fn start(
 ) -> Result<StartOptions, SelectError> {
     let request = select::choose(args, env)?;
     let roots = store::Roots::live();
-    let chosen = match request.profile {
-        None => store::default_name(&roots),
-        Some(Parsed::Default) => None,
-        Some(Parsed::Named(name)) => Some(name),
-    };
-    let profile = match chosen {
+    let profile = match named_by(request.profile, &roots) {
         None => Profile::default(),
         Some(name) => store::open(&roots, name, request.create, request.isolated)?,
     };
@@ -236,6 +231,15 @@ pub(crate) fn start(
     Ok(StartOptions {
         picker: request.picker,
     })
+}
+
+// The profile a request names, or the starred one. `None` is the unnamed profile.
+fn named_by(asked: Option<Parsed>, roots: &store::Roots) -> Option<ProfileName> {
+    match asked {
+        None => store::default_name(roots),
+        Some(Parsed::Default) => None,
+        Some(Parsed::Named(name)) => Some(name),
+    }
 }
 
 #[cfg(test)]
@@ -260,6 +264,36 @@ mod tests {
         assert_eq!(profile.display_name(), "Breve");
         assert_eq!(keyring::tag_of(&profile, keyring::Scope::Own), None);
         assert_eq!(keyring::tag_of(&profile, keyring::Scope::Shared), None);
+    }
+
+    #[test]
+    fn bare_start_opens_chosen_default() {
+        let dir = tempfile::tempdir().unwrap();
+        let roots = store::Roots {
+            data: dir.path().join("data"),
+            cache: dir.path().join("cache"),
+            config: dir.path().join("config"),
+        };
+        let work = store::create(&roots, "Work", false).unwrap().name;
+        let home = store::create(&roots, "Home", false).unwrap().name;
+        let pick = |list: &[&str]| {
+            let args: Vec<std::ffi::OsString> = std::iter::once("breve")
+                .chain(list.iter().copied())
+                .map(Into::into)
+                .collect();
+            named_by(select::choose(&args, None).unwrap().profile, &roots)
+        };
+        assert_eq!(pick(&[]), None, "no star is Main");
+        store::set_default(&roots, Some(&work)).unwrap();
+        assert_eq!(pick(&[]), Some(work.clone()));
+        assert_eq!(pick(&["matrix:u/a:example.org"]), Some(work));
+        assert_eq!(pick(&["--profile", "default"]), None);
+        assert_eq!(pick(&["--profile", "home"]), Some(home));
+        assert_eq!(
+            pick(&["--gapplication-service"]),
+            None,
+            "the bus ID is Main's"
+        );
     }
 
     #[test]

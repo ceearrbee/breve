@@ -110,13 +110,15 @@ thread_local! {
     static TRIGGER: RefCell<Option<Box<dyn Fn()>>> = const { RefCell::new(None) };
 }
 
-// Per-device keys that never sync: fonts, screen size, window mode, power state and the close
-// action. `roster-fold` and `roster-width` hold the divider position, which varies by screen.
-const DEVICE_KEYS: [&str; 8] = [
+// Per-device keys that never sync: fonts, screen size, window mode, the sides of the buddy list,
+// power state and the close action. `roster-fold` and `roster-width` hold the divider position, which varies by screen.
+const DEVICE_KEYS: [&str; 10] = [
     "font-family",
     "emoji-font",
     "roster-width",
     "roster-fold",
+    "roster-on-right",
+    "icon-strip-on-right",
     "single-window",
     "auto-scale-to-window",
     "performance-mode",
@@ -600,6 +602,8 @@ mod tests {
             ("font-family", "'Cantarell'", Some(1)),
             ("roster-width", "300", Some(1)),
             ("roster-fold", "'rail'", Some(1)),
+            ("roster-on-right", "true", Some(1)),
+            ("icon-strip-on-right", "true", Some(1)),
         ]);
         assert_eq!(synced_keys(all), entries(&[("skin", "'aero'", Some(1))]));
     }

@@ -5,6 +5,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Changelog
 
+## 0.2.1 (2026-12-15)
+
+Default profile at start, the list on either side, group moderation
+
+- The launcher and Open at login open your default profile
+- The buddy list and its icon column can each go on the right
+- Select several members to remove, ban, mute or unmute them
+- Right-click a name or picture in a conversation to mute, remove or ban
+
 ## 0.2.0 (2026-12-13)
 
 First Public Release

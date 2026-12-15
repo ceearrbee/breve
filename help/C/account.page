@@ -81,11 +81,12 @@
     create and launch profiles using letters, digits, and <em>_</em>.</p>
 
     <p>The profile you had before making any others is called <gui>Main</gui>.
-    <cmd>breve</cmd> with no profile named opens the default profile, which is
-    <gui>Main</gui> until you choose another: select the star on a profile's
-    row in <gui>Profiles…</gui>. The main Breve launcher and
-    <cmd>breve --profile default</cmd> always open <gui>Main</gui>. Each other
-    profile has a launcher of its own.</p>
+    The main Breve launcher, and <cmd>breve</cmd> with no profile named, open
+    the default profile. That is <gui>Main</gui> until you choose another:
+    select the star on a profile's row in <gui>Profiles…</gui>.
+    <gui>Open at login</gui> also opens the default profile, and the switch is
+    the same in every profile. <cmd>breve --profile default</cmd> always opens
+    <gui>Main</gui>. Each other profile has a launcher of its own.</p>
   </section>
 
   <section id="profile-links">

@@ -107,9 +107,7 @@ BINARY="$STAGE/usr/bin/breve"
 if $BAKE; then
     "$SOURCE_ROOT/build-aux/gif-keys-check.sh" "$BINARY"
 fi
-# An AppImage installs no D-Bus service; a menu entry that says
-# DBusActivatable would start nothing. Launch it by Exec instead.
-sed -i '/^DBusActivatable=/d' "$STAGE/usr/share/applications/${APP_ID}.desktop"
+# An AppImage installs no D-Bus service.
 rm -rf "$STAGE/usr/share/dbus-1"
 
 # 2. What quick-sharun deploys. It takes each program and library in the list, plus the libraries

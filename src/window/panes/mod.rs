@@ -189,6 +189,10 @@ impl Layout {
         geometry::top_right(&self.root).unwrap_or(self.active)
     }
 
+    pub(crate) fn top_left(&self) -> PaneId {
+        geometry::top_left(&self.root).unwrap_or(self.active)
+    }
+
     pub(crate) fn ratios(&self) -> Vec<f64> {
         let mut out = Vec::new();
         collect_ratios(&self.root, &mut out);

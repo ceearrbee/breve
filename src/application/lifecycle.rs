@@ -91,9 +91,7 @@ impl MatrixClientApplication {
             let guard = self.hold();
             self.imp().background_guard.replace(Some(guard));
         }
-        crate::shell::background::request(crate::settings::OPEN_AT_LOGIN.get(), || {
-            crate::settings::OPEN_AT_LOGIN.set(false);
-        });
+        crate::shell::background::renew();
         self.announce_background();
     }
 

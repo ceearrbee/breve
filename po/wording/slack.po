@@ -250,6 +250,9 @@ msgstr "Show channel events"
 msgid "The direct message couldn't be opened"
 msgstr "The DM couldn't be opened"
 
+msgid "_Remove from Room…"
+msgstr "_Remove from Channel…"
+
 msgid "Scheduled messages aren't available in encrypted rooms because the homeserver would store them unencrypted"
 msgstr "Scheduled messages aren't available in encrypted channels because the provider would store them unencrypted"
 
@@ -991,11 +994,17 @@ msgstr "{room} isn't a channel ID or a channel address. Write it like #bots:exam
 msgid "No ban list configured. Set one up in Room Settings › Access and Moderation."
 msgstr "No ban list configured. Set one up in Channel Settings › Access and Moderation."
 
+msgid "They can't join the room again."
+msgstr "They can't join the channel again."
+
 msgid "Remove from Room"
 msgstr "Remove from Channel"
 
 msgid "{name} can't join the room again."
 msgstr "{name} can't join the channel again."
+
+msgid "They can read the room but can't send messages."
+msgstr "They can read the channel but can't send messages."
 
 msgid "Removed {name} from the room."
 msgstr "Removed {name} from the channel."
@@ -1011,6 +1020,17 @@ msgstr "The provider rejected {count} of them."
 
 msgid "Breve can't remove {name} from the room."
 msgstr "Breve can't remove {name} from the channel."
+
+msgid "Removed {count} person from the room."
+msgid_plural "Removed {count} people from the room."
+msgstr[0] "Removed {count} person from the channel."
+msgstr[1] "Removed {count} people from the channel."
+
+msgid "The homeserver deleted their messages."
+msgstr "The provider deleted their messages."
+
+msgid "The homeserver accepted the request to delete their messages."
+msgstr "The provider accepted the request to delete their messages."
 
 msgid "An admin has 100 and a moderator has 50. A new member has the room's default level."
 msgstr "An admin has 100 and a moderator has 50. A new member has the channel's default level."
@@ -1056,6 +1076,9 @@ msgstr "{name} can ask to join the channel again."
 
 msgid "{name} can join the room again if the room's rules allow it."
 msgstr "{name} can join the channel again if the channel's rules allow it."
+
+msgid "They need an invite to join the room again."
+msgstr "They need an invite to join the channel again."
 
 msgid "Report Room"
 msgstr "Report Channel"
@@ -1270,8 +1293,8 @@ msgstr "Review people asking to join this channel. Select Invite to accept or De
 msgid "Each row is a direct message or a room. Bold names and counts mark unread messages, while quiet chats fade back. Sort by recent activity or by name."
 msgstr "Each row is a DM or a channel. Bold names and counts mark unread messages, while quiet chats fade back. Sort by recent activity or by name."
 
-msgid "Use the left strip to filter conversations. Your spaces appear below the filters. Select a space to show only its rooms."
-msgstr "Use the left strip to filter conversations. Your workspaces appear below the filters. Select a workspace to show only its channels."
+msgid "Use the icon strip to filter conversations. Your spaces appear below the filters. Select a space to show only its rooms."
+msgstr "Use the icon strip to filter conversations. Your workspaces appear below the filters. Select a workspace to show only its channels."
 
 msgid "Use the plus button at the top of the list to message someone, create a room or space, or join by address."
 msgstr "Use the plus button at the top of the list to message someone, create a channel or workspace, or join by address."

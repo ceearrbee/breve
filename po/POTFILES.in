@@ -87,6 +87,7 @@ src/chat/row/imp.rs
 src/chat/row/menu.rs
 src/chat/row/mod.rs
 src/chat/row/name_card.rs
+src/chat/row/sender_menu.rs
 src/chat/row/reactions.rs
 src/chat/row/refresh.rs
 src/chat/row/upload.rs
@@ -236,6 +237,7 @@ src/members.blp
 src/members/mod.rs
 src/members/row.rs
 src/members/row/menu.rs
+src/members/select.rs
 src/models/room.rs
 src/models/room_preview.rs
 src/models/timeline/item.rs

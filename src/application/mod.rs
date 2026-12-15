@@ -292,7 +292,10 @@ mod imp {
             app.setup_open_new_room();
             app.setup_reconnect_action();
             app.setup_show_around_action(&window);
-            app.watch_settings_once();
+            // Replaces a login entry of 0.2.0, which opens Main, or one with an old program path.
+            if app.watch_settings_once() && crate::settings::open_at_login() {
+                crate::shell::background::renew();
+            }
             match (step, live) {
                 (super::Activation::Reattach, Some(client)) => {
                     app.reattach(&window, &client);

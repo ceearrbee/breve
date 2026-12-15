@@ -37,6 +37,14 @@ impl Rejoin {
         }
         .replace("{name}", name)
     }
+
+    /// Wording for several users.
+    pub(crate) fn words_for_group(self) -> String {
+        match self {
+            Self::Invite => gettextrs::gettext("They need an invite to join the room again."),
+            _ => self.words(&gettextrs::gettext("They")),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -55,6 +63,18 @@ mod tests {
         assert_eq!(Rejoin::of(Some(&knock_space)), Rejoin::Ask);
         assert_eq!(Rejoin::of(Some(&space)), Rejoin::Space);
         assert_eq!(Rejoin::of(None), Rejoin::Unknown);
+    }
+
+    #[test]
+    fn group_words_agree_in_number() {
+        assert_eq!(
+            Rejoin::Invite.words_for_group(),
+            "They need an invite to join the room again."
+        );
+        assert_eq!(
+            Rejoin::Open.words_for_group(),
+            "They can join the room again."
+        );
     }
 
     #[test]

@@ -10,7 +10,6 @@ Terminal=false
 Type=Application
 StartupNotify=true
 StartupWMClass=io.github.ceearrbee.Breve
-DBusActivatable=true
 X-GNOME-UsesNotifications=true
 MimeType=x-scheme-handler/matrix;
 Actions=new-profile;

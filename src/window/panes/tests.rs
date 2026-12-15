@@ -277,6 +277,19 @@ fn top_right_pane_is_corner() {
 }
 
 #[test]
+fn top_left_pane_is_corner() {
+    let mut row = Layout::single(Vec::new());
+    let first = row.active();
+    row.split(first, Direction::Row);
+    assert_eq!(row.top_left(), first);
+    assert_ne!(row.top_right(), first);
+    let mut stacked = Layout::single(Vec::new());
+    let top = stacked.active();
+    stacked.split(top, Direction::Column);
+    assert_eq!(stacked.top_left(), top);
+}
+
+#[test]
 fn split_record_round_trips() {
     let mut layout = Layout::single(ids(&["!a", "!b"]));
     assert_eq!(layout.split_record(), None, "empty record, one pane");

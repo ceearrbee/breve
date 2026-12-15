@@ -1,5 +1,7 @@
 //! Wording for power level changes: question, risks, refusals and result.
 
+use matrix_sdk::ruma::OwnedUserId;
+
 use crate::matrix::power::{Change, Refusal, Risk, Role, UserLevel};
 
 pub(crate) fn question(change: &Change, risks: &[Risk], name: &str) -> String {
@@ -13,6 +15,7 @@ pub(crate) fn question(change: &Change, risks: &[Risk], name: &str) -> String {
         Change::Person { .. } => {
             gettextrs::gettext("Change {name}'s Power Level?").replace("{name}", name)
         }
+        Change::People { .. } => gettextrs::gettext("Change These Power Levels?"),
         Change::Rules(_) => gettextrs::gettext("Change Room Permissions?"),
     }
 }
@@ -27,6 +30,10 @@ pub(crate) fn risk(risk: Risk, name: &str) -> String {
         Risk::LosesControl => gettextrs::gettext("After this, you can't change permissions."),
         Risk::MatchesYou => gettextrs::gettext(
             "{name} gets the same power level as you. You can't lower it again.",
+        )
+        .replace("{name}", name),
+        Risk::LosesRole => gettextrs::gettext(
+            "{name} loses their role. Unmute doesn't give it back.",
         )
         .replace("{name}", name),
         Risk::EveryoneModerates => gettextrs::gettext(
@@ -87,6 +94,25 @@ pub(crate) fn failure(change: &Change, name: &str) -> String {
         Change::Person { .. } => {
             gettextrs::gettext("Couldn't change {name}'s power level.").replace("{name}", name)
         }
+        Change::People {
+            user_ids,
+            to: UserLevel::Mute,
+        } => counted(
+            &gettextrs::ngettext(
+                "Couldn't mute {count} person.",
+                "Couldn't mute {count} people.",
+                number(user_ids),
+            ),
+            user_ids,
+        ),
+        Change::People { user_ids, .. } => counted(
+            &gettextrs::ngettext(
+                "Couldn't unmute {count} person.",
+                "Couldn't unmute {count} people.",
+                number(user_ids),
+            ),
+            user_ids,
+        ),
         Change::Rules(_) => gettextrs::gettext("Couldn't change room permissions."),
     }
 }
@@ -94,6 +120,25 @@ pub(crate) fn failure(change: &Change, name: &str) -> String {
 pub(crate) fn success(change: &Change, role: Role, name: &str) -> String {
     match change {
         Change::Rules(_) => gettextrs::gettext("Room permissions updated."),
+        Change::People {
+            user_ids,
+            to: UserLevel::Mute,
+        } => counted(
+            &gettextrs::ngettext(
+                "Muted {count} person.",
+                "Muted {count} people.",
+                number(user_ids),
+            ),
+            user_ids,
+        ),
+        Change::People { user_ids, .. } => counted(
+            &gettextrs::ngettext(
+                "{count} person can send messages again.",
+                "{count} people can send messages again.",
+                number(user_ids),
+            ),
+            user_ids,
+        ),
         Change::Person {
             to: UserLevel::Mute,
             ..
@@ -106,6 +151,14 @@ pub(crate) fn success(change: &Change, role: Role, name: &str) -> String {
             .replace("{name}", name)
             .replace("{role}", &crate::domain::roles::label(role)),
     }
+}
+
+fn number(people: &[OwnedUserId]) -> u32 {
+    u32::try_from(people.len()).unwrap_or(u32::MAX)
+}
+
+fn counted(words: &str, people: &[OwnedUserId]) -> String {
+    words.replace("{count}", &people.len().to_string())
 }
 
 #[cfg(test)]
@@ -151,6 +204,25 @@ mod tests {
     }
 
     #[test]
+    fn group_change_states_count() {
+        let people = |to| Change::People {
+            user_ids: vec![
+                owned_user_id!("@alice:example.org"),
+                owned_user_id!("@bob:example.org"),
+            ],
+            to,
+        };
+        let (mute, unmute) = (people(UserLevel::Mute), people(UserLevel::Unmute));
+        assert_eq!(success(&mute, Role::Member, ""), "Muted 2 people.");
+        assert_eq!(
+            success(&unmute, Role::Member, ""),
+            "2 people can send messages again."
+        );
+        assert_eq!(failure(&mute, ""), "Couldn't mute 2 people.");
+        assert_eq!(failure(&unmute, ""), "Couldn't unmute 2 people.");
+    }
+
+    #[test]
     fn rule_change_speaks_of_room() {
         let change = Change::Rules(Vec::new());
         assert_eq!(question(&change, &[], "Ana"), "Change Room Permissions?");
@@ -175,6 +247,7 @@ mod tests {
             Risk::LowersYou { from: 1, to: 0 },
             Risk::LosesControl,
             Risk::MatchesYou,
+            Risk::LosesRole,
             Risk::EveryoneModerates,
             Risk::DefaultIsSilent,
             Risk::WeakensBot,

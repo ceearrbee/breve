@@ -206,6 +206,8 @@ pub(crate) const HOME_SORT_KEYS: &[&str] = &[HOME_SORT_WAITING.name];
 
 pub(crate) const CHAT_NAVIGATION_KEYS: &[&str] = &[CHAT_NAVIGATION];
 
+pub(crate) const SIDE_KEYS: &[&str] = &[ROSTER_ON_RIGHT.name, ICON_STRIP_ON_RIGHT.name];
+
 pub(crate) const TAB_FILTER_KEYS: &[&str] = &[TAB_FILTER.name];
 
 pub(crate) const TAB_ROOM_AVATARS_KEYS: &[&str] = &[TAB_ROOM_AVATARS.name];

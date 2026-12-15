@@ -186,7 +186,7 @@ impl Job {
 fn role_after(committed: &Committed) -> Role {
     match &committed.resolved {
         power::Resolved::Person { level, .. } => Role::of(&committed.after, *level),
-        power::Resolved::Rules(_) => Role::Member,
+        power::Resolved::People(_) | power::Resolved::Rules(_) => Role::Member,
     }
 }
 

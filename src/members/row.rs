@@ -21,6 +21,8 @@ mod imp {
     #[template(resource = "/io/github/ceearrbee/Breve/member_row.ui")]
     pub struct MemberRow {
         #[template_child]
+        pub check: TemplateChild<gtk::CheckButton>,
+        #[template_child]
         pub avatar: TemplateChild<adw::Avatar>,
         #[template_child]
         pub name_label: TemplateChild<gtk::Label>,
@@ -38,6 +40,7 @@ mod imp {
         pub count_label: TemplateChild<gtk::Label>,
         #[template_child]
         pub menu_button: TemplateChild<gtk::MenuButton>,
+        pub list_item: glib::WeakRef<gtk::ListItem>,
         pub bindings: RefCell<Vec<glib::Binding>>,
         pub member: RefCell<Option<MemberObject>>,
         pub room: RefCell<Option<Room>>,
@@ -65,12 +68,13 @@ mod imp {
             self.parent_constructed();
             self.avatar
                 .set_size(crate::appearance::metrics().avatar_member);
-            // A click on the row opens the profile. The ⋮ button takes its own press.
+            // The ⋮ button takes its own press.
             let click = gtk::GestureClick::new();
-            click.connect_released(weak!(self as row, move |_, _, _, _| row
+            click.connect_released(weak!(self as row, move |click, _, _, _| row
                 .obj()
-                .view_profile()));
+                .pressed(click.current_event_state())));
             self.obj().add_controller(click);
+
             self.obj().set_cursor_from_name(Some("pointer"));
             super::menu::install_actions(&self.obj());
         }
@@ -268,6 +272,7 @@ impl MemberRow {
                 .as_ref()
                 .is_some_and(|room| room.own_user_id().as_str() != member.user_id()),
             bot: powers && self.bot_is_on(),
+            selectable: powers && super::select::selectable(member),
         };
         self.mark_power(member.power_level());
         self.mark_muted(facts.muted);
@@ -326,6 +331,59 @@ impl MemberRow {
             crate::identity::store::unlink(&user_id);
         }
         crate::identity::store::set_kept_apart(&user_id, apart);
+    }
+
+    pub(super) fn set_list_item(&self, item: &gtk::ListItem) {
+        self.imp().list_item.set(Some(item));
+    }
+
+    pub(super) fn open_menu(&self) {
+        self.imp().menu_button.popup();
+    }
+
+    fn list_row(&self) -> Option<gtk::TreeListRow> {
+        self.parent()
+            .and_downcast::<gtk::TreeExpander>()?
+            .list_row()
+    }
+
+    /// `None` for a grouped person.
+    pub(super) fn account(&self) -> Option<MemberObject> {
+        super::select::account_of(&self.list_row()?.item()?)
+    }
+
+    pub(super) fn show_check(&self, visible: bool, active: bool) {
+        self.imp().check.set_visible(visible);
+        self.imp().check.set_active(active);
+        // The list item has the keyboard focus, so a screen reader reads the pick from it.
+        if let Some(item) = self.imp().list_item.upgrade() {
+            let words = (visible && active).then(|| gettextrs::gettext("Selected"));
+            item.set_accessible_description(&words.unwrap_or_default());
+        }
+    }
+
+    fn view(&self) -> Option<MembersView> {
+        self.ancestor(MembersView::static_type())
+            .and_downcast::<MembersView>()
+    }
+
+    /// A click, or Return or Space. It opens the profile, or picks the person in a selection.
+    pub(super) fn pressed(&self, state: gtk::gdk::ModifierType) {
+        let account = self.account();
+        let took = self
+            .view()
+            .is_some_and(|view| view.row_pressed(account.as_ref(), state));
+        if !took {
+            self.view_profile();
+        } else if let Some(group) = self.list_row().filter(gtk::TreeListRow::is_expandable) {
+            group.set_expanded(!group.is_expanded());
+        }
+    }
+
+    fn select(&self) {
+        if let (Some(view), Some(account)) = (self.view(), self.account()) {
+            view.start_selection(Some(&account));
+        }
     }
 
     pub(crate) fn view_profile(&self) {
@@ -596,6 +654,22 @@ fn rebuild_on_open(button: &gtk::MenuButton, build: impl Fn() -> gtk::gio::Menu 
 // Shows only where no section heading names the role.
 fn is_showing_role(role: &str, sections: bool) -> bool {
     !role.is_empty() && !sections
+}
+
+#[cfg(test)]
+impl MemberRow {
+    pub(super) fn check(&self) -> gtk::CheckButton {
+        self.imp().check.get()
+    }
+
+    pub(super) fn item_description(&self) -> glib::GString {
+        let item = self.imp().list_item.upgrade().expect("a list item");
+        item.accessible_description()
+    }
+
+    pub(super) fn menu_is_open(&self) -> bool {
+        self.imp().menu_button.is_active()
+    }
 }
 
 #[cfg(test)]

@@ -49,6 +49,7 @@ Manual: buddy-list
 
 - Favorites, direct messages, rooms and spaces, with unread counts
 - A buddy list that shrinks to the pictures of the conversations
+- The buddy list on either side of the window, and its icon column on either side of the list
 - Three dots on a conversation where someone is typing
 - Home shows what's waiting for you: requests, people and rooms
 - Recent Mentions, grouped by day, with new ones marked
@@ -82,6 +83,7 @@ Manual: encryption
 Manual: moderation
 
 - Remove, ban and mute, with a reason, and a notice when you're removed
+- Select several members to remove, ban, mute or unmute together
 - Manage a space: people to review across its rooms, as a table or a grid
 - Power levels, with a guard so someone can always change them
 - Moderation bots and ban lists

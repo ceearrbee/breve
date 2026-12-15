@@ -41,6 +41,8 @@ pub(crate) enum Risk {
     LosesControl,
     /// The target gets the user's level, which the user can't take back.
     MatchesYou,
+    /// A mute takes the target's role, and an unmute gives only the default level.
+    LosesRole,
     /// Members at the default level can remove people or messages.
     EveryoneModerates,
     DefaultIsSilent,
@@ -89,6 +91,21 @@ pub(crate) fn assess(facts: &Facts<'_>, change: &Resolved) -> Result<Vec<Risk>, 
     match change {
         Resolved::Person { user_id, level } => {
             risks.extend(check_user(facts, user_id, *level, own)?);
+            // A group mute asks its own question, which names everyone with a role.
+            let was = flatten(before.for_user(user_id));
+            if was > i64::from(before.users_default)
+                && super::mute::is_muted(before, *level)
+                && user_id != facts.own
+            {
+                risks.push(Risk::LosesRole);
+            }
+        }
+        Resolved::People(people) => {
+            for (user_id, level) in people {
+                risks.extend(check_user(facts, user_id, *level, own)?);
+            }
+            // `MatchesYou` is the only risk of one person, and one warning covers everyone.
+            risks.dedup();
         }
         Resolved::Rules(rules) => check_rules(facts.content, rules, own)?,
     }
@@ -107,9 +124,10 @@ pub(crate) fn assess(facts: &Facts<'_>, change: &Resolved) -> Result<Vec<Risk>, 
         Risk::LowersYou { .. } => 0,
         Risk::LosesControl => 1,
         Risk::MatchesYou => 2,
-        Risk::EveryoneModerates => 3,
-        Risk::DefaultIsSilent => 4,
-        Risk::WeakensBot => 5,
+        Risk::LosesRole => 3,
+        Risk::EveryoneModerates => 4,
+        Risk::DefaultIsSilent => 5,
+        Risk::WeakensBot => 6,
     });
     Ok(risks)
 }
@@ -173,6 +191,7 @@ fn in_range(level: i64) -> Result<(), Refusal> {
 pub(super) fn resolved_in_range(resolved: &Resolved) -> Result<(), Refusal> {
     match resolved {
         Resolved::Person { level, .. } => in_range(*level),
+        Resolved::People(people) => people.iter().try_for_each(|(_, level)| in_range(*level)),
         Resolved::Rules(rules) => rules.iter().try_for_each(|(_, level)| in_range(*level)),
     }
 }

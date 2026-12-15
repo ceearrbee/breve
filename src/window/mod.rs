@@ -151,6 +151,7 @@ mod imp {
             self.obj().sync_primary_menu();
             self.obj().route_switch_keys();
             self.obj().offer_the_icon_dock();
+            self.obj().follow_sides();
             self.obj().setup_update_menu();
             // The chip sits in the bar over the whole session and shows with a collapsed buddy list
             // too.
@@ -181,6 +182,7 @@ mod dock;
 mod home_page;
 pub(crate) mod panes;
 mod requests_menu;
+mod sides;
 mod slow_start;
 mod space_page;
 mod split;

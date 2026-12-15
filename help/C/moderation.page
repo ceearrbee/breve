@@ -25,6 +25,29 @@
     could return based on the room's join rule (public, invite-only, or
     knock-to-join, which also applies to <gui>Unban</gui>). Press the action
     button directly since <key>Enter</key> won't submit a kick or ban.</p>
+
+    <p>In the conversation, right-click or long-press a person's name or picture
+    for the same actions.</p>
+  </section>
+
+  <section id="several">
+    <title>Moderating several people at once</title>
+    <p>Choose <gui>Select People</gui> above the member list, then click each
+    person. You can also hold <key>Ctrl</key> and click to start selecting, or
+    hold <key>Shift</key> and click to select everyone in between. Press
+    <key>Esc</key> or <gui>Cancel</gui> to stop.</p>
+
+    <p><gui>Remove</gui>, <gui>Ban</gui>, <gui>Mute</gui> and <gui>Unmute</gui>
+    each show how many of the selected people you have the power to change. Breve
+    lists them before it removes, bans or mutes anyone. If the homeserver refuses
+    someone, that person stays selected.</p>
+
+    <p>While Breve removes or bans people, <gui>Cancel</gui> changes to
+    <gui>Stop</gui>. <gui>Stop</gui> or <key>Esc</key> ends the action after the
+    current person, and everyone Breve didn't reach stays selected.</p>
+
+    <p>A person with several accounts can't be selected as one. Open the row and
+    select each account.</p>
   </section>
 
   <section id="power">
@@ -53,7 +76,8 @@
     or read receipts).</p>
 
     <p>Toggle <gui>Mute</gui> on their profile's <gui>Moderation</gui> page,
-    right-click them in the member list, choose <gui>Moderate</gui> then
+    right-click them in the member list or their name in the conversation, click
+    their name and choose <gui>Mute</gui>, choose <gui>Moderate</gui> then
     <gui>Mute Sender</gui> on a message, or type <cmd>/mute</cmd>. Use
     <gui>Unmute</gui> or <cmd>/unmute</cmd> to restore their ability to speak.</p>
   </section>

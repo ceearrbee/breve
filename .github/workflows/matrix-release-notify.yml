@@ -1,11 +1,22 @@
 # SPDX-FileCopyrightText: 2026 ceearrbee <hello@breve.im>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+# Tells the Matrix room about a release. It runs when a person publishes a draft. GitHub starts no
+# workflow for a release that release.yml publishes with its own token, so release.yml runs this one.
+
 name: Notify Matrix on Release
 
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag of a published release, such as v0.2.1
+        required: true
+
+permissions:
+  contents: read
 
 jobs:
   notify:
@@ -17,11 +28,12 @@ jobs:
           ROOM_ID: ${{ secrets.MATRIX_ROOM_ID }}
           ACCESS_TOKEN: ${{ secrets.MATRIX_ACCESS_TOKEN }}
           REPO_NAME: ${{ github.repository }}
-          TAG_NAME: ${{ github.event.release.tag_name }}
-          RELEASE_NAME: ${{ github.event.release.name }}
-          RELEASE_URL: ${{ github.event.release.html_url }}
-          RELEASE_BODY: ${{ github.event.release.body }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
+          RELEASE="$(gh release view "$TAG_NAME" --json name,url,body)"
+          export RELEASE
           ENCODED_ROOM_ID=$(python3 -c "import urllib.parse, os; print(urllib.parse.quote(os.environ['ROOM_ID']))")
           TXN_ID=$(date +%s%N)
 
@@ -30,9 +42,10 @@ jobs:
 
           repo = os.environ["REPO_NAME"]
           tag = os.environ["TAG_NAME"]
-          name = os.environ["RELEASE_NAME"] or tag
-          url = os.environ["RELEASE_URL"]
-          body = os.environ["RELEASE_BODY"].strip()
+          release = json.loads(os.environ["RELEASE"])
+          name = release["name"] or tag
+          url = release["url"]
+          body = release["body"].strip()
 
           plain = f"New release for {repo}: {name} ({tag})\n{url}"
           if body:

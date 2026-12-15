@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Build the Flatpak and the AppImage of a tag for x86_64 and aarch64, sign and attest them,
-# publish the GitHub release with a signed Flatpak repository, then deploy breve.im.
+# publish the GitHub release with a signed Flatpak repository, deploy breve.im and tell the
+# Matrix room.
 # Runs only by hand: gh workflow run release.yml -f tag=v0.2.0 [-f draft=false]
 # The `release` environment holds BREVE_SIGN_SUBKEY (a signing subkey of site/breve.asc, armored,
 # with no passphrase), KLIPY_API_KEY and GIPHY_API_KEY.
@@ -234,3 +235,9 @@ jobs:
       - name: Deploy breve.im
         if: ${{ !inputs.draft }}
         run: gh workflow run pages.yml --ref main
+
+      - name: Tell the Matrix room
+        if: ${{ !inputs.draft }}
+        env:
+          TAG: ${{ inputs.tag }}
+        run: gh workflow run matrix-release-notify.yml --ref main -f tag="$TAG"

@@ -4,7 +4,7 @@
 using Gtk 4.0;
 using Adw 1;
 
-// The buddy list: a vertical spaces icon strip on the left, then the main column: signed-in
+// The buddy list: a vertical spaces icon strip at one side, then the main column: signed-in
 // identity, a recovery banner, find/sort, and the scrollable Invites / Direct Messages / Rooms
 // sections. The dense messenger styling comes from the base sheet, `src/style/`.
 //
@@ -42,7 +42,7 @@ menu compose_menu {
 }
 
 template $RosterView: Adw.Bin {
-  Gtk.Box {
+  Gtk.Box columns {
     orientation: horizontal;
     spacing: 0;
 
@@ -475,6 +475,12 @@ template $RosterView: Adw.Bin {
             Adw.Bin header_menu_slot {
               visible: false;
               valign: center;
+            }
+
+            // Window buttons at the end, while the buddy list is on the right.
+            Gtk.WindowControls header_end_controls {
+              side: end;
+              visible: false;
             }
           }
 

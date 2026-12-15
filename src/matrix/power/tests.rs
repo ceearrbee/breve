@@ -57,7 +57,7 @@ fn person(user: &str, level: i64) -> Resolved {
 fn level_of(change: &Change, held: &RoomPowerLevels) -> i64 {
     match resolve(change, held) {
         Resolved::Person { level, .. } => level,
-        Resolved::Rules(_) => panic!("a person change"),
+        Resolved::People(_) | Resolved::Rules(_) => panic!("a person change"),
     }
 }
 
@@ -204,6 +204,24 @@ fn own_level_promotion_asks() {
     assert_eq!(
         check(&before, &after, &person("@alice:example.org", 100)),
         Ok(vec![Risk::MatchesYou])
+    );
+}
+
+#[test]
+fn muting_moderator_asks() {
+    let levels = |alice: i64| {
+        room(json!({"users_default": 0, "users": {ME: 100, "@alice:example.org": alice}}))
+    };
+    let mute = person("@alice:example.org", -1);
+    assert_eq!(
+        check(&levels(50), &levels(-1), &mute),
+        Ok(vec![Risk::LosesRole])
+    );
+    assert_eq!(check(&levels(0), &levels(-1), &mute), Ok(vec![]));
+    assert_eq!(
+        check(&levels(50), &levels(0), &person("@alice:example.org", 0)),
+        Ok(vec![]),
+        "a chosen role asks nothing"
     );
 }
 

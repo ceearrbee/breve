@@ -34,6 +34,21 @@ template $MembersView: Adw.Bin {
       styles ["flat", "invite-people"]
     }
 
+    // Hidden where the user can't remove, ban or mute anyone (see members/select.rs).
+    Gtk.Button select_button {
+      visible: false;
+      margin-start: 6;
+      margin-end: 6;
+
+      child: Adw.ButtonContent {
+        icon-name: "object-select-symbolic";
+        label: _("Select People");
+        halign: center;
+      };
+
+      styles ["flat"]
+    }
+
     Gtk.SearchEntry search_entry {
       placeholder-text: _("Search members");
       margin-start: 6;
@@ -110,6 +125,45 @@ template $MembersView: Adw.Bin {
           icon-name: "edit-find-symbolic";
           title: _("No members match your search");
         };
+      }
+    }
+
+    Gtk.Box select_bar {
+      visible: false;
+      orientation: vertical;
+      spacing: 6;
+      margin-start: 6;
+      margin-end: 6;
+      margin-top: 6;
+      margin-bottom: 6;
+
+      Gtk.Box {
+        Gtk.Label select_count {
+          hexpand: true;
+          xalign: 0;
+          styles ["heading"]
+        }
+
+        Gtk.Button select_cancel {
+          label: _("Cancel");
+        }
+      }
+
+      Adw.WrapBox {
+        child-spacing: 6;
+        line-spacing: 6;
+
+        Gtk.Button select_remove {
+          styles ["destructive-action"]
+        }
+
+        Gtk.Button select_ban {
+          styles ["destructive-action"]
+        }
+
+        Gtk.Button select_mute {}
+
+        Gtk.Button select_unmute {}
       }
     }
   }

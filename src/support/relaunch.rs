@@ -40,11 +40,7 @@ pub(crate) fn after_exit(profile: &Profile) {
     if !COMMITTED.load(Ordering::SeqCst) {
         return;
     }
-    let install = Install::detect().map(|install| match install {
-        Install::Native(path) => Install::Native(program_path(path)),
-        other => other,
-    });
-    let Some(command) = install.and_then(|install| command(install, profile)) else {
+    let Some(command) = Install::detect().and_then(|install| command(install, profile)) else {
         tracing::warn!("Breve can't restart itself: no program path");
         return;
     };
@@ -57,18 +53,6 @@ pub(crate) fn after_exit(profile: &Profile) {
         .spawn();
     if let Err(error) = spawned {
         tracing::warn!(%error, "Breve didn't restart");
-    }
-}
-
-// Linux appends " (deleted)" to the running program's path after an upgrade in place.
-// Strip that suffix.
-fn program_path(path: std::path::PathBuf) -> std::path::PathBuf {
-    match path
-        .to_str()
-        .and_then(|text| text.strip_suffix(" (deleted)"))
-    {
-        Some(kept) => kept.into(),
-        None => path,
     }
 }
 
@@ -148,18 +132,6 @@ mod tests {
                 "--profile",
                 "work"
             ]
-        );
-    }
-
-    #[test]
-    fn upgrade_restarts_from_new_file() {
-        assert_eq!(
-            program_path("/opt/breve/breve (deleted)".into()),
-            std::path::PathBuf::from("/opt/breve/breve")
-        );
-        assert_eq!(
-            program_path("/opt/breve/breve".into()),
-            std::path::PathBuf::from("/opt/breve/breve")
         );
     }
 

@@ -296,13 +296,17 @@ impl RosterView {
     }
 
     /// Makes the header the top of the sidebar, with `menu` at its end and the window
-    /// buttons at its start. `None` restores both.
-    pub(crate) fn set_header_bar(&self, menu: Option<&gtk::MenuButton>) {
+    /// buttons on the side at the edge of the window. `None` restores both.
+    pub(crate) fn set_header_bar(&self, menu: Option<&gtk::MenuButton>, at_end: bool) {
         let imp = self.imp();
         imp.header_menu_slot.set_child(menu);
         imp.header_menu_slot.set_visible(menu.is_some());
-        imp.header_start_controls
-            .set_visible(menu.is_some() && !imp.header_start_controls.is_empty());
+        for (controls, here) in [
+            (&imp.header_start_controls, !at_end),
+            (&imp.header_end_controls, at_end),
+        ] {
+            controls.set_visible(here && menu.is_some() && !controls.is_empty());
+        }
     }
 
     pub(super) fn watch_header_room(&self) {

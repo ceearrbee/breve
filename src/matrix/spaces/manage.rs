@@ -150,9 +150,12 @@ pub(crate) async fn ban_in_rooms(
             undeleted: 0,
         };
     };
+    let session = crate::matrix::current_session_generation();
     let mut outcome = BanOutcome::default();
+    let go_on = std::sync::atomic::AtomicBool::new(false);
     for id in rooms {
-        let room = crate::matrix::room_by_id(client, id);
+        let room =
+            crate::matrix::room_by_id(client, id).filter(|_| crate::matrix::session_is(session));
         let Some(room) = room else {
             outcome.refused.push(id.clone());
             continue;
@@ -163,7 +166,8 @@ pub(crate) async fn ban_in_rooms(
             reason: reason.clone(),
             redact,
         };
-        match crate::matrix::moderation::apply(&room, &request).await {
+        let pacing = crate::matrix::bulk::PACING;
+        match crate::matrix::moderation::apply_paced(&room, &request, pacing, &go_on).await {
             Ok(report) => outcome.undeleted += report.failed,
             Err(error) => {
                 tracing::warn!(%error, "ban from Ban in All Rooms refused");
@@ -197,6 +201,39 @@ mod tests {
         let outcome = super::ban_in_rooms(&client, "@bob:localhost", &rooms, None, false).await;
         assert_eq!(outcome.refused, rooms);
         assert_eq!(outcome.undeleted, 0);
+    }
+
+    #[matrix_sdk_test::async_test]
+    async fn test_rate_limited_ban_retries() {
+        use wiremock::{matchers, Mock, ResponseTemplate};
+        let server = MatrixMockServer::new().await;
+        let client = server
+            .client_builder()
+            .on_builder(|builder| {
+                builder.request_config(matrix_sdk::config::RequestConfig::new().retry_limit(1))
+            })
+            .build()
+            .await;
+        crate::matrix::set_session_active(true);
+        server
+            .sync_joined_room(&client, room_id!("!r:localhost"))
+            .await;
+        let ban = || Mock::given(matchers::method("POST")).and(matchers::path_regex("/ban$"));
+        ban()
+            .respond_with(ResponseTemplate::new(429).set_body_json(serde_json::json!({
+                "errcode": "M_LIMIT_EXCEEDED", "error": "Slow down", "retry_after_ms": 1
+            })))
+            .up_to_n_times(1)
+            .mount(server.server())
+            .await;
+        ban()
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({})))
+            .expect(1)
+            .mount(server.server())
+            .await;
+        let rooms = ["!r:localhost".to_owned()];
+        let outcome = super::ban_in_rooms(&client, "@bob:localhost", &rooms, None, false).await;
+        assert!(outcome.refused.is_empty(), "{:?}", outcome.refused);
     }
 
     #[matrix_sdk_test::async_test]

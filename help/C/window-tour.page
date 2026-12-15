@@ -12,7 +12,7 @@
   <title>A tour of the window</title>
 
   <p>Breve is laid out like a classic desktop messenger: your people and rooms
-  sit in a list on the left, while each conversation opens in its own tab or
+  sit in a list at the side, while each conversation opens in its own tab or
   window. Here is how the pieces fit together.</p>
 
   <p>The first time you sign in, a welcome setup opens over the window (see
@@ -94,7 +94,7 @@
       </item>
       <item>
         <title>The icon column</title>
-        <p>The narrow strip on the far left that filters the list and holds your
+        <p>The narrow strip beside the list that filters it and holds your
         spaces. See <link xref="buddy-list#rail"/>.</p>
       </item>
       <item>

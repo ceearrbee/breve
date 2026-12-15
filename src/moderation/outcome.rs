@@ -49,7 +49,7 @@ fn redacted_count(redacted: usize) -> String {
     gettextrs::ngettext(
         "Deleted {count} message on this device.",
         "Deleted {count} messages on this device.",
-        u32::try_from(redacted).unwrap_or(u32::MAX),
+        number(redacted),
     )
     .replace("{count}", &redacted.to_string())
 }
@@ -62,6 +62,69 @@ pub(crate) fn failure(action: Action, name: &str) -> String {
         Action::Delete => gettextrs::gettext("Breve can't delete the messages from {name}."),
     }
     .replace("{name}", name)
+}
+
+pub(crate) fn people_count(count: usize) -> String {
+    gettextrs::ngettext("{count} person", "{count} people", number(count))
+        .replace("{count}", &count.to_string())
+}
+
+fn number(count: usize) -> u32 {
+    u32::try_from(count).unwrap_or(u32::MAX)
+}
+
+pub(crate) fn group_success(action: Action, reports: &[Report]) -> String {
+    let count = reports.len();
+    let head = match action {
+        Action::Ban => gettextrs::ngettext(
+            "Banned {count} person.",
+            "Banned {count} people.",
+            number(count),
+        ),
+        _ => gettextrs::ngettext(
+            "Removed {count} person from the room.",
+            "Removed {count} people from the room.",
+            number(count),
+        ),
+    };
+    let mut parts = vec![head.replace("{count}", &count.to_string())];
+    let all = |takes: &[FlagOutcome]| reports.iter().all(|report| takes.contains(&report.flag));
+    if all(&[FlagOutcome::Applied]) {
+        parts.push(gettextrs::gettext("The homeserver deleted their messages."));
+    } else if all(&[FlagOutcome::Applied, FlagOutcome::Carried]) {
+        parts.push(gettextrs::gettext(
+            "The homeserver accepted the request to delete their messages.",
+        ));
+    }
+    let redacted = reports.iter().map(|report| report.redacted).sum();
+    let failed: usize = reports.iter().map(|report| report.failed).sum();
+    if redacted > 0 || failed > 0 {
+        parts.push(redacted_count(redacted));
+    }
+    if failed > 0 {
+        parts.push(
+            gettextrs::gettext("The homeserver rejected {count} of them.")
+                .replace("{count}", &failed.to_string()),
+        );
+    }
+    parts.join(" ")
+}
+
+pub(crate) fn group_failure(action: Action, failed: usize, asked: usize) -> String {
+    match action {
+        Action::Ban => gettextrs::ngettext(
+            "Breve can't ban this person.",
+            "Breve can't ban {failed} of {count} people.",
+            number(asked),
+        ),
+        _ => gettextrs::ngettext(
+            "Breve can't remove this person.",
+            "Breve can't remove {failed} of {count} people.",
+            number(asked),
+        ),
+    }
+    .replace("{failed}", &failed.to_string())
+    .replace("{count}", &asked.to_string())
 }
 
 /// Surfaces with no toasts already show the change and report nothing.
@@ -214,6 +277,45 @@ mod tests {
         );
         assert_eq!(success(Action::Ban, "Ana", report(0, 0)), "Banned Ana.");
         assert_eq!(success(Action::Unban, "Ana", report(0, 0)), "Unbanned Ana.");
+    }
+
+    #[test]
+    fn group_outcome_adds_up_deletions() {
+        assert_eq!(
+            group_success(Action::Ban, &[report(0, 0)]),
+            "Banned 1 person."
+        );
+        assert_eq!(
+            group_success(Action::Kick, &[report(2, 0), report(1, 1), report(0, 0)]),
+            "Removed 3 people from the room. Deleted 3 messages on this device. \
+             The homeserver rejected 1 of them."
+        );
+        let flagged = |flag| Report {
+            flag,
+            ..report(0, 0)
+        };
+        let (gone, asked) = (flagged(FlagOutcome::Applied), flagged(FlagOutcome::Carried));
+        assert_eq!(
+            group_success(Action::Ban, &[gone, gone]),
+            "Banned 2 people. The homeserver deleted their messages."
+        );
+        assert_eq!(
+            group_success(Action::Ban, &[gone, asked]),
+            "Banned 2 people. The homeserver accepted the request to delete their messages."
+        );
+        assert_eq!(
+            group_success(Action::Ban, &[gone, flagged(FlagOutcome::Unsupported)]),
+            "Banned 2 people.",
+            "the homeserver didn't do it for everyone"
+        );
+        assert_eq!(
+            group_failure(Action::Ban, 1, 3),
+            "Breve can't ban 1 of 3 people."
+        );
+        assert_eq!(
+            group_failure(Action::Ban, 1, 1),
+            "Breve can't ban this person."
+        );
     }
 
     #[test]

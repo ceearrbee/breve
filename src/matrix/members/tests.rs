@@ -53,6 +53,20 @@ async fn test_synced_join_reaches_member_watcher() {
         .expect("member");
     assert_eq!(member.display_name(), Some("Carol"));
 
+    while changes.try_recv().is_ok() {}
+    let levels = serde_json::from_value::<RoomPowerLevelsEventContent>(
+        serde_json::json!({"users": {"@carol:localhost": -1}}),
+    )
+    .expect("power levels");
+    let muted = f.event(levels).sender(carol).state_key("");
+    server
+        .sync_room(
+            &client,
+            JoinedRoomBuilder::new(room_id).add_timeline_event(muted),
+        )
+        .await;
+    assert!(changes.try_recv().is_ok(), "mute reached watcher");
+
     drop(guard);
     server
         .sync_room(

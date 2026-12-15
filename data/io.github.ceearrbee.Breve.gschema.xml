@@ -450,8 +450,8 @@
       <default>false</default>
       <summary>Open at login</summary>
       <description>
-        Whether Breve starts in the background when the user logs in, so
-        notifications arrive from the start. The Background portal writes the
+        Whether the default profile opens when the user logs in. The setting of
+        Main counts for every profile. The Background portal writes the
         autostart entry.
       </description>
     </key>
@@ -1059,6 +1059,22 @@
       <default>true</default>
       <summary>Reorder and pin spaces</summary>
       <description>Drag the spaces on the rail to reorder them, pin favorites and mute the rest.</description>
+    </key>
+    <key name="roster-on-right" type="b">
+      <default>false</default>
+      <summary>Buddy list on the right</summary>
+      <description>
+        When true, the buddy list is on the right of a docked conversation. In
+        a right-to-left language it is on the left.
+      </description>
+    </key>
+    <key name="icon-strip-on-right" type="b">
+      <default>false</default>
+      <summary>Icon column on the right of the buddy list</summary>
+      <description>
+        When true, the icon column is on the right side of the buddy list. In a
+        right-to-left language it is on the left side.
+      </description>
     </key>
     <key name="tab-room-pictures" type="b">
       <default>true</default>

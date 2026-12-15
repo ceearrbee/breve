@@ -25,8 +25,7 @@ type Open = (WalkId, glib::WeakRef<gtk::Widget>, Steps);
 
 fn offer_position(id: WalkId) -> gtk::PositionType {
     match id {
-        // The sidebar is on the left of its window, and the icon strip is on the left of the main
-        // window.
+        // GTK flips the card where the sidebar or the icon strip is on the right.
         WalkId::RoomSettings | WalkId::Settings | WalkId::Requests | WalkId::Home => {
             gtk::PositionType::Right
         }

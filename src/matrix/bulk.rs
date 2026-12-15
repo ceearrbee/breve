@@ -45,7 +45,7 @@ impl Retry {
 
 impl Pacing {
     // Wait after attempt `attempt` (counted from 1) failed.
-    fn wait(self, attempt: u32, asked: Option<Duration>) -> Duration {
+    pub(super) fn wait(self, attempt: u32, asked: Option<Duration>) -> Duration {
         asked
             .unwrap_or_else(|| {
                 self.base
@@ -124,7 +124,7 @@ where
     }
 }
 
-async fn stopped(stop: &AtomicBool) {
+pub(super) async fn stopped(stop: &AtomicBool) {
     while !stop.load(Ordering::Relaxed) {
         tokio::time::sleep(Duration::from_millis(200)).await;
     }

@@ -171,6 +171,10 @@ impl IdentityObject {
             .cloned()
     }
 
+    pub(crate) fn accounts(&self) -> Vec<MemberObject> {
+        self.imp().accounts.borrow().clone()
+    }
+
     pub(crate) fn mark_room_call(&self, in_call: &std::collections::HashSet<String>) {
         for account in self.imp().accounts.borrow().iter() {
             account.mark_room_call(in_call.contains(&account.user_id()));

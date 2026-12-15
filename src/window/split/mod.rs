@@ -69,8 +69,15 @@ impl MatrixClientWindow {
             .collect()
     }
 
-    pub(super) fn top_right_pane(&self) -> Option<PaneId> {
-        Some(self.panes()?.layout.borrow().top_right())
+    /// The pane in the window's corner, which has the title buttons.
+    pub(super) fn corner_pane(&self, at_start: bool) -> Option<PaneId> {
+        let panes = self.panes()?;
+        let layout = panes.layout.borrow();
+        Some(if at_start {
+            layout.top_left()
+        } else {
+            layout.top_right()
+        })
     }
 
     pub(crate) fn pane_count(&self) -> usize {

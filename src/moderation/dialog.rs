@@ -2,7 +2,7 @@
 
 use adw::prelude::*;
 
-use super::Action;
+use super::{Action, Target};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Choice {
@@ -27,6 +27,68 @@ pub(crate) fn confirm(
     done: impl Fn(Choice) + 'static,
 ) -> Confirm {
     let form = crate::support::dialog::Form::new(&action.heading(), name, &action.verb());
+    let body = action.body(name, rejoin);
+    let redact = gettextrs::gettext("Also delete this person's messages");
+    let redact = (allow_redact && action.can_redact_with()).then_some(redact);
+    present_form(parent, action, form, &body, reason, redact, None, done)
+}
+
+/// Kick or ban of several people. The form lists everyone it acts on.
+pub(crate) fn confirm_group(
+    parent: &impl IsA<gtk::Widget>,
+    action: Action,
+    people: &[Target],
+    rejoin: super::Rejoin,
+    allow_redact: bool,
+    done: impl Fn(Choice) + 'static,
+) -> Confirm {
+    let verb = gettextrs::gettext("{action} ({count})")
+        .replace("{action}", &action.verb())
+        .replace("{count}", &people.len().to_string());
+    let form = crate::support::dialog::Form::new(
+        &action.heading(),
+        &super::outcome::people_count(people.len()),
+        &verb,
+    );
+    let body = if action == Action::Ban {
+        gettextrs::gettext("They can't join the room again.")
+    } else {
+        rejoin.words_for_group()
+    };
+    let redact = allow_redact.then(|| gettextrs::gettext("Also delete their messages"));
+    present_form(parent, action, form, &body, "", redact, Some(people), done)
+}
+
+/// The people that one action is for, with the user ID of each: two people can share a name.
+pub(crate) fn people_list(people: &[Target]) -> gtk::ScrolledWindow {
+    let list = crate::support::widgets::boxed_list();
+    for person in people {
+        let row = adw::ActionRow::builder()
+            .use_markup(false)
+            .title(&person.name)
+            .subtitle(person.user_id.as_str())
+            .build();
+        list.append(&row);
+    }
+    gtk::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .propagate_natural_height(true)
+        .max_content_height(240)
+        .child(&list)
+        .build()
+}
+
+#[expect(clippy::too_many_arguments, reason = "the parts of one form")]
+fn present_form(
+    parent: &impl IsA<gtk::Widget>,
+    action: Action,
+    form: crate::support::dialog::Form,
+    body: &str,
+    reason: &str,
+    redact: Option<String>,
+    people: Option<&[Target]>,
+    done: impl Fn(Choice) + 'static,
+) -> Confirm {
     form.action.set_sensitive(true);
     if action.appearance() == adw::ResponseAppearance::Destructive {
         form.set_destructive();
@@ -39,16 +101,21 @@ pub(crate) fn confirm(
         .activates_default(form.enter_runs())
         .build();
     let redact = adw::SwitchRow::builder()
-        .title(gettextrs::gettext("Also delete this person's messages"))
-        .visible(allow_redact && action.can_redact_with())
+        .visible(redact.is_some())
+        .title(redact.unwrap_or_default())
         .build();
     let group = adw::PreferencesGroup::builder()
-        .description(glib::markup_escape_text(&action.body(name, rejoin)))
+        .description(glib::markup_escape_text(body))
         .build();
     group.add(&reason);
     group.add(&redact);
     let page = adw::PreferencesPage::new();
     page.add(&group);
+    if let Some(people) = people {
+        let group = adw::PreferencesGroup::new();
+        group.add(&people_list(people));
+        page.add(&group);
+    }
     form.set_body(&page);
 
     let confirm = Confirm {
@@ -132,6 +199,55 @@ mod tests {
         confirm(&window, Action::Ban, "Ana", Rejoin::Open, "", true, |_| {});
         pump();
         assert!(window.visible_dialog().is_some(), "dialog shown");
+    }
+
+    fn people(count: usize) -> Vec<Target> {
+        (0..count)
+            .map(|n| Target {
+                user_id: matrix_sdk::ruma::OwnedUserId::try_from(format!("@u{n}:example.org"))
+                    .expect("a user id"),
+                name: "<b>Ana</b>".to_owned(),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn group_form_lists_everyone() {
+        skip_without_gtk!();
+        let window = window();
+        let choice: Rc<RefCell<Option<Choice>>> = Rc::default();
+        let seen = choice.clone();
+        let form = confirm_group(
+            &window,
+            Action::Ban,
+            &people(3),
+            Rejoin::Open,
+            true,
+            move |choice| {
+                seen.replace(Some(choice));
+            },
+        );
+        pump();
+        assert_eq!(form.form.title.subtitle(), "3 people");
+        assert_eq!(form.form.action.label().as_deref(), Some("Ban (3)"));
+        assert!(form.redact.is_visible() && !form.redact.is_active());
+        assert!(!form.form.enter_runs(), "Enter bans nobody");
+        form.form.action.emit_clicked();
+        assert_eq!(*choice.borrow(), Some(Choice::default()));
+
+        let list = people_list(&people(3));
+        let rows =
+            crate::support::widgets::descendant::<gtk::ListBox>(list.upcast_ref()).expect("a list");
+        for n in 0..3 {
+            let row = rows.row_at_index(n).and_downcast::<adw::ActionRow>();
+            let row = row.expect("a person");
+            assert_eq!(row.title(), "<b>Ana</b>");
+            assert_eq!(
+                row.subtitle().as_deref(),
+                Some(&*format!("@u{n}:example.org"))
+            );
+        }
+        assert!(rows.row_at_index(3).is_none());
     }
 
     #[test]

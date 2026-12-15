@@ -51,7 +51,7 @@ pub(super) struct HeaderView {
     room: Option<Room>,
     known: Rc<RefCell<Known>>,
     // The member event handler drops with this value, which the window holds.
-    watch: RefCell<Option<matrix_sdk::event_handler::EventHandlerDropGuard>>,
+    watch: RefCell<Option<[matrix_sdk::event_handler::EventHandlerDropGuard; 2]>>,
     me: std::rc::Weak<Self>,
 }
 
@@ -156,8 +156,8 @@ impl HeaderView {
         let Some(room) = self.room.clone() else {
             return;
         };
-        let (guard, mut ticks) = crate::matrix::watch_member_events(&room);
-        self.watch.replace(Some(guard));
+        let (guards, mut ticks) = crate::matrix::watch_member_events(&room);
+        self.watch.replace(Some(guards));
         let weak = Rc::downgrade(self);
         glib::spawn_future_local(async move {
             while ticks.recv().await.is_some() {

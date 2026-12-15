@@ -52,7 +52,8 @@
       </item>
       <item>
         <title><gui>Open at login</gui></title>
-        <p>Launches Breve in the background when you sign in to your desktop.</p>
+        <p>Opens Breve when you sign in to your desktop. With several profiles, the
+        default one opens.</p>
       </item>
       <item>
         <title><gui>Keyboard shortcuts</gui></title>
@@ -195,6 +196,16 @@
       <item>
         <title><gui>Edit Spaces</gui></title>
         <p>Drag spaces on the icon rail, pin favorites, and mute others.</p>
+      </item>
+      <item>
+        <title><gui>Buddy list on the right</gui></title>
+        <p>Put the buddy list on the right side of the conversation. The Classic
+        layout has no such switch, because the list has its own window.</p>
+      </item>
+      <item>
+        <title><gui>Icon column on the right of the list</gui></title>
+        <p>Put the icon column on the right side of the buddy list. You can use
+        this with the list on either side.</p>
       </item>
       <item>
         <title><gui>Show names only in narrow windows</gui></title>

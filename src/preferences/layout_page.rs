@@ -58,6 +58,8 @@ impl super::imp::Preferences {
         for (row, key) in self.layout_switches() {
             connect_key_row(row, key);
         }
+        connect_key_row(&self.roster_on_right_row, settings::ROSTER_ON_RIGHT);
+        connect_key_row(&self.icon_strip_on_right_row, settings::ICON_STRIP_ON_RIGHT);
         connect_key_row(&self.reopen_rooms_row, settings::REOPEN_ROOMS);
         connect_key_row(&self.tab_avatars_row, settings::TAB_ROOM_AVATARS);
         self.show_rows_of_layout();
@@ -107,6 +109,8 @@ impl super::imp::Preferences {
         );
         self.tabs_group.set_visible(shown.tabs);
         self.tab_grouping_row.set_visible(shown.windows);
+        // The list has a window of its own there.
+        self.roster_on_right_row.set_visible(!shown.windows);
         // Keep the row visible so a user who looks for it sees why it's off.
         self.land_on_home_row.set_sensitive(shown.home);
         self.land_on_home_row

@@ -1,5 +1,5 @@
-use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::{AtomicBool, AtomicUsize};
 use std::sync::{Arc, Mutex};
 
 use matrix_sdk::config::RequestConfig;
@@ -15,8 +15,10 @@ use wiremock::{Mock, Request as Received, ResponseTemplate};
 
 use crate::matrix::archive::{read as read_archive, read_redactable};
 
-use super::{apply, Action, FlagOutcome, Report, Request, REDACT_CAP};
+use super::{apply, apply_many, Action, FlagOutcome, Pacing, Report, Request, REDACT_CAP};
 
+// Never set.
+static GO_ON: AtomicBool = AtomicBool::new(false);
 const BO: &str = "@bob:localhost";
 const ALICE: &str = "@alice:localhost";
 
@@ -540,4 +542,174 @@ async fn test_own_kick_rotates_room_key() {
     let sessions = sent_sessions(&server).await;
     assert_eq!(sessions.len(), 2, "two encrypted sends: {sessions:?}");
     assert_ne!(sessions[0], sessions[1], "kick kept room key");
+}
+
+const FAST: Pacing = Pacing {
+    tries: 3,
+    base: std::time::Duration::from_millis(1),
+    most: std::time::Duration::from_millis(5),
+};
+
+fn kicks(users: &[&str]) -> Vec<Request> {
+    users
+        .iter()
+        .map(|user| Request {
+            action: Action::Kick,
+            user_id: matrix_sdk::ruma::OwnedUserId::try_from(*user).expect("a user id"),
+            reason: None,
+            redact: false,
+        })
+        .collect()
+}
+
+// A homeserver whose answer to each kick comes from `answer`, given the user and the attempt.
+async fn kick_server(
+    server: &MatrixMockServer,
+    answer: impl Fn(&str, usize) -> ResponseTemplate + Send + Sync + 'static,
+) -> Arc<Mutex<Vec<String>>> {
+    let seen = Arc::new(Mutex::new(Vec::<String>::new()));
+    let log = seen.clone();
+    Mock::given(method("POST"))
+        .and(path_regex(r"/rooms/.*/kick"))
+        .respond_with(move |request: &Received| {
+            let body: serde_json::Value =
+                serde_json::from_slice(&request.body).expect("a JSON body");
+            let user = body["user_id"].as_str().expect("a user").to_owned();
+            let mut log = log.lock().expect("the lock");
+            log.push(user.clone());
+            answer(&user, log.iter().filter(|seen| **seen == user).count())
+        })
+        .mount(server.server())
+        .await;
+    seen
+}
+
+async fn one_try_room(server: &MatrixMockServer) -> Room {
+    let client = server
+        .client_builder()
+        .on_builder(|builder| builder.request_config(RequestConfig::new().retry_limit(1)))
+        .build()
+        .await;
+    crate::matrix::set_session_active(true);
+    server
+        .sync_joined_room(&client, room_id!("!mod:localhost"))
+        .await
+}
+
+#[async_test]
+async fn test_refusal_skips_only_that_person() {
+    let server = MatrixMockServer::new().await;
+    let room = one_try_room(&server).await;
+    let seen = kick_server(&server, |user, _| {
+        if user == BO {
+            ResponseTemplate::new(403)
+                .set_body_json(json!({"errcode": "M_FORBIDDEN", "error": "No"}))
+        } else {
+            ResponseTemplate::new(200).set_body_json(json!({}))
+        }
+    })
+    .await;
+
+    let results = apply_many(
+        &room,
+        &kicks(&[ALICE, BO, "@carol:localhost"]),
+        FAST,
+        &GO_ON,
+    )
+    .await;
+
+    let worked: Vec<bool> = results.iter().map(Result::is_ok).collect();
+    assert_eq!(worked, [true, false, true]);
+    assert_eq!(
+        *seen.lock().expect("the lock"),
+        [ALICE, BO, "@carol:localhost"]
+    );
+}
+
+#[async_test]
+async fn test_rate_limit_retries_one_person() {
+    let server = MatrixMockServer::new().await;
+    let room = one_try_room(&server).await;
+    let seen = kick_server(&server, |user, attempt| {
+        if user == BO && attempt == 1 {
+            ResponseTemplate::new(429).set_body_json(json!({
+                "errcode": "M_LIMIT_EXCEEDED", "error": "Slow down", "retry_after_ms": 1
+            }))
+        } else {
+            ResponseTemplate::new(200).set_body_json(json!({}))
+        }
+    })
+    .await;
+
+    let results = apply_many(&room, &kicks(&[ALICE, BO]), FAST, &GO_ON).await;
+
+    assert!(results.iter().all(Result::is_ok), "{results:?}");
+    assert_eq!(*seen.lock().expect("the lock"), [ALICE, BO, BO]);
+}
+
+// A kick behind a failed gateway may have worked.
+#[async_test]
+async fn test_lost_answer_sends_one_kick() {
+    let server = MatrixMockServer::new().await;
+    let room = one_try_room(&server).await;
+    let seen = kick_server(&server, |_, _| ResponseTemplate::new(504)).await;
+
+    let results = apply_many(&room, &kicks(&[BO]), FAST, &GO_ON).await;
+
+    assert!(results[0].is_err());
+    assert_eq!(*seen.lock().expect("the lock"), [BO]);
+}
+
+#[async_test]
+async fn test_sign_out_stops_group() {
+    let server = MatrixMockServer::new().await;
+    let room = one_try_room(&server).await;
+    let seen = kick_server(&server, |_, _| {
+        crate::matrix::retire_session_generation();
+        ResponseTemplate::new(200).set_body_json(json!({}))
+    })
+    .await;
+
+    let results = apply_many(&room, &kicks(&[ALICE, BO]), FAST, &GO_ON).await;
+
+    assert_eq!(results.len(), 1, "second kick not sent");
+    assert_eq!(*seen.lock().expect("the lock"), [ALICE]);
+}
+
+#[async_test]
+async fn test_stop_ends_group_after_person() {
+    static STOP: AtomicBool = AtomicBool::new(false);
+    let server = MatrixMockServer::new().await;
+    let room = one_try_room(&server).await;
+    let seen = kick_server(&server, |_, _| {
+        STOP.store(true, SeqCst);
+        ResponseTemplate::new(200).set_body_json(json!({}))
+    })
+    .await;
+
+    let results = apply_many(&room, &kicks(&[ALICE, BO]), FAST, &STOP).await;
+
+    assert_eq!(results.len(), 1, "second kick not sent");
+    assert!(results[0].is_ok(), "{results:?}");
+    assert_eq!(*seen.lock().expect("the lock"), [ALICE]);
+}
+
+// A person whose kick the homeserver held back got no answer, so they count as not reached.
+#[async_test]
+async fn test_stop_ends_rate_limit_wait() {
+    static STOP: AtomicBool = AtomicBool::new(false);
+    let server = MatrixMockServer::new().await;
+    let room = one_try_room(&server).await;
+    let seen = kick_server(&server, |_, _| {
+        STOP.store(true, SeqCst);
+        ResponseTemplate::new(429).set_body_json(json!({
+            "errcode": "M_LIMIT_EXCEEDED", "error": "Slow down", "retry_after_ms": 1
+        }))
+    })
+    .await;
+
+    let results = apply_many(&room, &kicks(&[ALICE, BO]), FAST, &STOP).await;
+
+    assert!(results.is_empty(), "{results:?}");
+    assert_eq!(*seen.lock().expect("the lock"), [ALICE]);
 }

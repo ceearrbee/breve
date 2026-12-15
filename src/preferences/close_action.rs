@@ -23,16 +23,33 @@ impl super::imp::Preferences {
             }
         });
         self.open_at_login_row
-            .set_active(crate::settings::OPEN_AT_LOGIN.get());
+            .set_active(crate::settings::open_at_login());
         self.open_at_login_row.connect_active_notify(|row| {
-            crate::settings::OPEN_AT_LOGIN.set(row.is_active());
+            crate::settings::set_open_at_login(row.is_active());
             let weak = row.downgrade();
-            crate::shell::background::request(row.is_active(), move || {
-                // The switch handler writes the setting off too.
-                if let Some(row) = weak.upgrade() {
-                    row.set_active(false);
-                }
-            });
+            crate::shell::background::request(row.is_active(), move |_| login_missed(&weak));
         });
+    }
+}
+
+fn login_missed(row: &glib::WeakRef<adw::SwitchRow>) {
+    // Settings can close before the answer, and the row is gone then.
+    crate::settings::set_open_at_login(false);
+    if let Some(row) = row.upgrade() {
+        row.set_active(false);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn late_refusal_turns_login_off() {
+        if !crate::test_support::use_build_schema() {
+            return;
+        }
+        crate::settings::set_open_at_login(true);
+        assert!(crate::settings::open_at_login());
+        super::login_missed(&glib::WeakRef::new());
+        assert!(!crate::settings::open_at_login());
     }
 }

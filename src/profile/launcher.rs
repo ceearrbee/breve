@@ -21,15 +21,34 @@ impl Install {
         if let Some(image) = std::env::var_os("APPIMAGE").filter(|path| !path.is_empty()) {
             return Some(Self::AppImage(image.into()));
         }
-        std::env::current_exe().ok().map(Self::Native)
+        std::env::current_exe()
+            .ok()
+            .map(|path| Self::Native(program_path(path)))
     }
 
     /// `None` if the program's path isn't UTF-8, as a desktop file holds only text.
-    pub(crate) fn command(&self, profile: &Profile) -> Option<Vec<String>> {
-        let program = match self {
+    fn program(&self) -> Option<String> {
+        Some(match self {
             Self::Native(path) | Self::AppImage(path) => path.to_str()?.to_owned(),
             Self::Flatpak => "breve".to_owned(),
-        };
+        })
+    }
+
+    // For the login entry. A Flatpak's portal builds the line itself. Elsewhere, a portal from 1.19
+    // on needs `quoted`, and GNOME's backend adds quotes for an older one. Without a registration
+    // the portal's age is unknown, so a path with a space can still break on a new one.
+    #[cfg(unix)]
+    pub(crate) fn login_command(&self, quoted: bool) -> Option<String> {
+        let program = self.program()?;
+        Some(if quoted && *self != Self::Flatpak {
+            quote_arg(&program)
+        } else {
+            program
+        })
+    }
+
+    pub(crate) fn command(&self, profile: &Profile) -> Option<Vec<String>> {
+        let program = self.program()?;
         // The unnamed profile is named too. A bare start opens the chosen default profile.
         let name = profile.name().map_or("default", ProfileName::as_str);
         Some(vec![
@@ -396,6 +415,18 @@ fn spawn(profile: &Profile, uri: Option<&str>) -> std::io::Result<std::process::
         .spawn()
 }
 
+// Linux appends " (deleted)" to the running program's path after an upgrade in place.
+// Strip that suffix.
+fn program_path(path: PathBuf) -> PathBuf {
+    match path
+        .to_str()
+        .and_then(|text| text.strip_suffix(" (deleted)"))
+    {
+        Some(kept) => kept.into(),
+        None => path,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -409,6 +440,36 @@ mod tests {
         text.lines()
             .find_map(|line| line.strip_prefix("Exec="))
             .expect("an Exec line")
+    }
+
+    #[test]
+    fn upgraded_program_keeps_its_path() {
+        assert_eq!(
+            program_path("/opt/breve/breve (deleted)".into()),
+            std::path::PathBuf::from("/opt/breve/breve")
+        );
+        assert_eq!(
+            program_path("/opt/breve/breve".into()),
+            std::path::PathBuf::from("/opt/breve/breve")
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn login_command_keeps_path_whole() {
+        let image = Install::AppImage("/home/a/My Apps/50%.AppImage".into());
+        assert_eq!(
+            image.login_command(true).as_deref(),
+            Some("\"/home/a/My Apps/50%%.AppImage\"")
+        );
+        assert_eq!(
+            image.login_command(false).as_deref(),
+            Some("/home/a/My Apps/50%.AppImage")
+        );
+        assert_eq!(
+            Install::Flatpak.login_command(true).as_deref(),
+            Some("breve")
+        );
     }
 
     #[test]

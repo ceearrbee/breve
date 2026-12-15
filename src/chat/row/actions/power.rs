@@ -36,6 +36,19 @@ impl Snapshot {
         let level = crate::matrix::power::flatten(self.levels.for_user(sender));
         Some(crate::matrix::power::mute::is_muted(&self.levels, level))
     }
+
+    fn over(&self, sender: &str, can: fn(&RoomPowerLevels, &UserId, &UserId) -> bool) -> bool {
+        <&UserId>::try_from(sender).is_ok_and(|sender| can(&self.levels, &self.own, sender))
+    }
+
+    pub(in crate::chat) fn can_kick(&self, sender: &str) -> bool {
+        self.over(sender, RoomPowerLevels::user_can_kick_user)
+    }
+
+    /// Unlike `can_ban`, compares the levels of the two people.
+    pub(in crate::chat) fn can_ban_user(&self, sender: &str) -> bool {
+        self.over(sender, RoomPowerLevels::user_can_ban_user)
+    }
 }
 
 pub(in crate::chat) type Power = Option<Rc<Snapshot>>;
@@ -133,6 +146,22 @@ pub(in crate::chat) fn moderation_power(room: &matrix_sdk::Room) -> Read {
 
 #[cfg(test)]
 impl Snapshot {
+    pub(in crate::chat) fn with_levels(users: &[(&str, i64)], own: &str) -> Self {
+        use matrix_sdk::ruma::events::room::power_levels::RoomPowerLevelsEventContent;
+        let mut snapshot = Self::for_test(true, true, true);
+        let content: RoomPowerLevelsEventContent = serde_json::from_value(serde_json::json!({
+            "users": users.iter().copied().collect::<std::collections::BTreeMap<_, _>>()
+        }))
+        .expect("power levels");
+        snapshot.levels = RoomPowerLevels::new(
+            content.into(),
+            &matrix_sdk::ruma::room_version_rules::AuthorizationRules::V11,
+            Vec::new(),
+        );
+        snapshot.own = OwnedUserId::try_from(own).expect("a user id");
+        snapshot
+    }
+
     pub(in crate::chat) fn for_test(can_redact_others: bool, can_ban: bool, can_pin: bool) -> Self {
         use matrix_sdk::ruma::events::room::power_levels::{
             RoomPowerLevelsEventContent, RoomPowerLevelsSource,
@@ -177,6 +206,18 @@ mod tests {
             !read.ptr_eq(&moderation_power(&room)),
             "reread for new account"
         );
+    }
+
+    #[test]
+    fn powers_compare_both_levels() {
+        let (me, bob) = ("@me:example.org", "@bob:example.org");
+        let power = Snapshot::with_levels(&[(me, 50), (bob, 0)], me);
+        assert_eq!(power.mute_of(bob), Some(false));
+        assert!(power.can_kick(bob) && power.can_ban_user(bob));
+        let power = Snapshot::with_levels(&[(me, 50), (bob, 50)], me);
+        assert!(!power.can_kick(bob) && !power.can_ban_user(bob));
+        assert_eq!(power.mute_of(me), None);
+        assert!(!power.can_kick(me) && !power.can_ban_user(me));
     }
 
     #[tokio::test]

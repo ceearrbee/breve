@@ -137,9 +137,9 @@
       <default>true</default>
       <summary>Remove picture metadata before sending</summary>
       <description>
-        When true, JPEG, PNG and WebP pictures are sent without EXIF, XMP or
-        IPTC data, such as position, camera and time. A rotated photo is
-        re-encoded upright.
+        When true, JPEG, PNG, WebP, HEIC, AVIF and TIFF pictures are sent
+        without EXIF, XMP or IPTC data, such as position, camera and time. The
+        rotation of a photo stays. A file that Breve can't clean isn't sent.
       </description>
     </key>
     <key name="sync-settings" type="b">
@@ -222,7 +222,7 @@
       <default>true</default>
       <summary>Check for a newer version</summary>
       <description>
-        When true, Breve asks the Breve site once an hour for a newer version.
+        When true, Breve reads Breve's GitHub releases page once an hour for a newer version.
         If there is one, a banner and one notification say so. Breve downloads
         and installs nothing. When false, Breve sends no request.
       </description>

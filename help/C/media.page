@@ -141,10 +141,14 @@
     click <gui>×</gui> to drop a file before anything leaves your device.</p>
 
     <p>By default, Breve strips EXIF metadata (location, camera, timestamp) from
-    JPEG, PNG, and WebP images and applies camera rotation so photos appear
-    upright. Turn off <gui>Remove picture details</gui> on the Privacy and
-    Network page of Settings to send originals untouched. Single audio or video
-    files can be previewed in the dialog.</p>
+    JPEG, PNG, WebP, HEIC, AVIF, and TIFF images and keeps the camera rotation so
+    photos appear upright. A picture in one of these formats that it can't
+    clean isn't sent, and neither is a DNG, NEF, CR2 or CR3 camera file. Other
+    formats, such as GIF, SVG and some camera raw files, are sent as they are.
+    Turn off
+    <gui>Remove picture details</gui> on the Privacy and Network page of
+    Settings to send originals untouched. Single audio or video files can be
+    previewed in the dialog.</p>
 
     <p>Press <key>Enter</key> or click <gui>Send</gui> (or <gui>Send 3
     files</gui> for a batch) to upload, or <key>Escape</key> to cancel. Breve

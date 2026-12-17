@@ -286,7 +286,7 @@ fn safe_text(error: &(dyn std::error::Error + 'static)) -> String {
 
 // Replaces each word that contains a URL with "an address". A URL is a word with a scheme
 // (`https://`, `mxc://`, any case, inside quotes or brackets) or a Matrix path.
-fn redact_urls(text: &str) -> String {
+pub(crate) fn redact_urls(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut word = String::new();
     let flush = |word: &mut String, out: &mut String| {

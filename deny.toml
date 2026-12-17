@@ -9,10 +9,10 @@ yanked = "deny"
 ignore = [
     # Unmaintained, all versions affected; matrix-sdk-ui and oauth2 depend on it.
     { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained; transitive via matrix-sdk-ui and oauth2, no known vuln, no upgrade available" },
-    # Merged into zbus 6; oo7 and ashpd still require zbus 5.
-    { id = "RUSTSEC-2026-0370", reason = "zvariant unmaintained; transitive via oo7/ashpd on zbus 5" },
-    { id = "RUSTSEC-2026-0371", reason = "zbus_names unmaintained; transitive via oo7/ashpd on zbus 5" },
-    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive unmaintained; transitive via oo7/ashpd on zbus 5" },
+    # Merged into zbus 6; glycin and ksni still require zbus 5.
+    { id = "RUSTSEC-2026-0370", reason = "zvariant unmaintained; transitive via glycin/ksni on zbus 5" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names unmaintained; transitive via glycin/ksni on zbus 5" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive unmaintained; transitive via glycin/ksni on zbus 5" },
     { id = "RUSTSEC-2024-0436", reason = "paste unmaintained; proc-macro through glycin-common, no known vuln" },
 ]
 
@@ -54,13 +54,8 @@ allow-wildcard-paths = true
 # duplicate goes, and a new duplicate fails the audit.
 skip = [
     { crate = "heck@0.4.1", reason = "ouroboros_macro through gufo-exif and glycin" },
-    { crate = "aes", reason = "transitive duplicate" },
-    { crate = "ashpd", reason = "transitive duplicate" },
     { crate = "base64", reason = "transitive duplicate" },
     { crate = "block-buffer", reason = "transitive duplicate" },
-    { crate = "block-padding", reason = "transitive duplicate" },
-    { crate = "cbc", reason = "transitive duplicate" },
-    { crate = "cipher", reason = "transitive duplicate" },
     { crate = "cpufeatures", reason = "transitive duplicate" },
     { crate = "crypto-common", reason = "transitive duplicate" },
     { crate = "deadpool", reason = "transitive duplicate" },
@@ -68,12 +63,8 @@ skip = [
     { crate = "digest", reason = "transitive duplicate" },
     { crate = "getrandom", reason = "transitive duplicate" },
     { crate = "gloo-timers", reason = "transitive duplicate" },
-    { crate = "hkdf", reason = "transitive duplicate" },
-    { crate = "hmac", reason = "transitive duplicate" },
-    { crate = "inout", reason = "transitive duplicate" },
     { crate = "itertools", reason = "transitive duplicate" },
     { crate = "miniz_oxide", reason = "transitive duplicate" },
-    { crate = "pbkdf2", reason = "transitive duplicate" },
     { crate = "rand", reason = "transitive duplicate" },
     { crate = "rand_chacha", reason = "transitive duplicate" },
     { crate = "rand_core", reason = "transitive duplicate" },
@@ -83,6 +74,8 @@ skip = [
     { crate = "system-deps", reason = "transitive duplicate" },
     { crate = "thiserror", reason = "transitive duplicate" },
     { crate = "thiserror-impl", reason = "transitive duplicate" },
+    { crate = "zbus", reason = "glycin and ksni stay on zbus 5" },
+    { crate = "zbus_macros", reason = "glycin and ksni stay on zbus 5" },
 ]
 
 [sources]

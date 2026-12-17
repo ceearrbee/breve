@@ -145,7 +145,7 @@ pub(crate) use dehydrated::{
 pub(crate) use directory::{
     join as join_public_room, join_failure_message, knock as knock_public_room,
     networks as directory_networks, search as search_public_rooms, via_for, DirectoryError,
-    Network as DirectoryNetwork, PublicRoomsPage, Query as DirectoryQuery,
+    JoinFailure, Network as DirectoryNetwork, PublicRoomsPage, Query as DirectoryQuery,
 };
 pub(crate) use edit_thread::{message_thread, needs_lookup as needs_thread_lookup, Reach};
 #[cfg(test)]
@@ -231,8 +231,8 @@ pub(crate) use notifications::{
 };
 pub(crate) use notify_portal::show_update as show_action_notice;
 pub(crate) use pinned::{
-    pin, pin_order, pinned, preview_of as pin_preview, unpin, watch_pinned_ids, PinFile,
-    PinnedMessage,
+    pin, pin_order, pinned_with_earlier, preview_of as pin_preview, unpin, watch_pinned_ids,
+    PinFile, PinnedMessage,
 };
 pub(crate) use presence::publish as publish_presence;
 pub(crate) use preview_urls::{
@@ -323,8 +323,8 @@ pub(crate) use timeline::{
     TimelineStatusReceiver, TypingReceiver, Typist,
 };
 pub(crate) use upgrade::{
-    follow_predecessor, follow_successor, predecessor_above, predecessor_facts, successor_facts,
-    verified_predecessor, watch_successor,
+    follow_predecessor, follow_successor, predecessor_above, predecessor_facts, room_of_row,
+    successor_facts, verified_predecessor, watch_successor,
 };
 pub(crate) use user_messages::{load as load_user_messages, UserEvents, UserMessagePage};
 pub(crate) use user_trust::{user_trust, UserTrust};

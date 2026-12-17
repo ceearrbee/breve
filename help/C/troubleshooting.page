@@ -164,7 +164,7 @@
       <item><p>Scanning QR codes with a camera (Breve displays codes for other
       devices to scan). Breve can show a code that signs in a new device, but
       can't sign itself in from one.</p></item>
-      <item><p>Math and tables, which show as plain text.</p></item>
+      <item><p>Math, which shows as plain text.</p></item>
       <item><p>A reply field in notifications, outside desktops that offer one
       such as KDE Plasma. Elsewhere, <gui>Reply</gui> opens the
       conversation.</p></item>

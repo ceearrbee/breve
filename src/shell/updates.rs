@@ -1,5 +1,5 @@
-//! Hourly check for a newer build of this package, only in packages built with `-Dupdate-notice`
-//! (the `AppImage` and the Flatpak file). The app downloads nothing. The notice links to the file.
+//! Hourly check for a newer build, only in packages built with `-Dupdate-notice` and not updated by
+//! Flatpak (the `AppImage` and the Flatpak file). The app downloads nothing. It links to the file.
 
 pub(crate) const CHECK_INTERVAL_SECONDS: u32 = 60 * 60;
 
@@ -62,7 +62,17 @@ impl Package {
 }
 
 pub(crate) fn package() -> Option<Package> {
-    Package::from_option(crate::config::UPDATE_PACKAGE)
+    Package::from_option(crate::config::UPDATE_PACKAGE).filter(|_| {
+        !crate::support::platform::flatpak_info().is_some_and(|info| updates_itself(&info))
+    })
+}
+
+// The branch of the breve.im repository, which Flatpak updates. The file to download is `master`,
+// the same build. See `.github/workflows/release.yml`.
+const REPOSITORY_BRANCH: &str = "branch=stable";
+
+fn updates_itself(flatpak_info: &str) -> bool {
+    flatpak_info.lines().any(|line| line == REPOSITORY_BRANCH)
 }
 
 pub(crate) fn applies_here() -> bool {
@@ -246,7 +256,7 @@ pub(crate) fn notice_body(release: &Release) -> String {
 mod tests {
     use super::{
         banner_copy, dated, display_version, download_url, in_appimage, is_newer, notice_body,
-        parse, stamped, url_of, Package,
+        parse, stamped, updates_itself, url_of, Package, REPOSITORY_BRANCH,
     };
 
     #[test]
@@ -282,6 +292,31 @@ mod tests {
         for none in ["none", "", "deb"] {
             assert_eq!(Package::from_option(none), None, "{none}");
         }
+    }
+
+    #[test]
+    fn repository_install_hides_notice() {
+        let info = |branch: &str| {
+            format!("[Instance]\ninstance-id=1\nbranch={branch}\narch=x86_64\n\n[Context]\n")
+        };
+        assert!(updates_itself(&info("stable")));
+        assert!(!updates_itself(&info("master")));
+        assert!(!updates_itself(&info("stable-2")));
+        assert!(!updates_itself("[Instance]\nruntime-branch=stable\n"));
+        assert!(!updates_itself(""));
+    }
+
+    // The app tells the two installs apart by the branch that the workflow publishes.
+    #[test]
+    fn workflow_publishes_repository_branch() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let workflow =
+            std::fs::read_to_string(root.join(".github/workflows/release.yml")).expect("reads");
+        let branch = REPOSITORY_BRANCH.strip_prefix("branch=").expect("a branch");
+        assert!(workflow.contains(&format!("\n          Branch={branch}\n")));
+        assert!(workflow.contains(&format!("--default-branch={branch} ")));
+        let dist = std::fs::read_to_string(root.join("build-aux/dist.sh")).expect("reads");
+        assert!(dist.contains("\"$APP_ID\" master"));
     }
 
     #[test]

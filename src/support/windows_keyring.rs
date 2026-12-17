@@ -1,5 +1,4 @@
-//! Stand-ins for the oo7 names the code uses, on Windows where oo7 doesn't build. The test
-//! keyring of `BREVE_KEYRING_FILE` is plain unencrypted JSON.
+//! oo7's names on Windows, where oo7 doesn't build. The keyring is a file under DPAPI.
 #![expect(
     clippy::unused_async,
     clippy::unused_async_trait_impl,
@@ -12,13 +11,13 @@ use std::time::Duration;
 
 #[derive(Debug, thiserror::Error)]
 pub(crate) enum Error {
-    #[error("this system has no keyring that Breve can use")]
-    NoKeyring,
     #[error("the keyring file can't be read or written: {0}")]
     Io(#[from] std::io::Error),
+    #[error("this Windows account can't decrypt the keyring file: {0}")]
+    Foreign(std::io::Error),
     #[error("the keyring file is damaged: {0}")]
     Damaged(#[from] serde_json::Error),
-    #[error("the test keyring deletes an item only by its position")]
+    #[error("the keyring file deletes an item only by its position")]
     DeleteByItem,
     #[error("another process changed the keyring file")]
     Changed,
@@ -64,20 +63,24 @@ impl From<&[u8]> for Secret {
 }
 
 pub(crate) enum Keyring {
-    File(Arc<file::Keyring>),
+    File(Arc<file::Keyring>, Secret),
     DBus(Never),
 }
 
 impl Keyring {
-    pub(crate) async fn new() -> Result<Self> {
-        Err(Error::NoKeyring)
+    pub(crate) async fn sandboxed_with_path(
+        path: impl AsRef<std::path::Path>,
+        secret: Secret,
+    ) -> Result<Self> {
+        let file = file::Keyring::load(path, secret.clone()).await?;
+        Ok(Self::File(Arc::new(file), secret))
     }
 
     /// The items whose attributes include all of `wanted`, in file order.
     pub(crate) async fn search_items(&self, wanted: &HashMap<&str, &str>) -> Result<Vec<Item>> {
         match self {
-            Self::File(file) => Ok(file
-                .items()
+            Self::File(file, _) => Ok(file
+                .all_items()
                 .await?
                 .into_iter()
                 .flatten()
@@ -100,7 +103,7 @@ impl Keyring {
         replace: bool,
     ) -> Result<()> {
         match self {
-            Self::File(file) => file.create_item(label, attributes, secret, replace).await,
+            Self::File(file, _) => file.create_item(label, attributes, secret, replace).await,
             Self::DBus(never) => match *never {},
         }
     }
@@ -158,11 +161,81 @@ pub(crate) mod dbus {
     }
 }
 
+#[cfg(windows)]
+fn crypt(bytes: &[u8], seal: bool) -> std::io::Result<Vec<u8>> {
+    use std::ptr::{null, null_mut};
+    use windows_sys::Win32::Foundation::LocalFree;
+    use windows_sys::Win32::Security::Cryptography::{
+        CryptProtectData, CryptUnprotectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB,
+    };
+
+    let input = CRYPT_INTEGER_BLOB {
+        cbData: u32::try_from(bytes.len()).map_err(std::io::Error::other)?,
+        pbData: bytes.as_ptr().cast_mut(),
+    };
+    let mut output = CRYPT_INTEGER_BLOB {
+        cbData: 0,
+        pbData: null_mut(),
+    };
+    let flags = CRYPTPROTECT_UI_FORBIDDEN;
+    // SAFETY: `input` borrows `bytes`, which the calls only read. On success `output` is a
+    // LocalAlloc buffer of `cbData` bytes, copied before it is freed.
+    unsafe {
+        let done = if seal {
+            CryptProtectData(
+                &raw const input,
+                null(),
+                null(),
+                null(),
+                null(),
+                flags,
+                &raw mut output,
+            )
+        } else {
+            CryptUnprotectData(
+                &raw const input,
+                null_mut(),
+                null(),
+                null(),
+                null(),
+                flags,
+                &raw mut output,
+            )
+        };
+        if done == 0 {
+            return Err(std::io::Error::last_os_error());
+        }
+        let copy = std::slice::from_raw_parts(output.pbData, output.cbData as usize).to_vec();
+        LocalFree(output.pbData.cast());
+        Ok(copy)
+    }
+}
+
+// Only a lost key or foreign bytes make the file unreadable for good. Any other failure can pass.
+fn unreadable(error: std::io::Error) -> Error {
+    // ERROR_INVALID_DATA, NTE_BAD_DATA and NTE_BAD_KEY_STATE.
+    const LOST: [u32; 3] = [13, 0x8009_0005, 0x8009_000B];
+    match error.raw_os_error() {
+        Some(code) if LOST.contains(&code.cast_unsigned()) => Error::Foreign(error),
+        _ => Error::Io(error),
+    }
+}
+
+// Tests off Windows: any reversible change shows a read or write that skips it.
+#[cfg(not(windows))]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the signature of the Windows version"
+)]
+fn crypt(bytes: &[u8], _seal: bool) -> std::io::Result<Vec<u8>> {
+    Ok(bytes.iter().map(|byte| !byte).collect())
+}
+
 pub(crate) mod file {
     use std::collections::HashMap;
     use std::path::{Path, PathBuf};
 
-    use super::{Error, Result, Secret};
+    use super::{crypt, unreadable, Error, Result, Secret};
 
     /// Reads the file on each call. A change after another process's write fails with `Changed`.
     pub(crate) struct Keyring {
@@ -191,13 +264,6 @@ pub(crate) mod file {
             Ok(keyring)
         }
 
-        // A keyring in a new folder that the test run keeps.
-        #[cfg(test)]
-        pub(crate) async fn temporary(secret: Secret) -> Result<Self> {
-            let dir = tempfile::tempdir()?.keep();
-            Self::load(dir.join("test.keyring"), secret).await
-        }
-
         fn seen(&self) -> std::sync::MutexGuard<'_, Option<Vec<u8>>> {
             self.seen
                 .lock()
@@ -213,10 +279,12 @@ pub(crate) mod file {
         }
 
         fn parse(bytes: Option<&[u8]>) -> Result<Vec<Item>> {
-            Ok(bytes
-                .map(serde_json::from_slice)
-                .transpose()?
-                .unwrap_or_default())
+            let Some(bytes) = bytes else {
+                return Ok(Vec::new());
+            };
+            Ok(serde_json::from_slice(
+                &crypt(bytes, false).map_err(unreadable)?,
+            )?)
         }
 
         fn read(&self) -> Result<Vec<Item>> {
@@ -242,10 +310,11 @@ pub(crate) mod file {
             }
             // Each process uses its own name, so two processes that share the file never write
             // one temp file.
-            let mut next = self.path.clone().into_os_string();
-            next.push(format!(".{}.new", std::process::id()));
+            let next = self
+                .path
+                .with_added_extension(format!("{}.new", std::process::id()));
             let mut file = std::fs::File::create(&next)?;
-            let bytes = serde_json::to_vec(items)?;
+            let bytes = crypt(&serde_json::to_vec(items)?, true)?;
             std::io::Write::write_all(&mut file, &bytes)?;
             // Synced first, so a power loss can't leave an empty file in its place.
             file.sync_all()?;
@@ -255,7 +324,7 @@ pub(crate) mod file {
             Ok(())
         }
 
-        pub(crate) async fn items(&self) -> Result<Vec<std::result::Result<Item, Error>>> {
+        pub(crate) async fn all_items(&self) -> Result<Vec<std::result::Result<Item, Error>>> {
             Ok(self.read()?.into_iter().map(Ok).collect())
         }
 
@@ -314,10 +383,9 @@ mod tests {
     }
 
     async fn open(path: &std::path::Path) -> Keyring {
-        let file = file::Keyring::load(path, Secret::text("test"))
+        Keyring::sandboxed_with_path(path, Secret::text("test"))
             .await
-            .unwrap();
-        Keyring::File(Arc::new(file))
+            .unwrap()
     }
 
     fn session(user: &'static str) -> HashMap<&'static str, &'static str> {
@@ -332,9 +400,27 @@ mod tests {
         found
     }
 
+    #[test]
+    fn passing_failure_keeps_file() {
+        let of = |code: u32| unreadable(std::io::Error::from_raw_os_error(code.cast_signed()));
+        assert!(matches!(of(13), Error::Foreign(_)));
+        assert!(matches!(of(0x8009_000B), Error::Foreign(_)));
+        // RPC_S_SERVER_UNAVAILABLE.
+        assert!(matches!(of(1722), Error::Io(_)));
+    }
+
     #[tokio::test]
-    async fn missing_file_no_keyring() {
-        assert!(matches!(Keyring::new().await, Err(Error::NoKeyring)));
+    async fn file_hides_token() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = path_in(&dir);
+        open(&path)
+            .await
+            .create_item("Breve", &session("@alice:example.org"), "token", false)
+            .await
+            .unwrap();
+        let bytes = std::fs::read(&path).unwrap();
+        assert!(serde_json::from_slice::<serde_json::Value>(&bytes).is_err());
+        assert!(!bytes.windows(5).any(|part| part == b"alice"));
     }
 
     #[tokio::test]
@@ -452,10 +538,10 @@ mod tests {
                 .await
                 .unwrap();
         }
-        let (Keyring::File(file), Keyring::File(other)) = (&mine, &open(&path).await) else {
+        let (Keyring::File(file, _), Keyring::File(other, _)) = (&mine, &open(&path).await) else {
             unreachable!()
         };
-        assert_eq!(file.items().await.unwrap().len(), 2);
+        assert_eq!(file.all_items().await.unwrap().len(), 2);
         other.delete_item_index(0).await.unwrap();
 
         assert!(matches!(
@@ -472,7 +558,7 @@ mod tests {
             .await,
             Err(Error::Changed)
         ));
-        file.items().await.unwrap();
+        file.all_items().await.unwrap();
         file.delete_item_index(0).await.unwrap();
         assert!(secrets(&mine, &HashMap::new()).await.is_empty());
     }
@@ -492,7 +578,7 @@ mod tests {
                 .await
                 .unwrap();
         }
-        let Keyring::File(file) = &keyring else {
+        let Keyring::File(file, _) = &keyring else {
             unreachable!()
         };
         file.delete_item_index(1).await.unwrap();
@@ -570,7 +656,7 @@ mod tests {
         std::fs::write(&path, b"not json").unwrap();
 
         let opened = file::Keyring::load(&path, Secret::text("test")).await;
-        assert!(matches!(opened, Err(Error::Damaged(_))));
+        assert!(opened.is_err());
         assert_eq!(std::fs::read(&path).unwrap(), b"not json");
     }
 }

@@ -676,6 +676,19 @@ pub(super) fn reclock_on_clock_change(view: &ChatView) {
     );
 }
 
+pub(super) fn recolor_on_look_change(view: &ChatView) {
+    crate::application::listen(
+        view,
+        crate::application::Signal::Look,
+        weak!(view, move || view.apply_settings_update(
+            crate::settings::ChatUpdates {
+                colors: true,
+                ..Default::default()
+            }
+        )),
+    );
+}
+
 pub(super) fn rebind_on_media_settings(view: &ChatView) {
     crate::application::listen(
         view,

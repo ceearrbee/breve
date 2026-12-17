@@ -107,6 +107,7 @@ pub(crate) fn watch_high_contrast() {
         // A glass skin leaves the per-room sheet under high contrast too.
         apply_room_looks();
         reload_sheets();
+        crate::application::emit(crate::application::Signal::Look);
     });
 }
 
@@ -118,6 +119,7 @@ fn apply_dark_tone(is_dark: bool) {
 pub(crate) fn watch_color_scheme() {
     adw::StyleManager::default().connect_dark_notify(|manager| {
         apply_dark_tone(manager.is_dark());
+        crate::application::emit(crate::application::Signal::Look);
     });
 }
 

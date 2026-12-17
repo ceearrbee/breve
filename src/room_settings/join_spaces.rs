@@ -23,8 +23,7 @@ impl RoomSettingsWindow {
             self.toast_text(&gettextrs::gettext(
                 "This room isn't in any space yet. Add it to a space first.",
             ));
-            self.set_access_busy(true);
-            self.load_access();
+            self.restore_access_rows();
             return;
         };
         let widening = Widening::of_join_change(current, &rule);
@@ -79,8 +78,7 @@ impl RoomSettingsWindow {
             self.toast_text(&gettextrs::gettext(
                 "Keep at least one space, or select another rule for who can join.",
             ));
-            self.set_access_busy(true);
-            self.load_access();
+            self.restore_access_rows();
             return;
         };
         // Adding a space lets more users in, but removing one doesn't.

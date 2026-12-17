@@ -11,8 +11,9 @@ use crate::domain::space_manage::{BanFact, Mark, RoomFacts};
 
 const AT_ONCE: usize = 4;
 
-/// Joined rooms that are neither spaces nor direct messages, plus the count of rooms the user
-/// isn't in. Any space admin can list a direct message, and Ban in All Rooms must not reach it.
+/// Joined rooms that are neither spaces nor direct messages, plus the count of other rooms the
+/// user isn't in. Any space admin can list a direct message, and Ban in All Rooms must not reach
+/// it.
 pub(crate) fn joined_rooms(
     client: &matrix_sdk::Client,
     ids: &HashSet<String>,
@@ -20,14 +21,14 @@ pub(crate) fn joined_rooms(
     let mut joined = Vec::new();
     let mut not_in = 0usize;
     for id in ids {
-        let room = crate::matrix::room_by_id(client, id)
-            .filter(|room| room.state() == matrix_sdk::RoomState::Joined);
-        match room {
-            Some(room) if !room.is_space() && room.direct_targets_length() == 0 => {
-                joined.push(room);
+        match crate::matrix::room_by_id(client, id) {
+            Some(room) if room.direct_targets_length() != 0 => {}
+            Some(room) if room.state() == matrix_sdk::RoomState::Joined => {
+                if !room.is_space() {
+                    joined.push(room);
+                }
             }
-            Some(_) => {}
-            None => not_in += 1,
+            _ => not_in += 1,
         }
     }
     (joined, not_in)

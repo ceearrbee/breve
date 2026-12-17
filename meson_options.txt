@@ -24,16 +24,9 @@ option(
 )
 
 option(
-  'test-keyring',
-  type: 'boolean',
-  value: false,
-  description: 'Read BREVE_KEYRING_FILE, a keyring file with a fixed password, on systems with no Secret Service. Test builds only.',
-)
-
-option(
   'update-notice',
   type: 'combo',
   choices: ['none', 'appimage', 'flatpak'],
   value: 'none',
-  description: 'The published package this build is. It checks each hour for a newer build of that package. Flathub and a build from source leave it at none.',
+  description: 'The published package this build is. It checks each hour for a newer build of that package. A build from source leaves it at none.',
 )

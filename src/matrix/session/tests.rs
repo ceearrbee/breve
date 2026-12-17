@@ -5,6 +5,7 @@ use super::{
     KEYRING_ATTR_TYPE, PASSPHRASE_LEN,
 };
 use crate::config::APP_ID;
+use crate::test_support::file_keyring;
 
 #[test]
 fn store_without_crypto_db_gone() {
@@ -36,13 +37,6 @@ fn other_home_store_spares_session() {
     let theirs = there.path().join("sessions").join("store-1");
     assert!(super::is_own_store_gone(&ours, &session_dir));
     assert!(!super::is_own_store_gone(&theirs, &session_dir));
-}
-
-async fn file_keyring() -> oo7::Keyring {
-    let file = oo7::file::Keyring::temporary(oo7::Secret::text("test"))
-        .await
-        .expect("a keyring");
-    oo7::Keyring::File(std::sync::Arc::new(file))
 }
 
 // The keyring item stays for the next sign-in to replace.

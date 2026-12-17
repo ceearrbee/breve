@@ -1,5 +1,5 @@
-//! Pins tab of the side panel, listing the room's pinned messages from [`crate::matrix::pinned`].
-//! Unpin acts at once and offers Undo. The title shows the pin count from room state until loaded.
+//! Pins tab of the side panel, from [`crate::matrix::pinned_with_earlier`]. Unpin acts at once and
+//! offers Undo. The title shows the pin count from room state until loaded.
 
 use crate::support::generation::Generation;
 use std::cell::{Cell, RefCell};
@@ -9,7 +9,7 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 
 use super::RoomTab;
-use crate::matrix::PinnedMessage;
+use crate::matrix::{HitTarget, PinnedMessage};
 use crate::support::list_state::{self, Phase};
 
 mod row;
@@ -203,6 +203,10 @@ impl Pins {
         self.tab.upgrade()?.room_object()?.room()
     }
 
+    fn room_of(&self, pin: &PinnedMessage) -> Option<matrix_sdk::Room> {
+        crate::matrix::room_of_row(&self.room()?, pin.earlier_room.as_deref())
+    }
+
     fn reload(self: &Rc<Self>) {
         let Some(room) = self.room() else {
             return;
@@ -214,7 +218,7 @@ impl Pins {
         let weak = Rc::downgrade(self);
         glib::spawn_future_local(async move {
             let answer = crate::support::runtime::spawn_tokio_try(async move {
-                crate::matrix::pinned(&room).await
+                crate::matrix::pinned_with_earlier(&room).await
             })
             .await;
             if let Some(pins) = weak.upgrade().filter(|pins| pins.round.is_current(round)) {
@@ -266,8 +270,7 @@ impl Pins {
                 let root = text::thread_of(pin)
                     .and_then(|root| matrix_sdk::ruma::OwnedEventId::try_from(root).ok());
                 if let Some(root) = root {
-                    crate::support::generation::start_open();
-                    tab.open_thread_panel(root);
+                    tab.open_pin_at(pin, Some(root.as_str()));
                 }
             }
             Act::Reply => match reply_place(pin) {
@@ -290,7 +293,7 @@ impl Pins {
                 );
             }
             Act::CopyLink => {
-                if let Some(room) = self.room() {
+                if let Some(room) = self.room_of(pin) {
                     crate::search_history::copy_event_link(
                         &room,
                         &pin.event_id,
@@ -304,7 +307,7 @@ impl Pins {
 
     // If the homeserver refuses, shows a notice and restores the list.
     fn unpin(self: &Rc<Self>, pin: &PinnedMessage) {
-        let Some(room) = self.room() else {
+        let Some(room) = self.room_of(pin) else {
             return;
         };
         let event_id = pin.event_id.clone();
@@ -366,13 +369,18 @@ impl Pins {
 
 impl RoomTab {
     pub(super) fn open_pin(&self, pin: &PinnedMessage) {
+        self.open_pin_at(pin, pin.thread_root.as_deref());
+    }
+
+    // A pin of the earlier room opens that room.
+    fn open_pin_at(&self, pin: &PinnedMessage, thread_root: Option<&str>) {
         crate::support::generation::start_open();
-        let room_id = self.room_id();
-        self.open_target(crate::matrix::HitTarget::of(
-            &room_id,
-            &pin.event_id,
-            pin.thread_root.as_deref(),
-        ));
+        let target = |room_id| HitTarget::of(room_id, &pin.event_id, thread_root);
+        match (&pin.earlier_room, crate::application::instance()) {
+            (None, _) => self.open_target(target(&self.room_id())),
+            (Some(room_id), Some(app)) => app.open_target(target(room_id)),
+            (Some(_), None) => {}
+        }
     }
 
     pub(super) fn reply_in_thread(
@@ -447,6 +455,33 @@ mod tests {
             ..pin
         };
         assert_eq!(reply_place(&bad), None);
+    }
+
+    #[test]
+    fn earlier_pin_leaves_tab_alone() {
+        skip_without_gtk!();
+        let app = crate::application::MatrixClientApplication::new(
+            "io.github.ceearrbee.Breve.Test",
+            gtk::gio::ApplicationFlags::NON_UNIQUE,
+        );
+        app.set_default();
+        let tab = RoomTab::new(&crate::test_support::room_object(
+            "!new:example.org",
+            "Room",
+        ));
+        let pin = |earlier: bool| PinnedMessage {
+            event_id: "$m:example.org".to_owned(),
+            thread_root: Some("$root:example.org".to_owned()),
+            earlier_room: earlier.then(|| "!old:example.org".to_owned()),
+            ..PinnedMessage::default()
+        };
+        let before = crate::support::generation::start_open();
+        tab.open_pin(&pin(true));
+        assert!(!crate::support::generation::is_latest_open(before));
+        assert!(tab.imp().panel_thread_root.borrow().is_none());
+        tab.open_pin(&pin(false));
+        assert!(tab.imp().panel_thread_root.borrow().is_some());
+        tab.shutdown();
     }
 
     #[test]

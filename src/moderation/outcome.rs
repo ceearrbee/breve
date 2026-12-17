@@ -132,8 +132,10 @@ pub(crate) fn toast_outcome(parent: &impl IsA<gtk::Widget>, message: &str) {
     crate::support::widgets::toast_near(parent, message);
 }
 
-/// Alert dialog for a refusal to a user action. `error` goes in the details.
+/// Alert dialog for a refusal to a user action. `error` goes in the details, without its URLs,
+/// which name the homeserver and the room.
 pub(crate) fn report_failure(parent: &impl IsA<gtk::Widget>, message: &str, error: &str) {
+    let error = &crate::domain::error_text::redact_urls(error);
     tracing::warn!(%error, "homeserver refused change");
     let dialog = adw::AlertDialog::new(
         Some(message),
@@ -200,8 +202,9 @@ pub(crate) fn write_then<W, T, E, Fut>(
     );
 }
 
-// Toast text for a refusal after its window closed. The raw error is only logged.
+// Toast text for a refusal after its window closed. The error itself is only logged.
 fn gone_words(message: &str, error: &str) -> String {
+    let error = &crate::domain::error_text::redact_urls(error);
     tracing::warn!(%error, "homeserver refused change");
     format!("{message} {}", crate::domain::error_text::reason(error))
 }
@@ -390,9 +393,17 @@ mod tests {
             .build();
         window.present();
         pump();
-        report_failure(&window, "Breve can't ban Ana.", "M_FORBIDDEN");
+        let error = "[403 / M_FORBIDDEN] for url (https://hs.example.org/_matrix/client/v3/rooms/!r:example.org/ban)";
+        report_failure(&window, "Breve can't ban Ana.", error);
         pump();
-        assert!(window.visible_dialog().is_some());
+        let dialog = window.visible_dialog().and_downcast::<adw::AlertDialog>();
+        let details = dialog
+            .and_then(|dialog| dialog.extra_child())
+            .and_downcast::<gtk::Expander>()
+            .and_then(|expander| expander.child())
+            .and_downcast::<gtk::Label>()
+            .expect("the details");
+        assert_eq!(details.label(), "[403 / M_FORBIDDEN] for url an address");
     }
 
     fn shown_window() -> adw::Window {

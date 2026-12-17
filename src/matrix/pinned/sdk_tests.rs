@@ -1,5 +1,7 @@
 use matrix_sdk::ruma::events::room::message::RoomMessageEventContentWithoutRelation;
-use matrix_sdk::ruma::{event_id, owned_event_id, room_id, user_id};
+use matrix_sdk::ruma::events::room::power_levels::RoomPowerLevelsEventContent;
+use matrix_sdk::ruma::room_version_rules::AuthorizationRules;
+use matrix_sdk::ruma::{event_id, owned_event_id, room_id, user_id, RoomId};
 use matrix_sdk::test_utils::mocks::{MatrixMockServer, RoomRelationsResponseTemplate};
 use matrix_sdk_test::event_factory::EventFactory;
 use matrix_sdk_test::{async_test, JoinedRoomBuilder};
@@ -545,4 +547,128 @@ async fn test_pinless_room_lists_none() {
     let server = MatrixMockServer::new().await;
     let room = room(&server).await;
     assert!(pinned(&room).await.expect("the pins").is_empty());
+}
+
+// An upgraded room with the pin `$new` and its earlier room with the pin `$old`. Only the room in
+// `writable` lets this account change pins.
+async fn pinned_pair(server: &MatrixMockServer, target: &RoomId, writable: &RoomId) -> Room {
+    let room = crate::test_support::mock_continued_room(server, Some(target)).await;
+    server.mock_room_state_encryption().plain().mount().await;
+    server
+        .mock_room_relations()
+        .ok(RoomRelationsResponseTemplate::default())
+        .mount()
+        .await;
+    let client = room.client();
+    let own = client.user_id().expect("signed in");
+    for (id, pin) in [
+        (room_id!("!old:localhost"), owned_event_id!("$old")),
+        (room_id!("!next:localhost"), owned_event_id!("$new")),
+    ] {
+        let f = EventFactory::new().room(id).sender(own);
+        let mut content = RoomPowerLevelsEventContent::new(&AuthorizationRules::V1);
+        if id == writable {
+            content.users.insert(own.to_owned(), 100.into());
+        }
+        server
+            .sync_room(
+                &client,
+                JoinedRoomBuilder::new(id)
+                    .add_state_event(f.event(content).state_key(""))
+                    .add_state_event(f.room_pinned_events(vec![pin.clone()])),
+            )
+            .await;
+        server
+            .mock_room_event()
+            .room(id)
+            .match_event_id()
+            .ok(f.text_msg("pinned").event_id(&pin).into_event())
+            .mount()
+            .await;
+    }
+    room
+}
+
+#[async_test]
+async fn test_earlier_pins_keep_own_rights() {
+    let next = room_id!("!next:localhost");
+    for writable in [room_id!("!old:localhost"), next] {
+        let server = MatrixMockServer::new().await;
+        let room = pinned_pair(&server, next, writable).await;
+        let pins = pinned_with_earlier(&room).await.expect("the pins");
+        let found: Vec<_> = pins
+            .iter()
+            .map(|pin| {
+                (
+                    pin.event_id.as_str(),
+                    pin.earlier_room.as_deref(),
+                    pin.can_unpin,
+                )
+            })
+            .collect();
+        assert_eq!(
+            found,
+            [
+                ("$old", Some("!old:localhost"), writable != next),
+                ("$new", None, writable == next),
+            ]
+        );
+    }
+}
+
+#[async_test]
+async fn test_unverified_or_left_room_pins_absent() {
+    let next = room_id!("!next:localhost");
+    let server = MatrixMockServer::new().await;
+    let forged = pinned_pair(&server, room_id!("!elsewhere:far.org"), next).await;
+    let ids =
+        |pins: Vec<PinnedMessage>| pins.into_iter().map(|pin| pin.event_id).collect::<Vec<_>>();
+    assert_eq!(
+        ids(pinned_with_earlier(&forged).await.expect("pins")),
+        ["$new"]
+    );
+
+    let server = MatrixMockServer::new().await;
+    let room = pinned_pair(&server, next, next).await;
+    server
+        .sync_room(
+            &room.client(),
+            matrix_sdk_test::LeftRoomBuilder::new(room_id!("!old:localhost")),
+        )
+        .await;
+    assert_eq!(
+        ids(pinned_with_earlier(&room).await.expect("pins")),
+        ["$new"]
+    );
+}
+
+#[async_test]
+async fn test_watch_follows_earlier_pins() {
+    let next = room_id!("!next:localhost");
+    let server = MatrixMockServer::new().await;
+    let room = pinned_pair(&server, next, next).await;
+    let client = room.client();
+    let mut ids = watch_pinned_ids(room);
+    let limit = std::time::Duration::from_secs(5);
+    for shown in [&["$new"][..], &["$old", "$new"]] {
+        let now = tokio::time::timeout(limit, ids.recv())
+            .await
+            .expect("in time");
+        assert_eq!(now.expect("ids"), shown, "own pins come first");
+    }
+
+    let old = room_id!("!old:localhost");
+    let f = EventFactory::new()
+        .room(old)
+        .sender(user_id!("@alice:localhost"));
+    server
+        .sync_room(
+            &client,
+            JoinedRoomBuilder::new(old).add_state_event(f.room_pinned_events(Vec::new())),
+        )
+        .await;
+    let then = tokio::time::timeout(limit, ids.recv())
+        .await
+        .expect("in time");
+    assert_eq!(then.expect("ids"), ["$new"], "unpinned in earlier room");
 }

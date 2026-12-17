@@ -355,12 +355,13 @@ impl Roster {
         *self.current_view.borrow()
     }
 
-    /// For the space badges on the icon strip. A muted room counts only its mentions.
+    /// For the space badges on the icon strip. A muted room counts only its mentions. Direct
+    /// messages are left out: any space admin can list one in a space.
     pub(crate) fn unread_by_room(&self) -> HashMap<String, u32> {
         self.store
             .iter::<RoomObject>()
             .filter_map(Result::ok)
-            .filter(|room| !room.is_invite() && !room.is_space())
+            .filter(|room| !room.is_invite() && !room.is_space() && !room.is_direct())
             .map(|room| (room.room_id(), unread::counted_unread(&room)))
             .filter(|(_, count)| *count > 0)
             .collect()

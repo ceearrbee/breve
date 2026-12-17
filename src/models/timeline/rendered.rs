@@ -69,6 +69,40 @@ impl super::TimelineItemObject {
         self.imp().body_clamped.get()
     }
 
+    /// Renders the HTML of the SDK item again, for a new light, dark or contrast look. A redraw
+    /// drops the selection, so a row with the same colors draws nothing.
+    pub(crate) fn recolor(&self) {
+        let imp = self.imp();
+        let (bound, rendered) = (imp.row_binds.get() > 0, imp.markup_computed.get());
+        if !bound && !rendered {
+            return;
+        }
+        let html = imp.item.borrow().as_ref().and_then(|item| {
+            let message = item.as_event()?.content().as_message()?;
+            message_html(message).or_else(|| attachment_line(message)?.1)
+        });
+        if html.is_none() {
+            return;
+        }
+        let shown = || {
+            [
+                self.rendered_markup(),
+                self.rendered_markup_revealed(),
+                self.rendered_quote(),
+                self.rendered_quote_revealed(),
+            ]
+        };
+        // A receipt drops the markup that a row still shows, so there is nothing to compare.
+        let before = rendered.then(shown);
+        imp.html_source.replace(html);
+        self.clear_rendered_markup();
+        imp.markup_computed.set(false);
+        // An item that no row shows renders at its next bind.
+        if bound && before.is_none_or(|before| before != shown()) {
+            self.set_revision(self.revision().wrapping_add(1));
+        }
+    }
+
     pub(crate) fn show_full_message(&self) {
         let imp = self.imp();
         imp.show_full.set(true);

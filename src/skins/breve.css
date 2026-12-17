@@ -61,6 +61,16 @@ tooltip {
   border-top-right-radius: 5px;
 }
 
+.style-bubbles .message-row.grouped .msg-body:dir(rtl) {
+  border-top-left-radius: 12px;
+  border-top-right-radius: 5px;
+}
+
+.style-bubbles .message-row.from-me.grouped .msg-body:dir(rtl) {
+  border-top-left-radius: 5px;
+  border-top-right-radius: 12px;
+}
+
 .breve-signin {
   background:
     radial-gradient(120% 70% at 50% -10%,

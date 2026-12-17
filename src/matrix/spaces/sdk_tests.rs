@@ -883,6 +883,13 @@ async fn test_bulk_actions_skip_direct_messages() {
     let (managed, not_in) = super::joined_rooms(&client, &all);
     let managed: Vec<String> = managed.iter().map(|r| r.room_id().to_string()).collect();
     assert_eq!((managed, not_in), (vec![group.to_string()], 0));
+
+    // A direct message the user left isn't a room to join either.
+    server
+        .sync_room(&client, matrix_sdk_test::LeftRoomBuilder::new(dm))
+        .await;
+    let (managed, not_in) = super::joined_rooms(&client, &all);
+    assert_eq!((managed.len(), not_in), (1, 0));
 }
 
 #[async_test]

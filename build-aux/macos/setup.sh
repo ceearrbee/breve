@@ -10,8 +10,8 @@
 # Usage:  build-aux/macos/setup.sh            dependencies only
 #         build-aux/macos/setup.sh --build    and a development build in _build
 #         build-aux/macos/setup.sh --run      build, then start it with a test keyring
-#                                             (after the first setup, it skips MacPorts)
 #         build-aux/macos/setup.sh --bundle   and the .dmg of bundle.sh
+# After the first setup only the plain form updates the dependencies.
 set -euo pipefail
 
 SOURCE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -209,7 +209,7 @@ build_dev() {
     glib-compile-schemas --targetdir=_build/data data
 }
 
-if [[ "$MODE" == --run && -f "$ENV_FILE" ]]; then
+if [[ -n "$MODE" && -f "$ENV_FILE" ]]; then
     # shellcheck source=/dev/null
     . "$ENV_FILE"
 else
@@ -229,8 +229,9 @@ case "$MODE" in
     --run)
         build_dev
         mkdir -p -m 700 "$(dirname "$KEYRING")"
-        # A file keyring with a fixed password: its tokens are plain text.
-        BREVE_KEYRING_FILE="$KEYRING" GSETTINGS_SCHEMA_DIR="$SOURCE_ROOT/_build/data" \
+        # Each rebuild is a new program to the keychain, which would ask every time. This file has
+        # a fixed password: its tokens are plain text.
+        BREVE_KEYRING_FILE="$KEYRING" XDG_DATA_DIRS="$DEPS/share:$PREFIX/share" GSETTINGS_SCHEMA_DIR="$SOURCE_ROOT/_build/data" \
             exec "$SOURCE_ROOT/_build/src/breve"
         ;;
     --bundle)

@@ -187,7 +187,8 @@ sync_tree() {
 # A swap file of BREVE_BSD_SWAP MiB (8192), created once: the release build with thin LTO peaks
 # above the 4 to 6 GiB that the VM gets.
 swap() {
-    # The mark comes last; an interrupted dd creates the file again.
+    # The mark comes last; an interrupted dd creates the file again. swapon fails where the image's
+    # own swap is already on, so swapinfo decides.
     vm "test -f /usr/swap0.done" && return
     # A swap file from before the mark is in use: keep it.
     vm "swapinfo | grep -q md99 && touch /usr/swap0.done" && return
@@ -195,7 +196,7 @@ swap() {
     vm "rm -f /usr/swap0 && dd if=/dev/zero of=/usr/swap0 bs=1m count=${BREVE_BSD_SWAP:-8192} status=none &&
         chmod 600 /usr/swap0 &&
         { grep -q /usr/swap0 /etc/fstab || echo 'md99 none swap sw,file=/usr/swap0,late 0 0' >> /etc/fstab; } &&
-        swapon -aL && touch /usr/swap0.done"
+        { swapon -aL; swapinfo | grep -q md99; } && touch /usr/swap0.done"
 }
 
 build() {

@@ -215,11 +215,21 @@ fn retire_old_stores(db_path: &str, round: u64) {
         crate::logging::warn_err(
             "old store cleanup panicked",
             crate::support::runtime::spawn_blocking_tokio(move || {
-                remove_old_stores(&[session_dir(), cache_dir()], &keep, || still_round(round));
+                remove_old_stores(&old_store_dirs(), &keep, || still_round(round));
             })
             .await,
         );
     });
+}
+
+// The session folder stays after a lost key: the keyring file set aside can hold the passphrase of
+// an old store, which has room keys.
+fn old_store_dirs() -> Vec<std::path::PathBuf> {
+    let mut dirs = vec![cache_dir()];
+    if !crate::profile::keyring::was_set_aside() {
+        dirs.push(session_dir());
+    }
+    dirs
 }
 
 fn remove_old_stores(dirs: &[std::path::PathBuf], keep: &str, current: impl Fn() -> bool) {

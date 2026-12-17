@@ -35,7 +35,7 @@ pub(crate) fn confirm(
                 let dialog = crate::support::widgets::alert(
                     Some(&gettextrs::gettext("Can't Change Picture")),
                     Some(&gettextrs::gettext(
-                        "Your current picture or room pictures couldn't be read, so rooms with their own picture can't be found. Nothing was changed.",
+                        "Breve couldn't read your current picture or your profile in a room. Try again.",
                     )),
                     &[("close", &gettextrs::gettext("Close"))],
                 );

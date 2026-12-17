@@ -224,6 +224,11 @@ pub(crate) fn show_touch_card(
     Some(popover)
 }
 
+/// What Flatpak says about this install. `None` outside a Flatpak.
+pub(crate) fn flatpak_info() -> Option<String> {
+    std::fs::read_to_string("/.flatpak-info").ok()
+}
+
 /// Whether the desktop lets Breve post a notification, or `None` if it can't tell.
 pub(crate) fn notifications_allowed() -> Option<bool> {
     {

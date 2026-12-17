@@ -180,7 +180,7 @@ impl ChatView {
 
     /// Saves held text to the room's draft and a held voice message as the kept recording.
     /// Files and polls can't be saved, so the toast asks the user to send them again.
-    pub(super) fn keep_held_posts(&self) {
+    pub(crate) fn keep_held_posts(&self) {
         let imp = self.imp();
         let (posts, room) = imp.focus.take_posts();
         let room = room.or_else(|| {

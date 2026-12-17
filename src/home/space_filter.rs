@@ -64,7 +64,7 @@ pub(crate) fn tiles(
         let ids = children.get(&id).cloned().unwrap_or_default();
         let rooms: Vec<FeedRoom> = candidates
             .iter()
-            .filter(|room| ids.contains(&room.id))
+            .filter(|room| ids.contains(&room.id) && !room.direct)
             .cloned()
             .collect();
         let (unread, mention) = digest::space_unread(&rooms);
@@ -172,6 +172,29 @@ mod tests {
             &[tile("!b", 2, false), tile("!a", 1, false)]
         ));
         assert!(!same_spaces(&shown, &[tile("!a", 1, false)]));
+    }
+
+    #[test]
+    fn chip_skips_direct_messages() {
+        skip_without_gtk!();
+        let roster = Roster::new();
+        let space: RoomObject = glib::Object::new();
+        space.set_room_id("!s:example.org");
+        space.set_is_space(true);
+        roster.insert_synthetic(&space);
+        let feed = |id: &str, direct| FeedRoom {
+            id: id.to_owned(),
+            direct,
+            unread: 5,
+            has_mention: direct,
+            ..FeedRoom::default()
+        };
+        let candidates = [feed("!g:example.org", false), feed("!d:example.org", true)];
+        let ids = candidates.iter().map(|room| room.id.clone()).collect();
+        let children = HashMap::from([("!s:example.org".to_owned(), ids)]);
+        let tiles = tiles(&roster, &children, &candidates);
+        assert_eq!(tiles.len(), 1);
+        assert_eq!((tiles[0].unread, tiles[0].mention), (5, false));
     }
 
     #[test]

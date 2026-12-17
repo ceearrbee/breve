@@ -53,8 +53,17 @@ fn rgba(hex: u32) -> gdk::RGBA {
     gdk::RGBA::new(channel(16), channel(8), channel(0), 1.0)
 }
 
+// GTK aborts on a renderer that is dropped while realized, where its assertions are on (FreeBSD).
+struct Realized(gsk::CairoRenderer);
+
+impl Drop for Realized {
+    fn drop(&mut self) {
+        self.0.unrealize();
+    }
+}
+
 thread_local! {
-    static RENDERER: std::cell::RefCell<Option<gsk::Renderer>> =
+    static RENDERER: std::cell::RefCell<Option<Realized>> =
         const { std::cell::RefCell::new(None) };
     // Set at quit after the renderer is released, so no avatar creates another one then.
     static RELEASED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
@@ -70,18 +79,16 @@ fn with_renderer<R>(with: impl FnOnce(&gsk::Renderer) -> R) -> Option<R> {
             if renderer.realize(None).is_err() {
                 return None;
             }
-            held.replace(Some(renderer.upcast()));
+            held.replace(Some(Realized(renderer)));
         }
-        held.borrow().as_ref().map(with)
+        held.borrow().as_ref().map(|held| with(held.0.upcast_ref()))
     })
 }
 
 /// Call at quit while GDK is still up, or the thread local drops it in the exit handlers.
 pub(crate) fn release_renderer() {
     RELEASED.set(true);
-    if let Some(renderer) = RENDERER.with(|held| held.borrow_mut().take()) {
-        renderer.unrealize();
-    }
+    RENDERER.take();
 }
 
 /// `None` without a renderer, as after the quit.

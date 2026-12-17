@@ -713,18 +713,79 @@ async fn test_returned_search_token_ends_list() {
         })))
         .mount(server.server())
         .await;
-    let first = super::search_messages(&client, "word", None, None, SearchOrder::Newest)
+    let first = super::search_messages(&client, "word", &[], None, SearchOrder::Newest)
         .await
         .expect("a page");
     assert_eq!(first.next_batch.as_deref(), Some("t1"));
     let again = super::search_messages(
         &client,
         "word",
-        None,
+        &[],
         Some("t1".to_owned()),
         SearchOrder::Newest,
     )
     .await
     .expect("a page");
     assert_eq!(again.next_batch, None);
+}
+
+// Synapse searches each predecessor that a create event names, so a hit can come from a room that
+// nobody asked for.
+#[async_test]
+async fn test_search_keeps_asked_rooms() {
+    use matrix_sdk::ruma::{owned_room_id, RoomId};
+    use wiremock::matchers::{body_partial_json, method, path};
+    use wiremock::{Mock, ResponseTemplate};
+    let server = MatrixMockServer::new().await;
+    let client = server.client_builder().build().await;
+    let result = |room: &RoomId, id: &EventId| {
+        let event = EventFactory::new()
+            .room(room)
+            .sender(user_id!("@alice:localhost"))
+            .text_msg("word")
+            .event_id(id)
+            .into_raw_timeline();
+        serde_json::json!({ "rank": 1.0, "result": event })
+    };
+    let (new, old) = (room_id!("!new:localhost"), room_id!("!old:localhost"));
+    let forged = room_id!("!forged:localhost");
+    Mock::given(method("POST"))
+        .and(path("/_matrix/client/v3/search"))
+        .and(body_partial_json(serde_json::json!({
+            "search_categories": { "room_events": {
+                "filter": { "rooms": ["!new:localhost", "!old:localhost"] }
+            } }
+        })))
+        .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+            "search_categories": { "room_events": {
+                "results": [
+                    result(new, event_id!("$new")),
+                    result(forged, event_id!("$forged")),
+                    result(old, event_id!("$old")),
+                ],
+                "next_batch": "t1"
+            } }
+        })))
+        .expect(2)
+        .mount(server.server())
+        .await;
+    let rooms = [
+        owned_room_id!("!new:localhost"),
+        owned_room_id!("!old:localhost"),
+    ];
+    for from in [None, Some("t0".to_owned())] {
+        let page = super::search_messages(&client, "word", &rooms, from, SearchOrder::Newest)
+            .await
+            .expect("a page");
+        let found: Vec<_> = page
+            .hits
+            .iter()
+            .map(|hit| (hit.room_id.as_str(), hit.event_id.as_str()))
+            .collect();
+        assert_eq!(
+            found,
+            [("!new:localhost", "$new"), ("!old:localhost", "$old")]
+        );
+        assert_eq!(page.next_batch.as_deref(), Some("t1"), "both rooms page on");
+    }
 }

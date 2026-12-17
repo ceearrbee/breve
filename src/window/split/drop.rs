@@ -28,6 +28,18 @@ pub(super) fn drop_side(x: f64, y: f64, width: f64, height: f64) -> Option<Side>
     .map(|(_, side)| side)
 }
 
+// The panes and the hint mirror in right-to-left text, so `Side::Left` is the start side there.
+fn side_at(area: &impl IsA<gtk::Widget>, x: f64, y: f64) -> Option<Side> {
+    let area = area.as_ref();
+    let width = f64::from(area.width());
+    let x = if area.direction() == gtk::TextDirection::Rtl {
+        width - x
+    } else {
+        x
+    };
+    drop_side(x, y, width, f64::from(area.height()))
+}
+
 impl MatrixClientWindow {
     pub(super) fn accept_tab_drops(&self, parts: &Rc<PaneParts>) {
         let id = parts.id;
@@ -38,10 +50,7 @@ impl MatrixClientWindow {
         let area = parts.overlay.downgrade();
         target.connect_motion(move |_, x, y| {
             if let (Some(hint), Some(area)) = (hint.upgrade(), area.upgrade()) {
-                show_hint(
-                    &hint,
-                    drop_side(x, y, f64::from(area.width()), f64::from(area.height())),
-                );
+                show_hint(&hint, side_at(&area, x, y));
             }
             gdk::DragAction::MOVE
         });
@@ -65,12 +74,7 @@ impl MatrixClientWindow {
                     target.reject();
                     return false;
                 }
-                let side = drop_side(
-                    x,
-                    y,
-                    f64::from(parts.overlay.width()),
-                    f64::from(parts.overlay.height()),
-                );
+                let side = side_at(&parts.overlay, x, y);
                 window.imp().drop_intent.set(Some((id, side)));
                 true
             }
@@ -138,6 +142,18 @@ mod tests {
         assert_eq!(drop_side(95.0, 50.0, 100.0, 100.0), Some(Side::Right));
         assert_eq!(drop_side(50.0, 5.0, 100.0, 100.0), Some(Side::Up));
         assert_eq!(drop_side(50.0, 95.0, 100.0, 100.0), Some(Side::Down));
+    }
+
+    #[test]
+    fn drop_side_mirrors_in_rtl() {
+        skip_without_gtk!();
+        let area = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        area.allocate(100, 100, -1, None);
+        area.set_direction(gtk::TextDirection::Ltr);
+        assert_eq!(side_at(&area, 5.0, 50.0), Some(Side::Left));
+        area.set_direction(gtk::TextDirection::Rtl);
+        assert_eq!(side_at(&area, 5.0, 50.0), Some(Side::Right));
+        assert_eq!(side_at(&area, 50.0, 5.0), Some(Side::Up));
     }
 
     #[test]

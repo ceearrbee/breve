@@ -76,6 +76,10 @@
   padding: calc(8px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1)) calc(14px * var(--breve-scale, 1));
 }
 
+.identity-card:dir(rtl) {
+  padding: calc(8px * var(--breve-scale, 1)) calc(14px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1));
+}
+
 .identity-card .identity-name {
   font-weight: 700;
 }

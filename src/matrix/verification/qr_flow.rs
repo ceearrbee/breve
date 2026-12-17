@@ -328,3 +328,94 @@ fn qr_shown_once_not_repeated() {
         );
     });
 }
+
+// Puts the public identity of another sign-in of `client`'s user in its store, as if the identity
+// was reset elsewhere.
+async fn replace_public_identity(client: &Client) {
+    use matrix_sdk_base::crypto::store::types::{Changes, IdentityChanges};
+    use matrix_sdk_base::crypto::store::CryptoStore;
+    use matrix_sdk_base::crypto::{UserIdentity, UserIdentityData};
+
+    let user = client.user_id().expect("a user");
+    let server = MatrixMockServer::new().await;
+    server.mock_crypto_endpoints_preset().await;
+    let other = server
+        .client_builder_for_crypto_end_to_end(user, &owned_device_id!("OTHER"))
+        .build()
+        .await;
+    other
+        .encryption()
+        .bootstrap_cross_signing(None)
+        .await
+        .expect("cross-signing");
+    let machine = other.olm_machine_for_testing().await;
+    let identity = machine
+        .as_ref()
+        .expect("a machine")
+        .get_identity(user, None)
+        .await
+        .expect("a store");
+    let Some(UserIdentity::Own(identity)) = identity else {
+        panic!("the other sign-in has an identity");
+    };
+    let changes = Changes {
+        identities: IdentityChanges {
+            changed: vec![UserIdentityData::Own((*identity).clone())],
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let machine = client.olm_machine_for_testing().await;
+    let store = machine.as_ref().expect("a machine").store();
+    CryptoStore::save_changes(&**store, changes)
+        .await
+        .expect("the store takes it");
+}
+
+#[test]
+fn mismatched_keys_ask_for_recovery_key() {
+    on_app_runtime(async {
+        let server = MatrixMockServer::new().await;
+        let user: OwnedUserId = owned_user_id!("@alice:example.org");
+        let (trusted, breve, queue) = two_devices(&server, &user).await;
+        // The device that holds the keys runs the driver here.
+        let identity = trusted
+            .encryption()
+            .request_user_identity(&user)
+            .await
+            .expect("a request")
+            .expect("an identity");
+        let request = identity.request_verification().await.expect("a request");
+        let flow_id = wait_for_flow(&queue, &breve).await;
+        deliver(&server, &queue, &breve).await;
+        breve
+            .encryption()
+            .get_verification_request(&user, &flow_id)
+            .await
+            .expect("the other device has the request")
+            .accept()
+            .await
+            .expect("the accept");
+        deliver(&server, &queue, &trusted).await;
+        assert!(request.is_ready(), "the accept arrived");
+        replace_public_identity(&trusted).await;
+
+        let (mut updates, _controls) = super::spawn_driver(request);
+        let end = tokio::time::timeout(Duration::from_secs(5), async {
+            while let Some(update) = updates.recv().await {
+                if let VerificationUpdate::Cancelled { .. } | VerificationUpdate::Failed { .. } =
+                    update
+                {
+                    return Some(update);
+                }
+            }
+            None
+        })
+        .await
+        .expect("the flow ends");
+        let Some(VerificationUpdate::Cancelled { reason }) = end else {
+            panic!("{end:?}");
+        };
+        assert!(reason.contains("recovery key"), "{reason}");
+    });
+}

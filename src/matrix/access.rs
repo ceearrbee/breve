@@ -3,8 +3,12 @@
 
 use matrix_sdk::ruma::api::client::room::Visibility;
 use matrix_sdk::ruma::events::room::guest_access::{GuestAccess, RoomGuestAccessEventContent};
-use matrix_sdk::ruma::events::room::history_visibility::HistoryVisibility;
-use matrix_sdk::ruma::events::room::join_rules::{AllowRule, JoinRule, Restricted};
+use matrix_sdk::ruma::events::room::history_visibility::{
+    HistoryVisibility, RoomHistoryVisibilityEventContent,
+};
+use matrix_sdk::ruma::events::room::join_rules::{
+    AllowRule, JoinRule, Restricted, RoomJoinRulesEventContent,
+};
 use matrix_sdk::ruma::events::StateEventType;
 use matrix_sdk::ruma::OwnedRoomId;
 use matrix_sdk::Room;
@@ -162,7 +166,6 @@ pub(crate) async fn set_join_space(
     id: &OwnedRoomId,
     on: bool,
 ) -> Result<(), RoomSettingsError> {
-    use matrix_sdk::ruma::events::room::join_rules::RoomJoinRulesEventContent;
     let held = match fetch::<RoomJoinRulesEventContent>(room).await {
         Fetched::Present(content) => content.join_rule,
         Fetched::Absent => return Err(RoomSettingsError::Changed),
@@ -188,7 +191,6 @@ pub(crate) async fn set_join_rule_from(
     shown: JoinKind,
     rule: JoinRule,
 ) -> Result<(), RoomSettingsError> {
-    use matrix_sdk::ruma::events::room::join_rules::RoomJoinRulesEventContent;
     let held = match fetch::<RoomJoinRulesEventContent>(room).await {
         Fetched::Present(content) => join_kind_of(Some(&content.join_rule)),
         Fetched::Absent => join_kind_of(None),
@@ -215,7 +217,7 @@ pub(crate) fn history_index(visibility: &HistoryVisibility) -> u32 {
         .unwrap_or(2)
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 #[expect(clippy::struct_excessive_bools)]
 pub(crate) struct Access {
     pub join: JoinKind,
@@ -257,12 +259,25 @@ pub(crate) async fn access(room: &Room) -> Access {
         .ok()
         .map(|versions| versions.default.to_string());
     // Sliding sync doesn't have guest access. The store never has it.
-    let guests = match fetch::<RoomGuestAccessEventContent>(room).await {
+    let (guests, rule, history) = tokio::join!(
+        fetch::<RoomGuestAccessEventContent>(room),
+        fetch::<RoomJoinRulesEventContent>(room),
+        fetch::<RoomHistoryVisibilityEventContent>(room),
+    );
+    let guests = match guests {
         Fetched::Present(content) => Some(content.guest_access == GuestAccess::CanJoin),
         Fetched::Absent => Some(false),
         Fetched::Unknown => None,
     };
-    let rule = room.join_rule();
+    // The store gets a write back only with a later sync, and the page reloads before that.
+    let rule = match rule {
+        Fetched::Present(content) => Some(content.join_rule),
+        Fetched::Absent | Fetched::Unknown => room.join_rule(),
+    };
+    let history = match history {
+        Fetched::Present(content) => content.history_visibility,
+        Fetched::Absent | Fetched::Unknown => room.history_visibility_or_default(),
+    };
     let join = join_kind_of(rule.as_ref());
     let holding = super::spaces::spaces_holding(room).await;
     Access {
@@ -274,7 +289,7 @@ pub(crate) async fn access(room: &Room) -> Access {
             join,
         ),
         spaces: space_options(&holding, &allowed_spaces(rule.as_ref())),
-        history: room.history_visibility_or_default(),
+        history,
         published,
         guests: guests.unwrap_or(false),
         encrypted: super::encryption_of(room).await,
@@ -454,10 +469,40 @@ mod tests {
 
 #[cfg(test)]
 mod sdk_tests {
+    use matrix_sdk::ruma::events::room::history_visibility::HistoryVisibility;
     use matrix_sdk::ruma::events::room::join_rules::JoinRule;
     use matrix_sdk::ruma::{owned_room_id, room_id};
     use matrix_sdk::test_utils::mocks::MatrixMockServer;
     use matrix_sdk_test::async_test;
+
+    // The store gets a write back only with a later sync.
+    #[async_test]
+    async fn test_access_read_from_homeserver() {
+        let server = MatrixMockServer::new().await;
+        let room =
+            crate::test_support::mock_joined_room(&server, room_id!("!here:localhost")).await;
+        let state = |kind: &str, content: serde_json::Value| {
+            wiremock::Mock::given(wiremock::matchers::method("GET"))
+                .and(wiremock::matchers::path_regex(format!(
+                    "/rooms/.*/state/{kind}"
+                )))
+                .respond_with(wiremock::ResponseTemplate::new(200).set_body_json(content))
+        };
+        let stored = super::access(&room).await;
+        assert_eq!(stored.join, super::join_kind_of_room(&room), "not read");
+        let rule = serde_json::json!({"join_rule": "restricted", "allow": [
+            {"type": "m.room_membership", "room_id": "!s:example.org"}
+        ]});
+        let history = serde_json::json!({"history_visibility": "world_readable"});
+        let join = state("m.room.join_rules", rule);
+        join.mount(server.server()).await;
+        let readers = state("m.room.history_visibility", history);
+        readers.mount(server.server()).await;
+        let access = super::access(&room).await;
+        assert_eq!(access.join, super::JoinKind::Space);
+        assert!(access.spaces.iter().any(|space| space.allowed));
+        assert_eq!(access.history, HistoryVisibility::WorldReadable);
+    }
 
     #[async_test]
     async fn test_space_switch_includes_new_space() {

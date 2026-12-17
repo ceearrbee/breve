@@ -167,7 +167,11 @@ impl Search {
             // The two futures together are large, so they are boxed.
             both(
                 Box::pin(crate::matrix::search_messages(
-                    &client, &term, None, None, order,
+                    &client,
+                    &term,
+                    &[],
+                    None,
+                    order,
                 )),
                 Box::pin(crate::matrix::search_device(&client, &term, None)),
             )
@@ -186,7 +190,7 @@ impl Search {
         );
         self.ask(async move {
             let server =
-                crate::matrix::search_messages(&client, &term, None, Some(from), order).await;
+                crate::matrix::search_messages(&client, &term, &[], Some(from), order).await;
             (server, Vec::new())
         });
     }

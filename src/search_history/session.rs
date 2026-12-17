@@ -56,6 +56,8 @@ pub(super) struct Session {
     pub(super) target: Target,
     room_name: String,
     encrypted: bool,
+    // The joined, verified room before an upgrade, kept once found.
+    earlier: std::sync::Arc<tokio::sync::OnceCell<Room>>,
     pinned: HashSet<String>,
     // Read once. `None` before the read.
     device: RefCell<Option<Vec<Found>>>,
@@ -112,6 +114,7 @@ impl Session {
             target,
             room_name: room_name.to_owned(),
             encrypted,
+            earlier: std::sync::Arc::default(),
             pinned,
             device: RefCell::default(),
             loaded: RefCell::default(),
@@ -138,6 +141,11 @@ impl Session {
 
     pub(super) fn room(&self) -> &Room {
         &self.target.room
+    }
+
+    fn earlier(&self) -> impl std::future::Future<Output = Option<Room>> + Send + 'static {
+        let (earlier, room) = (std::sync::Arc::clone(&self.earlier), self.room().clone());
+        async move { held_earlier(&earlier, &room).await }
     }
 
     pub(super) fn room_name(&self) -> &str {
@@ -231,19 +239,31 @@ impl Session {
         }
     }
 
-    /// Reads the messages, with deletions grouped, and the room events from the cache.
+    /// Reads both rooms' messages, with deletions grouped, and room events from the cache.
     pub(super) fn read_device(self: &Rc<Self>) {
         self.ui.stack.set_visible_child_name(view::LOADING);
-        let room = self.room().clone();
+        let (room, earlier) = (self.room().clone(), self.earlier());
         self.ask(
             async move {
-                let entries = crate::matrix::read_archive_grouped(&room).await;
-                let events = crate::matrix::read_room_events(&room).await;
-                (entries, events)
+                let earlier = earlier.await;
+                let id = earlier.as_ref().map(|room| room.room_id().to_string());
+                let mut parts = Vec::new();
+                for (room, id) in std::iter::once((room, None)).chain(earlier.zip(Some(id))) {
+                    let entries = crate::matrix::read_archive_grouped(&room).await;
+                    let events = crate::matrix::read_room_events(&room).await;
+                    parts.push((id, entries, events));
+                }
+                parts
             },
-            |session, (entries, events)| {
-                let mut rows: Vec<Found> = entries.into_iter().map(Found::from).collect();
-                rows.extend(room_event_rows(&events, true));
+            |session, parts| {
+                let mut rows = Vec::new();
+                for (earlier_room, entries, events) in parts {
+                    let part = entries.into_iter().map(Found::from);
+                    rows.extend(part.chain(room_event_rows(&events, true)).map(|row| Found {
+                        earlier_room: earlier_room.clone(),
+                        ..row
+                    }));
+                }
                 session.device.replace(Some(rows));
                 session.show();
             },
@@ -322,7 +342,9 @@ impl Session {
             self.loaded.borrow_mut().clear();
             self.hits.borrow_mut().clear();
         }
-        let client = self.room().client();
+        // The next page asks for the rooms of the first one.
+        let known = from.is_some().then(|| self.earlier.get().cloned());
+        let (client, earlier) = (self.room().client(), self.earlier());
         let (room_id, word, order) = (
             self.room().room_id().to_owned(),
             question.word.clone(),
@@ -331,7 +353,13 @@ impl Session {
         let seen = u32::try_from(self.hits.borrow().len()).unwrap_or(u32::MAX);
         self.ask(
             async move {
-                crate::matrix::search_messages(&client, &word, Some(&*room_id), from, order).await
+                let earlier = match known {
+                    Some(known) => known,
+                    None => earlier.await,
+                };
+                let earlier = earlier.map(|room| room.room_id().to_owned());
+                let rooms: Vec<_> = std::iter::once(room_id).chain(earlier).collect();
+                crate::matrix::search_messages(&client, &word, &rooms, from, order).await
             },
             move |session, answer| match answer {
                 Ok(mut page) => {
@@ -341,9 +369,9 @@ impl Session {
                     }
                     // A message and its edit can arrive on two pages and are joined here.
                     let hits = crate::matrix::merge_hits(session.hits.take(), page.hits, order);
-                    session
-                        .loaded
-                        .replace(hits.iter().cloned().map(Found::from).collect());
+                    let own = session.room().room_id().as_str();
+                    let rows = hits.iter().cloned().map(|hit| Found::of_hit(hit, own));
+                    session.loaded.replace(rows.collect());
                     session.hits.replace(hits);
                     session.next.replace(page.next_batch);
                     session.show();
@@ -421,6 +449,8 @@ impl Session {
         let held = self.device.borrow().as_ref().map_or(0, |rows| {
             rows.iter()
                 .filter(|row| row.kind != crate::domain::message_kind::Kind::RoomEvent)
+                // Only the dialog's own room loads older messages.
+                .filter(|row| row.earlier_room.is_none())
                 .map(|row| row.group_size.max(1))
                 .sum::<usize>()
         });
@@ -721,6 +751,41 @@ fn room_event_rows(events: &[crate::matrix::RoomEventEntry], from_device: bool) 
             Some(Found::of_room_event(event, line, from_device))
         })
         .collect()
+}
+
+// Keeps only a room it found, so a lookup that timed out runs again with the next request. A word
+// on This device filters the rows already read and makes none.
+async fn held_earlier(held: &tokio::sync::OnceCell<Room>, room: &Room) -> Option<Room> {
+    let lookup = || async { crate::matrix::predecessor_above(room).await.ok_or(()) };
+    held.get_or_try_init(lookup).await.ok().cloned()
+}
+
+#[cfg(test)]
+mod earlier_tests {
+    use matrix_sdk::ruma::room_id;
+    use matrix_sdk::test_utils::mocks::MatrixMockServer;
+    use matrix_sdk_test::async_test;
+
+    #[async_test]
+    async fn test_failed_lookup_runs_again() {
+        let server = MatrixMockServer::new().await;
+        let room = crate::test_support::mock_continued_room(&server, None).await;
+        let old = room_id!("!old:localhost");
+        server.sync_joined_room(&room.client(), old).await;
+        let held = tokio::sync::OnceCell::default();
+        assert!(super::held_earlier(&held, &room).await.is_none());
+        let target = serde_json::json!({"body": "moved", "replacement_room": "!next:localhost"});
+        wiremock::Mock::given(wiremock::matchers::method("GET"))
+            .and(wiremock::matchers::path_regex(r"/state/m\.room\.tombstone"))
+            .respond_with(wiremock::ResponseTemplate::new(200).set_body_json(target))
+            .expect(1)
+            .mount(server.server())
+            .await;
+        for _ in 0..2 {
+            let found = super::held_earlier(&held, &room).await.expect("the room");
+            assert_eq!(found.room_id(), old);
+        }
+    }
 }
 
 #[cfg(test)]

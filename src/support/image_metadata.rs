@@ -1,13 +1,18 @@
-//! Removes image metadata before upload: EXIF (position, camera, time), XMP, IPTC, comments,
-//! thumbnail and trailer. Pixels and the color profile stay. [`clean`] reads JPEG, PNG and WebP.
-// Each format keeps an allow-list of the parts that draw the image. A picture the camera rotated
-// gets a new EXIF block that holds only the rotation.
+//! Removes EXIF, XMP, IPTC, comments, thumbnail and trailer from a JPEG, PNG, WebP, HEIC, AVIF or
+//! TIFF before upload. Pixels and the color profile stay.
+// Each format keeps an allow-list of the parts that draw the image, except HEIF properties, which
+// have a drop list. A HEIF thumbnail stays. A JPEG, PNG or WebP that the camera rotated gets a new
+// EXIF block that holds only the rotation.
 
 use img_parts::jpeg::{markers, Jpeg, JpegSegment};
 use img_parts::png::Png;
 use img_parts::riff::RiffContent;
 use img_parts::webp::WebP;
 use img_parts::{Bytes, ImageEXIF};
+use std::io::Read;
+
+mod heif;
+mod tiff;
 
 // Header of an APP2 segment that holds a color profile.
 const ICC_HEADER: &[u8] = b"ICC_PROFILE\0";
@@ -22,6 +27,9 @@ const WEBP_KEEP: [[u8; 4]; 7] = [
     *b"VP8 ", *b"VP8L", *b"VP8X", *b"ALPH", *b"ANIM", *b"ANMF", *b"ICCP",
 ];
 const WEBP_XMP_FLAG: u8 = 0x04;
+// Bytes that a file may name more than once, such as a color profile that its pages share. A
+// crafted file can name one range thousands of times.
+const MAX_SHARED: usize = 64 << 20;
 
 /// Follows the `strip-image-metadata` key so uploads on a worker can read it. On by default.
 pub(crate) static STRIP: std::sync::LazyLock<std::sync::Arc<std::sync::atomic::AtomicBool>> =
@@ -36,11 +44,14 @@ pub(crate) fn for_upload(mime: &str, data: Vec<u8>) -> Option<Vec<u8>> {
     clean(&data).map(|cleaned| cleaned.bytes)
 }
 
-/// Whether `bytes` start as a JPEG, PNG or WebP, the only formats [`clean`] can strip.
+/// Whether `bytes` start as a format that must go through [`clean`]. An HEIF file with unknown
+/// brands and a `BigTIFF` count too, so they are refused and never sent with their metadata.
 pub(crate) fn read_format(bytes: &[u8]) -> bool {
     bytes.starts_with(&[0xFF, markers::SOI])
         || bytes.starts_with(b"\x89PNG")
         || (bytes.starts_with(b"RIFF") && bytes.get(8..12) == Some(b"WEBP"))
+        || tiff::is_tiff(bytes)
+        || bytes.get(4..8) == Some(b"ftyp")
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -51,15 +62,15 @@ pub(crate) struct Cleaned {
 
 /// `None` for an unsupported format or a damaged file.
 pub(crate) fn clean(bytes: &[u8]) -> Option<Cleaned> {
-    let data = Bytes::copy_from_slice(bytes);
+    let data = || Bytes::copy_from_slice(bytes);
     if bytes.starts_with(&[0xFF, markers::SOI]) {
         return Some(Cleaned {
-            bytes: clean_jpeg(Jpeg::from_bytes(data).ok()?)?,
+            bytes: clean_jpeg(Jpeg::from_bytes(data()).ok()?)?,
             mime: "image/jpeg",
         });
     }
     if bytes.starts_with(b"\x89PNG") {
-        let mut png = Png::from_bytes(data).ok()?;
+        let mut png = Png::from_bytes(data()).ok()?;
         let turn = png.exif().map_or(0, |exif| orientation(&exif));
         png.chunks_mut()
             .retain(|chunk| PNG_KEEP.contains(&chunk.kind()));
@@ -70,7 +81,7 @@ pub(crate) fn clean(bytes: &[u8]) -> Option<Cleaned> {
         });
     }
     if bytes.starts_with(b"RIFF") && bytes.get(8..12) == Some(b"WEBP") {
-        let mut webp = WebP::from_bytes(data).ok()?;
+        let mut webp = WebP::from_bytes(data()).ok()?;
         let turn = webp.exif().map_or(0, |exif| orientation(&exif));
         webp.chunks_mut()
             .retain(|chunk| WEBP_KEEP.contains(&chunk.id()));
@@ -82,7 +93,17 @@ pub(crate) fn clean(bytes: &[u8]) -> Option<Cleaned> {
             mime: "image/webp",
         });
     }
-    None
+    if tiff::is_tiff(bytes) {
+        return Some(Cleaned {
+            bytes: tiff::clean(bytes)?,
+            mime: "image/tiff",
+        });
+    }
+    let mime = heif::mime(bytes)?;
+    Some(Cleaned {
+        bytes: heif::clean(bytes)?,
+        mime,
+    })
 }
 
 fn clean_jpeg(mut jpeg: Jpeg) -> Option<Vec<u8>> {
@@ -187,6 +208,8 @@ fn read_orientation(tiff: &[u8]) -> Option<u16> {
 }
 
 const FOLDER: &str = "cleaned";
+// The bytes that `read_format` looks at.
+const FORMAT_LEN: u64 = 12;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Cleaning {
@@ -199,10 +222,16 @@ pub(crate) enum Cleaning {
 /// cleaning or the write failed, and the caller then sends nothing.
 pub(crate) fn cleaned_copy(path: &std::path::Path) -> Option<Cleaning> {
     let name = path.file_name()?;
-    let bytes = std::fs::read(path).ok()?;
+    let mut file = std::fs::File::open(path).ok()?;
+    let mut bytes = Vec::new();
+    file.by_ref()
+        .take(FORMAT_LEN)
+        .read_to_end(&mut bytes)
+        .ok()?;
     if !read_format(&bytes) {
         return Some(Cleaning::AsItIs);
     }
+    file.read_to_end(&mut bytes).ok()?;
     let cleaned = clean(&bytes)?;
     let folder = super::paths::private_cache_dir(FOLDER)?;
     let unique = folder.join(format!("{:016x}", rand::random::<u64>()));
@@ -234,11 +263,9 @@ impl Drop for Discard {
     }
 }
 
+// Every picture. The type can come from a name, so `read_format` then decides by the bytes.
 pub(crate) fn cleans(mime: &str) -> bool {
-    matches!(
-        mime,
-        "image/jpeg" | "image/jpg" | "image/pjpeg" | "image/png" | "image/apng" | "image/webp"
-    )
+    mime.starts_with("image/")
 }
 
 #[cfg(test)]
@@ -302,6 +329,20 @@ mod tests {
         assert_eq!(orientation(b"II*\0\xff\xff\xff\xff"), 0, "a bad offset");
         assert_eq!(orientation(b"nope"), 0);
         assert_eq!(orientation(&[]), 0);
+    }
+
+    #[test]
+    fn unreadable_layout_not_sent() {
+        let big = |mark: &[u8]| [mark, b"\x08\0\0\0GPS"].concat();
+        assert_eq!(for_upload("image/tiff", big(b"II+\0")), None);
+        assert_eq!(for_upload("image/tiff", big(b"MM\0+")), None);
+        let unknown = b"\0\0\0\x10ftypavci\0\0\0\0GPS".to_vec();
+        assert_eq!(for_upload("image/heif", unknown.clone()), None);
+        assert_eq!(
+            for_upload("image/avci", unknown),
+            None,
+            "the type GIO gives"
+        );
     }
 
     #[test]
@@ -464,10 +505,24 @@ mod tests {
     }
 
     #[test]
+    fn short_or_other_file_sent_as_is() {
+        let dir = tempfile::tempdir().unwrap();
+        for bytes in [&b""[..], b"GIF", b"GIF89a and the rest of it"] {
+            let path = dir.path().join("picture.gif");
+            std::fs::write(&path, bytes).unwrap();
+            assert_eq!(cleaned_copy(&path), Some(Cleaning::AsItIs));
+        }
+        assert_eq!(cleaned_copy(&dir.path().join("gone")), None);
+    }
+
+    #[test]
     fn only_known_formats_cleaned() {
-        assert!(cleans("image/jpeg") && cleans("image/png") && cleans("image/webp"));
         assert!(cleans("image/apng"), "GIO names an animated PNG so");
-        assert!(!cleans("image/gif") && !cleans("image/heic") && !cleans("video/mp4"));
+        assert!(!cleans("video/mp4"));
+        let gif = b"GIF89a.....".to_vec();
+        assert_eq!(for_upload("image/gif", gif.clone()), Some(gif));
+        let raw = b"\0\0\0\x10ftypcrx \0\0\0\0GPS".to_vec();
+        assert_eq!(for_upload("image/x-canon-cr3", raw), None);
     }
 
     #[test]

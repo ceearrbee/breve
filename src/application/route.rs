@@ -263,6 +263,7 @@ impl MatrixClientApplication {
         let stamp = crate::support::generation::start_open();
         let session = crate::matrix::current_session_generation();
         let held = client.clone();
+        let (room, servers) = (target.clone(), via.clone());
         crate::support::widgets::on_tokio_ok(
             self,
             async move { crate::matrix::join_public_room(&client, &target, &via).await },
@@ -277,7 +278,26 @@ impl MatrixClientApplication {
                 }
                 Err(error) => {
                     tracing::warn!(%error, "joining from address failed");
-                    crate::support::toast::toast_in_active_window(&asked.failure(&error));
+                    let request =
+                        weak!(app, move |choices: &crate::dialogs::join_sheet::Choices| {
+                            if crate::matrix::session_is(session) {
+                                app.ask_from_sheet(
+                                    held.clone(),
+                                    room.clone(),
+                                    servers.clone(),
+                                    choices.clone(),
+                                    asked,
+                                );
+                            }
+                        });
+                    if !crate::dialogs::join_sheet::offer_request(
+                        app.active_window().as_ref(),
+                        choices,
+                        error.join_failure(),
+                        request,
+                    ) {
+                        crate::support::toast::toast_in_active_window(&asked.failure(&error));
+                    }
                 }
             },
         );

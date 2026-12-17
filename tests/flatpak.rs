@@ -203,7 +203,7 @@ fn release_manifest_differs_in_source() {
         .and_then(|rest| rest.strip_suffix("',"))
         .expect("the version of meson.build");
     assert_eq!(git["tag"], format!("v{version}"));
-    // `just release-pin` sets it; a placeholder would fail on Flathub.
+    // `just release-pin` sets it; a placeholder would fail the build.
     if let Some(commit) = git.get("commit") {
         assert!(
             commit

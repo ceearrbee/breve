@@ -95,8 +95,9 @@ fn muted_row(permissions: &Permissions, listed: &Listed, asks: &Rc<Asks>) -> adw
         let (ask, user) = (asks.clone(), listed.user_id.clone());
         // Off until the page shows the answer, which limits one click to one write.
         unmute.connect_clicked(move |unmute| {
-            unmute.set_sensitive(false);
+            // The change notes the focused row, and the insensitive button drops the focus.
             (ask.change)(user.clone(), name.clone(), UserLevel::Unmute);
+            unmute.set_sensitive(false);
         });
         row.add_suffix(&unmute);
     }
@@ -193,8 +194,8 @@ fn role_choice(
             });
             (ask.level)(user.clone(), name.clone(), held);
         } else if let Some(level) = choices.levels.get(index).filter(|level| **level != held) {
-            choice.set_sensitive(false);
             (ask.change)(user.clone(), name.clone(), user_level(*level, default));
+            choice.set_sensitive(false);
         }
     });
     choice

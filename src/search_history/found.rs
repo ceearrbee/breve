@@ -25,6 +25,8 @@ pub(crate) struct Found {
     pub from_device: bool,
     /// The member a room event is about, as a removal names it. Empty for a message.
     pub subject: String,
+    /// The room of a row from before an upgrade. `None` for the dialog's own room.
+    pub earlier_room: Option<String>,
 }
 
 impl From<ArchiveEntry> for Found {
@@ -44,6 +46,7 @@ impl From<ArchiveEntry> for Found {
             match_order: u32::MAX,
             from_device: true,
             subject: String::new(),
+            earlier_room: None,
         }
     }
 }
@@ -68,6 +71,14 @@ impl From<SearchHit> for Found {
 }
 
 impl Found {
+    pub(crate) fn of_hit(mut hit: SearchHit, dialog_room: &str) -> Self {
+        let room_id = std::mem::take(&mut hit.room_id);
+        Self {
+            earlier_room: (room_id != dialog_room).then_some(room_id),
+            ..Self::from(hit)
+        }
+    }
+
     pub(crate) fn of_room_event(event: &RoomEventEntry, line: String, from_device: bool) -> Self {
         Self {
             event_id: event.event_id.clone(),
@@ -125,9 +136,11 @@ impl Found {
             .unwrap_or_else(|| crate::domain::matrix_uri::localpart(&self.sender).to_owned())
     }
 
-    /// "in a thread", "pinned", or none.
+    /// "in the earlier room", "in a thread", "pinned", or none.
     pub(crate) fn note(&self, pinned: bool) -> Option<String> {
-        if self.thread_root.is_some() {
+        if self.earlier_room.is_some() {
+            Some(gettextrs::gettext("in the earlier room"))
+        } else if self.thread_root.is_some() {
             Some(gettextrs::gettext("in a thread"))
         } else if pinned {
             Some(gettextrs::gettext("pinned"))

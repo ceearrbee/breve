@@ -417,3 +417,24 @@ fn cleanup_runs_once_on_drop() {
     drop(box_);
     assert_eq!(runs.get(), 1, "cleanup on destroy");
 }
+
+#[test]
+fn refocus_spares_claimed_focus() {
+    skip_without_gtk!();
+    let (first, second) = (gtk::Button::new(), gtk::Button::new());
+    let both = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    both.append(&first);
+    both.append(&second);
+    let window = gtk::Window::builder().child(&both).build();
+    window.present();
+    crate::test_support::pump();
+    assert!(first.grab_focus());
+    first.set_sensitive(false);
+    assert!(gtk::prelude::GtkWindowExt::focus(&window).is_none());
+    first.set_sensitive(true);
+    refocus(&first);
+    assert!(first.is_focus());
+    assert!(second.grab_focus());
+    refocus(&first);
+    assert!(second.is_focus());
+}

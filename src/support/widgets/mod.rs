@@ -336,6 +336,13 @@ pub(crate) fn ask(
     dialog.present(Some(parent));
 }
 
+/// Gives `widget` the keyboard focus that it lost while insensitive, unless the user moved on.
+pub(crate) fn refocus(widget: &impl IsA<gtk::Widget>) {
+    if widget.root().is_some_and(|root| root.focus().is_none()) {
+        widget.grab_focus();
+    }
+}
+
 const SECRET_ON_CLIPBOARD: u32 = 60;
 
 /// Copies `secret` to the clipboard of `widget`, and empties the clipboard after

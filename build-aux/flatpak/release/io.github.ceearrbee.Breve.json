@@ -49,10 +49,10 @@
       "buildsystem": "meson",
       "sources": [
         {
-          "//": "Flathub wants the commit of the tag beside it: just release-pin, once the tag is in the public repository.",
+          "//": "`just release-pin` adds the commit of the tag, once the tag is in the public repository.",
           "type": "git",
           "url": "https://github.com/ceearrbee/Breve.git",
-          "tag": "v0.2.1"
+          "tag": "v0.2.2"
         },
         "cargo-sources.json"
       ]

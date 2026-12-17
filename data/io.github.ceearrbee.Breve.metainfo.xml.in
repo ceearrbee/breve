@@ -105,6 +105,19 @@
 
   <!-- The release notes are not for translation: they are a log. -->
   <releases translate="no">
+    <release version="0.2.2" date="2026-12-17">
+      <description translate="no">
+        <p>Security update, tables in messages, search and pins across room upgrades</p>
+        <ul>
+          <li>Security update of the Matrix library that fixes five critical advisories</li>
+          <li>Tables, captions and math show in messages</li>
+          <li>Search and pins in an upgraded room cover the earlier room</li>
+          <li>Remove picture details also cleans HEIC, AVIF and TIFF, and stops DNG, NEF, CR2 and CR3 camera files</li>
+          <li>Ask to join a room that refuses a direct join</li>
+          <li>The buddy list stays visible in a narrow window with no conversation</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.1" date="2026-12-15">
       <description translate="no">
         <p>Default profile at start, the list on either side, group moderation</p>

@@ -100,12 +100,13 @@ const ACTS: [(&str, Act); 7] = [
     ("unpin", Act::Unpin),
 ];
 
-/// No text means no reply, quote or copy. Only a thread message opens a thread, and unpin needs
-/// power.
+/// No text means no reply, quote or copy, and the earlier room is closed to replies. Only a thread
+/// message opens a thread, and unpin needs power.
 pub(super) fn enabled(act: Act, pin: &PinnedMessage) -> bool {
     match act {
         Act::Thread => text::thread_of(pin).is_some(),
-        Act::Reply | Act::Quote | Act::CopyText => pin.has_words,
+        Act::Reply => pin.has_words && pin.earlier_room.is_none(),
+        Act::Quote | Act::CopyText => pin.has_words,
         Act::Unpin => pin.can_unpin,
         Act::Open | Act::CopyLink => true,
     }
@@ -268,6 +269,18 @@ mod tests {
         };
         assert!(!enabled(Act::Unpin, &pin), "Delete key too");
         assert!(enabled(Act::Open, &pin));
+    }
+
+    #[test]
+    fn earlier_pin_refuses_reply_only() {
+        let old = PinnedMessage {
+            earlier_room: Some("!old:example.org".to_owned()),
+            replies: 1,
+            ..pin()
+        };
+        for (_, act) in ACTS {
+            assert_eq!(enabled(act, &old), act != Act::Reply, "{act:?}");
+        }
     }
 
     #[test]

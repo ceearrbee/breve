@@ -32,10 +32,28 @@ pub(crate) struct PinnedMessage {
     pub text: String,
     pub has_words: bool,
     pub can_unpin: bool,
+    /// The room of a pin from before an upgrade. `None` for a pin of the room itself.
+    pub earlier_room: Option<String>,
+}
+
+/// The verified earlier room's pins, left out if they don't load, then `room`'s.
+pub(crate) async fn pinned_with_earlier(room: &Room) -> Result<Vec<PinnedMessage>, String> {
+    let earlier = async {
+        let old = super::predecessor_above(room).await?;
+        let mut pins = pinned(&old).await.ok()?;
+        for pin in &mut pins {
+            pin.earlier_room = Some(old.room_id().to_string());
+        }
+        Some(pins)
+    };
+    let (earlier, own) = tokio::join!(Box::pin(earlier), pinned(room));
+    let mut pins = earlier.unwrap_or_default();
+    pins.extend(own?);
+    Ok(pins)
 }
 
 /// `Err` carries the reason, so a failure doesn't read as no pins.
-pub(crate) async fn pinned(room: &Room) -> Result<Vec<PinnedMessage>, String> {
+async fn pinned(room: &Room) -> Result<Vec<PinnedMessage>, String> {
     let timeline = room
         .timeline_builder()
         .with_focus(TimelineFocus::PinnedEvents)
@@ -139,6 +157,7 @@ fn pinned_message(event: &matrix_sdk_ui::timeline::EventTimelineItem) -> Option<
             .and_then(|message| file_of(message.msgtype())),
         has_words: content.as_message().is_some(),
         can_unpin: false,
+        earlier_room: None,
     })
 }
 
@@ -289,29 +308,37 @@ async fn message_line(
     (!line.is_empty()).then_some((original.sender, line, action))
 }
 
+/// The pins of `room` after those of its verified earlier room, now and on each change.
 pub(crate) fn watch_pinned_ids(room: Room) -> mpsc::UnboundedReceiver<Vec<String>> {
     let (tx, rx) = mpsc::unbounded_channel();
     crate::support::runtime::spawn_detached(async move {
-        // Subscribe before reading the current IDs so no change in between is lost.
-        let mut stream = Box::pin(room.pinned_event_ids_stream());
-        let first: Vec<String> = room
-            .pinned_event_ids()
-            .unwrap_or_default()
-            .iter()
-            .map(ToString::to_string)
-            .collect();
-        if tx.send(first.clone()).is_err() {
+        // The lookup of the earlier room can wait for the homeserver.
+        let mut last = pin_order(&room);
+        if tx.send(last.clone()).is_err() {
             return;
         }
-        let mut last = Some(first);
-        while let Some(Some(ids)) = crate::support::runtime::unless_closed(&tx, stream.next()).await
-        {
-            let ids: Vec<String> = ids.iter().map(ToString::to_string).collect();
-            if last.as_ref() != Some(&ids) {
-                last = Some(ids.clone());
+        let earlier = super::predecessor_above(&room).await;
+        let rooms: Vec<Room> = earlier.into_iter().chain([room]).collect();
+        // Subscribe before reading the current IDs so no change in between is lost.
+        let mut changes = futures_util::stream::select_all(
+            rooms
+                .iter()
+                .map(|room| Box::pin(room.pinned_event_ids_stream())),
+        );
+        let held = || rooms.iter().flat_map(pin_order).collect::<Vec<String>>();
+        loop {
+            let ids = held();
+            if last != ids {
+                last.clone_from(&ids);
                 if tx.send(ids).is_err() {
                     break;
                 }
+            }
+            if !matches!(
+                crate::support::runtime::unless_closed(&tx, changes.next()).await,
+                Some(Some(_))
+            ) {
+                break;
             }
         }
     });

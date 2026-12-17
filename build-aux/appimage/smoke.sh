@@ -124,7 +124,7 @@ if [ "$SMOKE_PART" = blocked ]; then
     setup bubblewrap
     if bwrap --unshare-all --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib64 /lib64 \
         --symlink usr/bin /bin -- /bin/true 2>/dev/null; then
-        fail "the container does not block the user namespace, thus this test shows nothing"
+        fail "the container doesn't block the user namespace, so this test shows nothing"
         exit 1
     fi
     echo "bubblewrap is installed and its namespaces are blocked"
@@ -181,7 +181,7 @@ sleep 1
 copy_appdir
 # Linux Mint ships bubblewrap; the no-bubblewrap case applies only where the image has none.
 if command -v bwrap >/dev/null; then
-    echo "the image ships bubblewrap, thus the case of no bubblewrap is skipped"
+    echo "the image ships bubblewrap, so the case of no bubblewrap is skipped"
 else
     pictures plain "the machine has no bubblewrap"
     setup bubblewrap

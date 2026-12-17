@@ -106,7 +106,10 @@ fn run(
             button.set_sensitive(true);
             let Ok(declined) = declined else { return };
             match outcome(declined) {
-                Some(words) => crate::support::widgets::toast_near(button, &words),
+                Some(words) => {
+                    crate::support::widgets::refocus(button);
+                    crate::support::widgets::toast_near(button, &words);
+                }
                 None => {
                     if let Some(row) = row.upgrade() {
                         row.set_visible(false);

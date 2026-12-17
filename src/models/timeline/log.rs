@@ -611,6 +611,12 @@ impl TimelineLog {
         }
     }
 
+    pub(crate) fn recolor(&self) {
+        for item in self.store.iter::<TimelineItemObject>().flatten() {
+            item.recolor();
+        }
+    }
+
     pub(crate) fn utd_session_ids(&self) -> Vec<String> {
         let n = self.store.n_items();
         dedup_utd_sessions((0..n).filter_map(|i| {

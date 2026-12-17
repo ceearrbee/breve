@@ -166,6 +166,16 @@ pub(crate) fn asks(
     given || rule == Some(JoinRule::Knock)
 }
 
+/// Whether a refused join can become a request: the room takes one, and the account is neither
+/// banned nor already invited, joined or asking.
+pub(crate) fn asks_after_refusal(
+    rule: Option<crate::domain::directory::JoinRule>,
+    held: Option<crate::domain::directory::Membership>,
+) -> bool {
+    use crate::domain::directory::{JoinRule, Membership};
+    rule == Some(JoinRule::KnockRestricted) && matches!(held, None | Some(Membership::Leave))
+}
+
 /// The line under a user who runs the room, with the number of rooms shared with them.
 pub(crate) fn shared_line(shared: usize) -> String {
     match shared {
@@ -208,6 +218,26 @@ mod tests {
         assert!(!asks(false, Some(JoinRule::Public), None));
         assert!(!asks(false, Some(JoinRule::KnockRestricted), None));
         assert!(!asks(false, None, None));
+    }
+
+    #[test]
+    fn refused_space_room_takes_request() {
+        use crate::domain::directory::{JoinRule, Membership};
+        let rule = Some(JoinRule::KnockRestricted);
+        assert!(asks_after_refusal(rule, None));
+        assert!(asks_after_refusal(rule, Some(Membership::Leave)));
+        for held in [
+            Membership::Invite,
+            Membership::Join,
+            Membership::Knock,
+            Membership::Ban,
+        ] {
+            assert!(!asks_after_refusal(rule, Some(held)), "{held:?}");
+        }
+        for other in [JoinRule::Public, JoinRule::Restricted, JoinRule::Invite] {
+            assert!(!asks_after_refusal(Some(other), None), "{other:?}");
+        }
+        assert!(!asks_after_refusal(None, None));
     }
 
     #[test]

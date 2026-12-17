@@ -54,5 +54,9 @@ jobs:
           envs: GETTEXT_DIR CARGO_PROFILE_DEV_DEBUG CARGO_PROFILE_TEST_DEBUG CARGO_INCREMENTAL
           # The run step starts in the synced tree, so it can read the list.
           run: |
+            # The test build outgrows the 6 GiB of the VM.
+            dd if=/dev/zero of=/usr/swap0 bs=1m count=8192 status=none
+            chmod 600 /usr/swap0
+            swapon "/dev/$(mdconfig -a -t vnode -f /usr/swap0)"
             pkg install -y $(grep -v '^#' build-aux/freebsd/packages.txt)
             bash build-aux/freebsd/build.sh

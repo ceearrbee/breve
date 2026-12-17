@@ -21,3 +21,5 @@ mxid = "mxid"
 Adwaita = "Adwaita"
 # The alpha chunk of a WebP file.
 ALPH = "ALPH"
+# The track box of an HEIF or MP4 file.
+trak = "trak"

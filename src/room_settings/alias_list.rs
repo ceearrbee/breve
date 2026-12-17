@@ -70,7 +70,8 @@ impl RoomSettingsWindow {
         group
     }
 
-    // All alias writes go through here. The next rebuild resolves the aliases again.
+    // All alias writes go through here. The group is built again even where the room's addresses
+    // stay the same: the homeserver's own names can change.
     fn write_aliases<F, Fut>(&self, write: F)
     where
         F: FnOnce(matrix_sdk::Room) -> Fut + 'static,
@@ -81,6 +82,7 @@ impl RoomSettingsWindow {
         if let Some(room) = self.imp().room.borrow().as_ref() {
             forget_leads(room.room_id().as_str());
         }
+        self.imp().access_built.borrow_mut().addresses.forget();
         self.write_access(write);
     }
 

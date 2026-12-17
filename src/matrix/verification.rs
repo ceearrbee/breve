@@ -505,9 +505,18 @@ async fn fail(
         "failed to cancel failed verification",
         request.cancel().await,
     );
-    let _ = update_tx.send(VerificationUpdate::Failed {
-        error: error.to_string(),
-    });
+    let error = error.to_string();
+    // The SDK keeps the type of this error private, so only its text tells it apart.
+    let update = if error.contains("private cross-signing keys don't match") {
+        VerificationUpdate::Cancelled {
+            reason: gettextrs::gettext(
+                "This device's keys don't match your account. Enter your recovery key, then verify again.",
+            ),
+        }
+    } else {
+        VerificationUpdate::Failed { error }
+    };
+    let _ = update_tx.send(update);
 }
 
 async fn next_of<T>(stream: &mut States<T>) -> Option<T> {

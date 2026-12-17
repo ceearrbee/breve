@@ -139,6 +139,7 @@ fn connect_response_click<W, F, Fut, E>(
                     tracing::warn!(%error, "{failure}");
                     set_buttons(&held, true);
                     if let Some(button) = weak_button.upgrade() {
+                        crate::support::widgets::refocus(&button);
                         crate::support::widgets::toast_near(
                             &button,
                             &gettextrs::gettext("The homeserver refused the request. Try again."),

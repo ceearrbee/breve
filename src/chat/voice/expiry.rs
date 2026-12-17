@@ -46,6 +46,8 @@ impl ChatView {
     /// file is kept, while a recording kept earlier and not yet restored stays. Returns the file
     /// the microphone still writes, which the expiry's sweep must spare.
     pub(crate) fn keep_recording_across_expiry(&self) -> Option<std::path::PathBuf> {
+        // A voice message that waits for the live timeline is in the cache the sweep empties.
+        self.keep_held_posts();
         let key = self.draft_key()?;
         let phase = self.imp().voice.borrow().phase;
         match phase {
@@ -213,6 +215,31 @@ mod tests {
             view.imp().voice.borrow().keep_as.as_deref(),
             Some("!r:example.org")
         );
+    }
+
+    #[test]
+    fn held_voice_post_survives_expiry() {
+        let _cache = crate::test_support::isolate_user_dirs();
+        skip_without_gtk!();
+        kept::begin_session("@me:example.org");
+        let dir = tempfile::tempdir().expect("a temporary directory");
+        let path = dir.path().join("take.ogg");
+        std::fs::write(&path, b"opus").expect("a write");
+        let view = crate::chat::ChatView::default();
+        let post = crate::matrix::TimelineCommand::SendVoice {
+            path,
+            length: std::time::Duration::from_secs(3),
+            waveform: vec![0.5],
+            in_reply_to: None,
+        };
+        view.imp().focus.posts.borrow_mut().push(post);
+        view.imp()
+            .focus
+            .posts_room
+            .replace(Some("!r:example.org".to_owned()));
+        assert_eq!(view.keep_recording_across_expiry(), None);
+        let (_, back) = kept::take("!r:example.org").expect("the held voice message is kept");
+        assert_eq!(std::fs::read(&back.path).expect("audio"), b"opus");
     }
 
     #[test]

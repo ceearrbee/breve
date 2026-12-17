@@ -60,6 +60,11 @@ pub(crate) fn thread_of(pin: &PinnedMessage) -> Option<String> {
         .or_else(|| (pin.replies > 0).then(|| pin.event_id.clone()))
 }
 
+pub(crate) fn earlier_note(pin: &PinnedMessage) -> Option<String> {
+    let earlier = pin.earlier_room.is_some();
+    earlier.then(|| gettextrs::gettext("In the earlier room"))
+}
+
 pub(crate) fn note(pin: &PinnedMessage) -> Option<String> {
     let thread = if pin.thread_root.is_some() {
         Some(gettextrs::gettext("Reply in a thread"))
@@ -76,10 +81,11 @@ pub(crate) fn note(pin: &PinnedMessage) -> Option<String> {
         .file
         .as_ref()
         .map(|(name, kind)| format!("{name} · {}", file_kind(*kind)));
-    match (thread, file) {
-        (Some(thread), Some(file)) => Some(format!("{thread} · {file}")),
-        (thread, file) => thread.or(file),
-    }
+    let notes: Vec<String> = [earlier_note(pin), thread, file]
+        .into_iter()
+        .flatten()
+        .collect();
+    (!notes.is_empty()).then(|| notes.join(" · "))
 }
 
 fn file_kind(kind: PinFile) -> String {
@@ -201,6 +207,14 @@ mod tests {
         assert_eq!(
             note(&both).as_deref(),
             Some("Reply in a thread · photo.jpg · picture")
+        );
+        let old = PinnedMessage {
+            earlier_room: Some("!old:example.org".to_owned()),
+            ..both
+        };
+        assert_eq!(
+            note(&old).as_deref(),
+            Some("In the earlier room · Reply in a thread · photo.jpg · picture")
         );
     }
 

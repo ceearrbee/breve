@@ -380,7 +380,7 @@ impl MatrixClientApplication {
         found::open_after_lookup(self, stamp, room_id, event_id, lookup, open);
     }
 
-    fn open_target(&self, target: crate::matrix::HitTarget<'_>) {
+    pub(crate) fn open_target(&self, target: crate::matrix::HitTarget<'_>) {
         match target {
             crate::matrix::HitTarget::Thread { room_id, root } => {
                 self.open_room_and_thread(room_id, root);

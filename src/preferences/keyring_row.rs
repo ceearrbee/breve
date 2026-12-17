@@ -7,6 +7,10 @@ use super::Preferences;
 
 impl Preferences {
     pub(super) fn add_keyring_row(&self) {
+        // The steps are for a Secret Service, which these systems don't use.
+        if cfg!(any(target_os = "macos", windows)) {
+            return;
+        }
         let imp = self.imp();
         let Some(group) = imp
             .platform_limits_row

@@ -172,3 +172,18 @@ fn room_event_subject_is_state_key() {
     assert_eq!(row.subject, "@alice:example.org");
     assert_eq!(row.sender, "@mod:example.org");
 }
+
+#[test]
+fn hit_names_earlier_room_only() {
+    let hit = |room_id: &str| SearchHit {
+        room_id: room_id.to_owned(),
+        thread_root: Some("$root".to_owned()),
+        ..SearchHit::default()
+    };
+    let own = Found::of_hit(hit("!new:example.org"), "!new:example.org");
+    assert_eq!(own.earlier_room, None);
+    assert_eq!(own.note(false).as_deref(), Some("in a thread"));
+    let old = Found::of_hit(hit("!old:example.org"), "!new:example.org");
+    assert_eq!(old.earlier_room.as_deref(), Some("!old:example.org"));
+    assert_eq!(old.note(true).as_deref(), Some("in the earlier room"));
+}

@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use super::{blocks_new_login, own_stores, saved_items_in, NewStores, SessionError};
 use crate::profile::keyring::store_for;
+use crate::test_support::file_keyring;
 
 // A temp folder standing in for the new stores, plus a flag set when the device is revoked.
 fn setup() -> (tempfile::TempDir, String, Arc<AtomicBool>) {
@@ -110,13 +111,6 @@ fn saved_json(db_path: &str) -> Vec<u8> {
         auth: super::StoredAuth::Matrix(session),
     };
     serde_json::to_vec(&stored).expect("json")
-}
-
-async fn file_keyring() -> oo7::Keyring {
-    let file = oo7::file::Keyring::temporary(oo7::Secret::text("test"))
-        .await
-        .expect("a keyring");
-    oo7::Keyring::File(Arc::new(file))
 }
 
 #[test]

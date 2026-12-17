@@ -4,7 +4,6 @@
 #
 # Build a *testing* Breve folder that runs on a Windows PC with no MSYS2, and zip it.
 # Runs in the MSYS2 UCRT64 shell with the packages of the testbuild note plus zip.
-# Sign-in goes to a plain-text test keyring file, which Breve.cmd names (see windows_keyring.rs).
 #
 # Usage:  build-aux/windows/bundle.sh
 # Output: _dist/Breve-<version>-windows-x86_64.zip
@@ -24,9 +23,12 @@ for tool in meson zip objdump glib-compile-schemas gdk-pixbuf-query-loaders; do
     command -v "$tool" >/dev/null || { echo "error: $tool is missing (pacman -S it)" >&2; exit 1; }
 done
 
-meson setup "$BUILD_DIR" "$SOURCE_ROOT" --prefix=C:/breve -Dprofile=default -Dtest-keyring=true -Dweb-embed=disabled \
+# blueprint-compiler reads its files in Python's default encoding, cp1252 here.
+export PYTHONUTF8=1
+
+meson setup "$BUILD_DIR" "$SOURCE_ROOT" --prefix=C:/breve -Dprofile=default -Dweb-embed=disabled \
     --reconfigure 2>/dev/null \
-    || meson setup "$BUILD_DIR" "$SOURCE_ROOT" --prefix=C:/breve -Dprofile=default -Dtest-keyring=true -Dweb-embed=disabled
+    || meson setup "$BUILD_DIR" "$SOURCE_ROOT" --prefix=C:/breve -Dprofile=default -Dweb-embed=disabled
 meson compile -C "$BUILD_DIR"
 rm -rf "$STAGE"
 DESTDIR="$(cygpath -w "$STAGE")" meson install -C "$BUILD_DIR" --no-rebuild

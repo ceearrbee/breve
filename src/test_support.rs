@@ -166,6 +166,26 @@ pub(crate) fn on_app_runtime(test: impl std::future::Future<Output = ()> + Send 
     }
 }
 
+/// An empty file keyring that only this test holds. oo7 keeps it in memory.
+#[cfg(not(windows))]
+pub(crate) async fn file_keyring() -> oo7::Keyring {
+    let secret = oo7::Secret::text("test");
+    let file = oo7::file::UnlockedKeyring::temporary(secret.clone())
+        .await
+        .expect("a keyring");
+    let file = tokio::sync::RwLock::new(Some(oo7::file::Keyring::Unlocked(file)));
+    oo7::Keyring::File(std::sync::Arc::new(file), secret)
+}
+
+#[cfg(windows)]
+pub(crate) async fn file_keyring() -> crate::support::windows_keyring::Keyring {
+    use crate::support::windows_keyring::{Keyring, Secret};
+    let dir = tempfile::tempdir().expect("a folder").keep();
+    Keyring::sandboxed_with_path(dir.join("test.keyring"), Secret::text("test"))
+        .await
+        .expect("a keyring")
+}
+
 /// A client with no network. Its homeserver URL is never contacted.
 pub(crate) fn offline_client() -> matrix_sdk::Client {
     glib::MainContext::new().block_on(on_runtime(async {
@@ -249,6 +269,43 @@ pub(crate) async fn mock_plain_room(
 ) -> matrix_sdk::Room {
     server.mock_room_state_encryption().plain().mount().await;
     mock_joined_room(server, id).await
+}
+
+/// A room `!next:localhost` whose create event names `!old:localhost` as predecessor. `old_target`
+/// is the old room's stored tombstone target, `None` if this device never saw the old room.
+pub(crate) async fn mock_continued_room(
+    server: &matrix_sdk::test_utils::mocks::MatrixMockServer,
+    old_target: Option<&matrix_sdk::ruma::RoomId>,
+) -> matrix_sdk::Room {
+    use matrix_sdk::ruma::room_id;
+    use matrix_sdk_test::{event_factory::EventFactory, JoinedRoomBuilder};
+
+    let client = server.client_builder().build().await;
+    let next = room_id!("!next:localhost");
+    let admin = matrix_sdk::ruma::user_id!("@admin:localhost");
+    let version = matrix_sdk::ruma::RoomVersionId::V10;
+    if let Some(target) = old_target {
+        let f = EventFactory::new().room(room_id!("!old:localhost"));
+        // The SDK computes no rights in a room with no create event.
+        server
+            .sync_room(
+                &client,
+                JoinedRoomBuilder::new(room_id!("!old:localhost"))
+                    .add_state_event(f.create(admin, version.clone()))
+                    .add_state_event(f.room_tombstone("moved", target).sender(admin)),
+            )
+            .await;
+    }
+    let f = EventFactory::new().room(next);
+    server
+        .sync_room(
+            &client,
+            JoinedRoomBuilder::new(next).add_state_event(
+                f.create(admin, version)
+                    .predecessor(room_id!("!old:localhost")),
+            ),
+        )
+        .await
 }
 
 /// A joined room `!sh:localhost` on the app runtime, where a request from the GTK thread through

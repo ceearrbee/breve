@@ -579,6 +579,7 @@ impl SpaceView {
         let stamp = crate::support::generation::start_open();
         let (space_room, opened) = (space_room.clone(), room_id.to_owned());
         let room_id = room_id.to_owned();
+        let (space, servers) = (space_room.clone(), via.clone());
         let join = async move {
             let parsed = matrix_sdk::ruma::RoomId::parse(&room_id)?;
             crate::matrix::join_space_child(&space_room, &parsed, &via).await
@@ -586,10 +587,23 @@ impl SpaceView {
         crate::support::widgets::on_tokio_ok(self, join, move |view, result| {
             if let Err(error) = result {
                 tracing::warn!(%error, "failed to join space child");
-                crate::support::widgets::toast_near(
+                let request = weak!(
                     view,
-                    &gettextrs::gettext("Couldn't join the room"),
+                    move |choices: &crate::dialogs::join_sheet::Choices| {
+                        view.ask_child(&space, &opened, &servers, choices);
+                    }
                 );
+                if !crate::dialogs::join_sheet::offer_request(
+                    Some(view),
+                    choices,
+                    crate::matrix::DirectoryError::from(error).join_failure(),
+                    request,
+                ) {
+                    crate::support::widgets::toast_near(
+                        view,
+                        &gettextrs::gettext("Couldn't join the room"),
+                    );
+                }
                 return;
             }
             if let Some(room) = matrix_sdk::ruma::RoomId::parse(&opened)

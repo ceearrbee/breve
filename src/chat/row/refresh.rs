@@ -115,7 +115,7 @@ impl ChatRow {
             self.ensure_extras(item);
         }
 
-        self.refresh_body(item);
+        self.refresh_body(item, same_item);
         self.refresh_layout(item);
         self.refresh_state_flags(item);
         self.refresh_time_tooltip(item);
@@ -183,7 +183,7 @@ impl ChatRow {
         self.rebuild_receipts(&item.read_receipts());
     }
 
-    fn refresh_body(&self, item: &TimelineItemObject) {
+    fn refresh_body(&self, item: &TimelineItemObject, same_item: bool) {
         self.redrive_fetches(item);
         let imp = self.imp();
         let quote = self.refresh_quote(item);
@@ -196,7 +196,7 @@ impl ChatRow {
             crate::models::strip_plain_quotes(&item.shown_body()).0
         };
         let text = self.refresh_body_label(item, quote.is_empty());
-        self.refresh_code(item, &plain, &text);
+        self.refresh_code(item, &plain, &text, same_item);
         imp.show_full_button.set_visible(item.body_clamped());
 
         // A sticker's body is a shortcode or alt text, which becomes the tooltip and accessible
@@ -278,17 +278,21 @@ impl ChatRow {
     }
 
     // `text` is what the body label shows.
-    fn refresh_code(&self, item: &TimelineItemObject, plain: &str, text: &str) {
+    fn refresh_code(&self, item: &TimelineItemObject, plain: &str, text: &str, same_item: bool) {
         let imp = self.imp();
         // Rows are recycled, so both branches set the visibility.
         if let Some((around, code)) = extract_code(plain) {
             let x = self.extras();
+            // The same code of one message stays as the user left it, open or closed.
+            let is_new = !same_item || x.code_label.label() != code;
             x.code_label.set_label(&code);
             let lines = u32::try_from(code.lines().count()).unwrap_or(u32::MAX);
             let summary =
                 crate::support::i18n::ngettext("Code - {n} line", "Code - {n} lines", lines);
             x.code_expander.set_label(Some(&summary));
-            x.code_expander.set_expanded(lines <= 12);
+            if is_new {
+                x.code_expander.set_expanded(lines <= 12);
+            }
             x.code_expander.set_visible(true);
             let has_text = !around.is_empty();
             self.write_body(item, around, false, false, false);

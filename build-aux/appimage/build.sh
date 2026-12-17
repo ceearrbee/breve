@@ -582,8 +582,8 @@ VERSION="$(head -n 1 "$OUT_DIR/update.txt")"
 echo "✓ $OUT_DIR/Breve-${ARCH}.AppImage"
 echo "✓ $OUT_DIR/update.txt ($VERSION)"
 if [[ -n "$bundled_glibc" ]]; then
-    echo "• carries glibc $bundled_glibc, thus the glibc of the machine does not matter"
+    echo "• carries glibc $bundled_glibc, so the machine's glibc doesn't matter"
 else
-    echo "• the glibc of the AppDir could not be read, thus it is not stated"
+    echo "• the glibc of the AppDir couldn't be read, so it isn't stated"
 fi
 echo "• run build-aux/appimage/smoke.sh (just appimage-smoke) to start it in Ubuntu 22.04 and 24.04"

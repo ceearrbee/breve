@@ -29,7 +29,7 @@ Manual: conversations
 - Threads, replies, reactions, edits, pins and polls
 - Search and History, with jump to date, how far back it searched, and when each person joined or left
 - Search results open in a view of the conversation at that message, however old it is
-- An upgraded room's history continues into the old room
+- An upgraded room's history, search and pins continue into the old room
 - Forward a message to several conversations at once
 - Export a conversation as a web page, Markdown, text or JSON
 - Syntax highlighting in code blocks, and a name card for each sender

@@ -36,7 +36,7 @@ pub(super) fn burst_label(what: &str, keys: &[&str]) -> String {
 }
 
 /// Work one burst of keys asks of an open conversation. Each field is independent.
-#[expect(clippy::struct_excessive_bools)] // four independent answers, not a state
+#[expect(clippy::struct_excessive_bools)] // five independent answers, not a state
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct ChatUpdates {
     /// Whether to rebuild the rows. The factory reads the setting when it makes a row.
@@ -45,6 +45,8 @@ pub(crate) struct ChatUpdates {
     pub(crate) spellcheck: bool,
     /// Repaint the composer text under the formatting switch.
     pub(crate) wysiwyg: bool,
+    /// Render message colors again for a light, dark or contrast look.
+    pub(crate) colors: bool,
 }
 
 impl ChatUpdates {
@@ -55,6 +57,7 @@ impl ChatUpdates {
             filter: self.filter || other.filter,
             spellcheck: self.spellcheck || other.spellcheck,
             wysiwyg: self.wysiwyg || other.wysiwyg,
+            colors: self.colors || other.colors,
         }
     }
 
@@ -70,12 +73,12 @@ impl ChatUpdates {
     }
 
     pub(crate) fn any(self) -> bool {
-        self.rows || self.filter || self.spellcheck || self.wysiwyg
+        self.rows || self.filter || self.spellcheck || self.wysiwyg || self.colors
     }
 }
 
-/// Returns `(now, deferred)`. A hidden conversation defers the costly row rebuild and
-/// filter until the user looks at it.
+/// Returns `(now, deferred)`. A hidden conversation defers the costly row rebuild, filter
+/// and colors until the user looks at it.
 pub(crate) fn split_updates(updates: ChatUpdates, mapped: bool) -> (ChatUpdates, ChatUpdates) {
     if mapped {
         return (updates, ChatUpdates::default());
@@ -88,6 +91,7 @@ pub(crate) fn split_updates(updates: ChatUpdates, mapped: bool) -> (ChatUpdates,
     let later = ChatUpdates {
         rows: updates.rows,
         filter: updates.filter,
+        colors: updates.colors,
         ..ChatUpdates::default()
     };
     (now, later)

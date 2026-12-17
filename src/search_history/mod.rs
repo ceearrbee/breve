@@ -382,6 +382,180 @@ mod tests {
         assert!(session.ui.nothing_older.tooltip_text().is_none());
     }
 
+    fn row_rooms(session: &super::Session) -> Vec<(String, Option<String>)> {
+        let rows = session.shown().rows.borrow();
+        let pairs = rows
+            .iter()
+            .map(|row| (row.event_id.clone(), row.earlier_room.clone()));
+        let mut pairs: Vec<_> = pairs.collect();
+        pairs.sort_unstable();
+        pairs
+    }
+
+    // Show More Results asks for both rooms again, and the rows say which room they are from.
+    #[test]
+    fn search_covers_earlier_room() {
+        use wiremock::matchers::{body_partial_json, method, path};
+        skip_without_gtk!();
+        let (server, room) = crate::support::runtime::block_on_worker(async {
+            let server = matrix_sdk::test_utils::mocks::MatrixMockServer::new().await;
+            server.mock_room_state_encryption().plain().mount().await;
+            let next = matrix_sdk::ruma::room_id!("!next:localhost");
+            let room = crate::test_support::mock_continued_room(&server, Some(next)).await;
+            let event = |room: &str, id: &str| {
+                serde_json::json!({ "rank": 1.0, "result": {
+                    "type": "m.room.message", "room_id": room, "event_id": id,
+                    "sender": "@alice:localhost", "origin_server_ts": 1,
+                    "content": { "msgtype": "m.text", "body": "word" }
+                } })
+            };
+            wiremock::Mock::given(method("POST"))
+                .and(path("/_matrix/client/v3/search"))
+                .and(body_partial_json(serde_json::json!({
+                    "search_categories": { "room_events": {
+                        "filter": { "rooms": ["!next:localhost", "!old:localhost"] }
+                    } }
+                })))
+                .respond_with(wiremock::ResponseTemplate::new(200).set_body_json(
+                    serde_json::json!({
+                        "search_categories": { "room_events": {
+                            "results": [
+                                event("!next:localhost", "$new"),
+                                event("!old:localhost", "$old"),
+                            ],
+                            "next_batch": "t1"
+                        } }
+                    }),
+                ))
+                .expect(2)
+                .mount(server.server())
+                .await;
+            (server, room)
+        });
+        let (ui, _dialog) = super::view::Ui::new("Room");
+        let target = super::open::Target::new(None, &room);
+        let session = super::Session::new(&room, "Room", ui, target);
+        session.ui.entry.set_text("word");
+        session.run(true);
+        for more in [true, false] {
+            assert!(crate::test_support::pump_until(|| !session.is_busy()));
+            assert_eq!(
+                row_rooms(&session),
+                [
+                    ("$new".to_owned(), None),
+                    ("$old".to_owned(), Some("!old:localhost".to_owned())),
+                ]
+            );
+            if more {
+                session.more();
+            }
+        }
+        drop(server);
+    }
+
+    // The lookup fails for the first page and works before the second.
+    #[test]
+    fn next_page_keeps_rooms() {
+        use wiremock::matchers::{method, path, path_regex};
+        skip_without_gtk!();
+        let (server, room) = crate::support::runtime::block_on_worker(async {
+            let server = matrix_sdk::test_utils::mocks::MatrixMockServer::new().await;
+            server.mock_room_state_encryption().plain().mount().await;
+            let room = crate::test_support::mock_continued_room(&server, None).await;
+            let old = matrix_sdk::ruma::room_id!("!old:localhost");
+            server.sync_joined_room(&room.client(), old).await;
+            let page = serde_json::json!({ "search_categories": { "room_events": {
+                "results": [], "next_batch": "t1"
+            } } });
+            wiremock::Mock::given(method("POST"))
+                .and(path("/_matrix/client/v3/search"))
+                .respond_with(wiremock::ResponseTemplate::new(200).set_body_json(page))
+                .mount(server.server())
+                .await;
+            (server, room)
+        });
+        let (ui, _dialog) = super::view::Ui::new("Room");
+        let target = super::open::Target::new(None, &room);
+        let session = super::Session::new(&room, "Room", ui, target);
+        session.ui.entry.set_text("word");
+        session.run(true);
+        assert!(crate::test_support::pump_until(|| !session.is_busy()));
+        let server = crate::support::runtime::block_on_worker(async move {
+            let moved = serde_json::json!({ "replacement_room": "!next:localhost" });
+            wiremock::Mock::given(method("GET"))
+                .and(path_regex(r"/state/m\.room\.tombstone"))
+                .respond_with(wiremock::ResponseTemplate::new(200).set_body_json(moved))
+                .mount(server.server())
+                .await;
+            server
+        });
+        session.more();
+        assert!(crate::test_support::pump_until(|| !session.is_busy()));
+        let asked = crate::support::runtime::block_on_worker(async move {
+            let requests = server.server().received_requests().await;
+            requests.expect("a record of the requests")
+        });
+        let rooms: Vec<_> = asked
+            .iter()
+            .filter(|request| request.url.path().ends_with("/search"))
+            .map(|request| {
+                let body: serde_json::Value = request.body_json().expect("JSON");
+                body["search_categories"]["room_events"]["filter"]["rooms"].clone()
+            })
+            .collect();
+        let own = serde_json::json!(["!next:localhost"]);
+        assert_eq!(rooms, [own.clone(), own]);
+    }
+
+    #[test]
+    fn device_rows_cover_earlier_room() {
+        skip_without_gtk!();
+        let (_server, room) = crate::support::runtime::block_on_worker(async {
+            let server = matrix_sdk::test_utils::mocks::MatrixMockServer::new().await;
+            let next = matrix_sdk::ruma::room_id!("!next:localhost");
+            let room = crate::test_support::mock_continued_room(&server, Some(next)).await;
+            for (id, event) in [("!next:localhost", "$new"), ("!old:localhost", "$old")] {
+                let id = matrix_sdk::ruma::RoomId::parse(id).expect("a room id");
+                let event = matrix_sdk::ruma::EventId::parse(event).expect("an event id");
+                let message = matrix_sdk_test::event_factory::EventFactory::new()
+                    .room(&id)
+                    .sender(matrix_sdk::ruma::user_id!("@alice:localhost"))
+                    .text_msg("word")
+                    .event_id(&event);
+                server
+                    .sync_room(
+                        &room.client(),
+                        matrix_sdk_test::JoinedRoomBuilder::new(&id).add_timeline_event(message),
+                    )
+                    .await;
+            }
+            (server, room)
+        });
+        let (ui, _dialog) = super::view::Ui::new("Room");
+        let target = super::open::Target::new(None, &room);
+        let session = super::Session::new(&room, "Room", ui, target);
+        session.ui.scope.set_active_name(Some("device"));
+        session.ui.entry.set_text("word");
+        // The event cache takes the sync in on its own task, so the read can repeat.
+        let mut rows = Vec::new();
+        for _ in 0..50 {
+            session.run(true);
+            assert!(crate::test_support::pump_until(|| !session.is_busy()));
+            rows = row_rooms(&session);
+            if rows.len() == 2 {
+                break;
+            }
+            crate::test_support::pump_for(std::time::Duration::from_millis(20));
+        }
+        assert_eq!(
+            rows,
+            [
+                ("$new".to_owned(), None),
+                ("$old".to_owned(), Some("!old:localhost".to_owned())),
+            ]
+        );
+    }
+
     #[test]
     fn dropped_dialog_is_freed() {
         skip_without_gtk!();

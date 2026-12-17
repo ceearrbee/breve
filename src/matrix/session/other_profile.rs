@@ -204,6 +204,7 @@ mod tests {
     use wiremock::{Mock, ResponseTemplate};
 
     use super::*;
+    use crate::test_support::file_keyring;
 
     fn stored(homeserver: String) -> StoredSession {
         stored_with(homeserver, None)
@@ -230,13 +231,6 @@ mod tests {
 
     fn name(text: &str) -> ProfileName {
         ProfileName::parse(text).unwrap().named().unwrap()
-    }
-
-    async fn file_keyring() -> oo7::Keyring {
-        let file = oo7::file::Keyring::temporary(oo7::Secret::text("test"))
-            .await
-            .expect("a keyring");
-        oo7::Keyring::File(std::sync::Arc::new(file))
     }
 
     #[async_test]

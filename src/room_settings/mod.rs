@@ -136,7 +136,9 @@ mod imp {
         #[template_child]
         pub toasts: TemplateChild<adw::ToastOverlay>,
         pub appearance_groups: RefCell<Vec<adw::PreferencesGroup>>,
-        pub access_groups: RefCell<Vec<adw::PreferencesGroup>>,
+        pub(super) access_built: RefCell<super::access_built::Built>,
+        // Title of the row to focus once the page is enabled again after a write.
+        pub(super) access_focus: RefCell<Option<String>>,
         // The newest load of Access, so an older answer builds nothing.
         pub(crate) access_load: crate::support::generation::Generation,
         // Counts Access writes in flight, and the page stays disabled until each one ends.
@@ -275,6 +277,7 @@ glib::wrapper! {
 }
 
 mod access;
+mod access_built;
 mod acl_edit;
 mod alias_list;
 mod appearance;

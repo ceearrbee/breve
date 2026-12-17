@@ -23,7 +23,12 @@ fn unique(prefix: &str) -> String {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default()
         .as_millis();
-    format!("{prefix}{now}x{}", NEXT.fetch_add(1, Ordering::Relaxed))
+    // Each test is a process of its own, and two can start in the same millisecond.
+    let process = std::process::id();
+    format!(
+        "{prefix}{now}x{process}x{}",
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    )
 }
 
 // Registration uses the dummy auth stage, which the test server asks for.
@@ -208,6 +213,7 @@ async fn integration_idle_session_in_budget() {
         .await
         .expect("a client through the proxy");
     client.restore_session(session).await.expect("the session");
+    super::set_session_active(true);
     let started = super::sync::start(
         client.clone(),
         "online".to_owned(),

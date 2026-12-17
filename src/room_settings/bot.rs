@@ -368,6 +368,7 @@ fn check_button(
                     })
                     .await;
                     button.set_sensitive(true);
+                    crate::support::widgets::refocus(&button);
                     let Ok(checked) = checked else {
                         return;
                     };

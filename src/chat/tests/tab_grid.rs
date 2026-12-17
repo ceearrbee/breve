@@ -91,3 +91,44 @@ fn grid_tab_defers_loads_to_screen() {
     );
     window.destroy();
 }
+
+// Each view renders its messages on the GTK thread, so a hidden tab waits until it shows.
+#[test]
+fn hidden_tab_recolors_when_shown() {
+    use crate::models::TimelineItemObject;
+    use crate::support::test_users::ALICE;
+    use matrix_sdk_test::event_factory::EventFactory;
+    use matrix_sdk_ui::eyeball_im::VectorDiff;
+
+    skip_without_gtk!();
+    let items = glib::MainContext::new().block_on(crate::test_support::on_runtime(async move {
+        let f = EventFactory::new();
+        let (_server, _client, timeline) = crate::test_support::synced_timeline(false, |b| {
+            b.add_timeline_event(f.text_html("bold", "<b>bold</b>").sender(*ALICE))
+        })
+        .await;
+        crate::test_support::items_with_events(&timeline, 1).await
+    }));
+    let app = crate::application::MatrixClientApplication::new(
+        "io.github.ceearrbee.Breve.Test",
+        gtk::gio::ApplicationFlags::NON_UNIQUE,
+    );
+    app.set_default();
+    let view = ChatView::default();
+    view.watch_identities();
+    let log = view.imp().log.get().expect("a log");
+    log.apply(vec![VectorDiff::Reset {
+        values: items.into(),
+    }]);
+    let message = crate::support::list_model::items::<TimelineItemObject>(&log.model())
+        .find(|item| !item.rendered_markup().is_empty())
+        .expect("the message");
+    message.note_row_bound(true);
+    message.set_body_markup("the old look");
+    let drawn = message.revision();
+
+    crate::application::emit(crate::application::Signal::Look);
+    assert_eq!(message.revision(), drawn, "hidden");
+    view.flush_pending_updates();
+    assert_eq!(message.revision(), drawn + 1, "shown");
+}

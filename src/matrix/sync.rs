@@ -811,8 +811,27 @@ fn clear_read_rooms(
     for room in changed {
         let count = room.num_unread_notifications();
         if read_elsewhere(seen, room.room_id(), count) {
-            let _ = notif_tx.send(NotifCommand::Clear(room.room_id().to_owned()));
+            let notif_tx = notif_tx.clone();
+            let room = room.clone();
+            crate::support::runtime::spawn_detached(async move {
+                let id = room.room_id().to_owned();
+                clear_if_still_read(id, || room.num_unread_notifications(), &notif_tx).await;
+            });
         }
+    }
+}
+
+// A new message first moves the room with its old count, and the new count follows.
+const COUNT_SETTLES: Duration = Duration::from_millis(500);
+
+async fn clear_if_still_read(
+    room_id: OwnedRoomId,
+    unread: impl Fn() -> u64,
+    notif_tx: &UnboundedSender<NotifCommand>,
+) {
+    tokio::time::sleep(COUNT_SETTLES).await;
+    if unread() == 0 {
+        let _ = notif_tx.send(NotifCommand::Clear(room_id));
     }
 }
 
@@ -919,6 +938,16 @@ mod tests {
         assert!(!super::read_elsewhere(&mut seen, room, 2));
         assert!(super::read_elsewhere(&mut seen, room, 0));
         assert!(!super::read_elsewhere(&mut seen, room, 0), "already read");
+    }
+
+    #[tokio::test]
+    async fn late_count_keeps_notification() {
+        let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+        let room = matrix_sdk::ruma::owned_room_id!("!room:example.org");
+        super::clear_if_still_read(room.clone(), || 1, &tx).await;
+        assert!(rx.try_recv().is_err(), "a new message arrived");
+        super::clear_if_still_read(room, || 0, &tx).await;
+        assert!(matches!(rx.try_recv(), Ok(super::NotifCommand::Clear(_))));
     }
 
     fn redaction(json: serde_json::Value) -> SyncRoomRedactionEvent {

@@ -24,6 +24,8 @@ start)
     "$ENGINE" run --rm -v "$DATA:/data:Z" \
         -e SYNAPSE_SERVER_NAME=localhost -e SYNAPSE_REPORT_STATS=no \
         "$IMAGE" generate >/dev/null
+    # The generated file ends in a comment with no newline.
+    echo >> "$DATA/homeserver.yaml"
     cat >> "$DATA/homeserver.yaml" <<'YAML'
 enable_registration: true
 enable_registration_without_verification: true

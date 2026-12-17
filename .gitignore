@@ -30,6 +30,7 @@
 # Coverage artifacts
 *.profraw
 /lcov.info
+/soak.tsv
 
 # aislop runtime artifacts
 .aislop/*.jsonl

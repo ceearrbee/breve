@@ -189,6 +189,11 @@
     timeline past <gui>The room was upgraded here</gui> (or click <gui>View
     Older Messages</gui> if you weren't in the old room). Any unsent draft
     moves with you when you switch to the new room.</p>
+
+    <p>If you're still in the old room, a word search, <gui>This device</gui>,
+    and <gui>Pins</gui> in the new room also cover the old room. Click one of
+    its messages to open it there. If only one of the rooms is encrypted, use
+    <gui>This device</gui> to find messages from both.</p>
   </section>
 
   <section id="servers">

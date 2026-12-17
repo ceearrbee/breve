@@ -87,6 +87,22 @@ mod tests {
     }
 
     #[test]
+    fn space_badge_skips_direct_messages() {
+        skip_without_gtk!();
+        let roster = Roster::new();
+        let group = room("!g:example.org", 3);
+        let direct = room("!d:example.org", 5);
+        direct.set_is_direct(true);
+        direct.set_mention_count(5);
+        for one in [&group, &direct] {
+            roster.insert_synthetic(one);
+        }
+        let by_room = roster.unread_by_room();
+        assert_eq!(by_room.get("!g:example.org"), Some(&3));
+        assert_eq!(by_room.get("!d:example.org"), None);
+    }
+
+    #[test]
     fn total_reported_once_per_burst() {
         skip_without_gtk!();
         let roster = Roster::new();

@@ -28,7 +28,7 @@ fi
 
 # A filesystem that gives no answer gives no information. Say so and continue.
 if [[ ! "$available_kb" =~ ^[0-9]+$ ]]; then
-    echo "warning: the free space could not be read, thus it is not checked" >&2
+    echo "warning: the free space couldn't be read, so it is not checked" >&2
     exit 0
 fi
 

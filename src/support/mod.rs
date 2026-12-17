@@ -29,6 +29,8 @@ pub(crate) mod list_model;
 pub(crate) mod list_state;
 pub(crate) mod location;
 pub(crate) mod locks;
+#[cfg(target_os = "macos")]
+pub(crate) mod mac_keychain;
 pub(crate) mod media;
 pub(crate) mod media_files;
 pub(crate) mod media_trim;

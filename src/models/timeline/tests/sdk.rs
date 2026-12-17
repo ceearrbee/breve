@@ -107,6 +107,43 @@ async fn test_row_data_reads_divider() {
 }
 
 #[async_test]
+async fn test_look_change_renders_html_again() {
+    use gtk::subclass::prelude::ObjectSubclassIsExt;
+    let html = r##"<span data-mx-color="#2a6fb0">blue</span>"##;
+    let f = EventFactory::new();
+    let items = one_event(f.text_html("blue", html).sender(*ALICE)).await;
+    let msg = first_message(&items);
+    msg.recolor();
+    assert_eq!(msg.revision(), 0, "nothing rendered yet");
+    msg.set_body_markup("the old look");
+    msg.imp().markup_computed.set(true);
+    msg.recolor();
+    assert!(!msg.imp().markup_computed.get(), "renders at next bind");
+    msg.note_row_bound(true);
+    let first = msg.rendered_markup();
+    msg.set_body_markup("the old look");
+    msg.recolor();
+    assert_eq!(msg.revision(), 1, "bound row redraws");
+    assert_eq!(msg.rendered_markup(), first);
+    assert!(msg.imp().html_source.borrow().is_none());
+    msg.recolor();
+    assert_eq!(msg.revision(), 1, "same colors, no redraw");
+    // A receipt drops the markup and leaves the drawn row as it is.
+    let event = items.iter().find(|item| item.as_event().is_some());
+    msg.update(event.expect("the message"));
+    assert_eq!(msg.revision(), 1);
+    msg.recolor();
+    assert_eq!(msg.revision(), 2, "drawn before the receipt");
+
+    let items = one_event(f.text_msg("plain").sender(*ALICE)).await;
+    let plain = first_message(&items);
+    plain.note_row_bound(true);
+    plain.rendered_markup();
+    plain.recolor();
+    assert_eq!(plain.revision(), 0, "plain text, no colors");
+}
+
+#[async_test]
 async fn test_edit_sets_flag_and_body() {
     let original = event_id!("$original:localhost");
     let items = timeline_items(|b| {

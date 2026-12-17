@@ -6,7 +6,7 @@ project(
   'c',
   # Keep this in step with the newest release in the metainfo: it is the version
   # the About dialog shows, and the version the update check compares against.
-  version: '0.2.1',
+  version: '0.2.2',
   license: 'AGPL-3.0-or-later',
   meson_version: '>= 1.1.0',
 )

@@ -6,7 +6,7 @@ mod networks;
 mod search;
 
 pub(crate) use crate::domain::directory::{Kind, PublicRoom};
-pub(crate) use join::{join, join_failure_message, knock, via_for};
+pub(crate) use join::{join, join_failure_message, knock, via_for, JoinFailure};
 pub(crate) use networks::{networks, Network};
 pub(crate) use search::search;
 

@@ -441,6 +441,7 @@ fn set_directory(parts: &Rc<Parts>, client: &Client, shown: bool) {
             );
         }
         show_count(&parts);
+        crate::support::widgets::refocus(if shown { &parts.show } else { &parts.hide });
         for id in &ids {
             parts.asked.borrow_mut().remove(id);
         }

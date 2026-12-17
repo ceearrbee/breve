@@ -823,6 +823,12 @@ impl ChatView {
         if updates.rows {
             crate::support::metrics::timed("chat-view rows", || self.apply_message_style());
         }
+        if updates.colors {
+            let logs = [self.imp().log.get(), self.imp().earlier.log.get()];
+            crate::support::metrics::timed("chat-view colors", || {
+                logs.into_iter().flatten().for_each(TimelineLog::recolor);
+            });
+        }
         if updates.spellcheck {
             self.apply_spellcheck_setting();
         }

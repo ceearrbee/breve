@@ -201,12 +201,19 @@ jobs:
           for bundle in _dist/*/Breve*.flatpak; do
             flatpak build-import-bundle --gpg-sign="$signer" _repo-site/repo "$bundle"
           done
+          # The same build as `stable`. Breve hides its update notice on that branch, because
+          # Flatpak updates it (src/shell/updates.rs). `master` stays for installs of 0.2.1.
+          for ref in $(ostree refs --repo=_repo-site/repo --list app/io.github.ceearrbee.Breve); do
+            flatpak build-commit-from --gpg-sign="$signer" --src-ref="$ref" \
+              _repo-site/repo "${ref%/master}/stable"
+          done
+          ostree rev-parse --repo=_repo-site/repo app/io.github.ceearrbee.Breve/x86_64/stable
           flatpak build-update-repo --gpg-sign="$signer" --generate-static-deltas \
-            --title=Breve --default-branch=master _repo-site/repo
+            --title=Breve --default-branch=stable _repo-site/repo
           cat > _repo-site/breve.flatpakref <<EOF
           [Flatpak Ref]
           Name=io.github.ceearrbee.Breve
-          Branch=master
+          Branch=stable
           Title=Breve
           Url=https://breve.im/repo/
           RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo

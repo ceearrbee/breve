@@ -33,10 +33,12 @@ pub(crate) enum Signal {
     /// The desktop's 12/24-hour clock changed, or the computer woke from sleep. See
     /// [`crate::support::desktop_clock`].
     Clock,
+    /// The desktop changed between light and dark, or changed its contrast.
+    Look,
 }
 
 impl Signal {
-    pub(super) const ALL: [Self; 12] = [
+    pub(super) const ALL: [Self; 13] = [
         Self::Profile,
         Self::Contacts,
         Self::Identities,
@@ -49,6 +51,7 @@ impl Signal {
         Self::MediaPreview,
         Self::Connection,
         Self::Clock,
+        Self::Look,
     ];
 
     pub(super) const fn name(self) -> &'static str {
@@ -65,6 +68,7 @@ impl Signal {
             Self::MediaPreview => "media-preview-changed",
             Self::Connection => "connection-changed",
             Self::Clock => "clock-changed",
+            Self::Look => "look-changed",
         }
     }
 }

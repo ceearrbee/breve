@@ -63,7 +63,7 @@ impl RoomTab {
         self.fill_pin_list(None);
         crate::support::widgets::on_tokio_ok(
             self,
-            async move { crate::matrix::pinned(&room).await },
+            async move { crate::matrix::pinned_with_earlier(&room).await },
             move |tab, answer| {
                 if ROUND.with(|now| now.is_current(round)) {
                     tab.fill_pin_list(Some(answer));
@@ -132,6 +132,13 @@ impl RoomTab {
         let column = gtk::Box::new(gtk::Orientation::Vertical, 2);
         column.append(&top);
         column.append(&body);
+        if let Some(note) = super::pins::text::earlier_note(&pin) {
+            let note = gtk::Label::new(Some(&note));
+            note.set_xalign(0.0);
+            note.add_css_class("dimmed");
+            note.add_css_class("caption");
+            column.append(&note);
+        }
         let button = gtk::Button::builder().child(&column).build();
         button.add_css_class("flat");
         button.connect_clicked(weak!(self as tab, move |_| {
@@ -160,6 +167,21 @@ mod tests {
         let line = one_line(&long);
         assert_eq!(line.chars().count(), LINE_MAX);
         assert!(line.ends_with('…'));
+    }
+
+    #[test]
+    fn earlier_pin_row_has_note() {
+        skip_without_gtk!();
+        let tab = RoomTab::default();
+        let lines = |earlier: bool| {
+            let row = tab.pin_row(PinnedMessage {
+                earlier_room: earlier.then(|| "!old:example.org".to_owned()),
+                ..PinnedMessage::default()
+            });
+            row.child()
+                .map_or(0, |column| column.observe_children().n_items())
+        };
+        assert_eq!((lines(false), lines(true)), (2, 3));
     }
 
     #[test]

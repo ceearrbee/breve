@@ -33,6 +33,18 @@ fn later_sign_in_stops_removal() {
     assert!(dir.path().join(keep).exists());
 }
 
+#[cfg(not(any(target_os = "macos", windows)))]
+#[test]
+fn lost_key_keeps_old_stores() {
+    let data = crate::test_support::isolate_user_dirs();
+    let both = [super::cache_dir(), super::session_dir()];
+    assert_eq!(super::old_store_dirs(), both);
+    let keyrings = data.path().join("keyrings");
+    std::fs::create_dir_all(&keyrings).expect("a folder");
+    std::fs::write(keyrings.join("default.unreadable"), b"").expect("a file");
+    assert_eq!(super::old_store_dirs(), both[..1]);
+}
+
 use super::{key_recipients, save_or_revoke, SessionError};
 use matrix_sdk_base::crypto::CollectStrategy;
 

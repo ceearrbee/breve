@@ -1,5 +1,5 @@
-//! Access page of Room Settings.
-//! Without power to write, rows show as text. Every write reloads the page.
+//! Access page of Room Settings. Without power to write, rows show as text. Every write reloads
+//! the page.
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
@@ -32,7 +32,7 @@ impl RoomSettingsWindow {
             return;
         };
         // The spinner shows on the first load only, as a reload after a write keeps the rows.
-        if self.imp().access_groups.borrow().is_empty() {
+        if self.imp().access_built.borrow().is_empty() {
             self.set_access_load(&Load::Pending, false);
         }
         let stamp = self.imp().access_load.bump();
@@ -77,31 +77,32 @@ impl RoomSettingsWindow {
     ) {
         self.set_access_busy(self.imp().access_writes.get() > 0);
         let page = self.imp().access_page.get();
-        for group in self.imp().access_groups.take() {
-            page.remove(&group);
-        }
-        let mut groups = vec![self.join_group(access)];
-        groups.extend(self.join_spaces_group(access));
-        groups.extend([
-            self.history_group(access),
-            self.encryption_group(access),
-            self.aliases_group(addresses),
-            self.servers_group(acl),
-        ]);
-        // Insert before the moderation groups, which share the page.
-        let before = self
-            .imp()
-            .moderation_groups
-            .borrow()
-            .first()
-            .and_then(|first| super::group_index(&page, first));
-        for (offset, group) in groups.iter().enumerate() {
-            match before {
-                Some(at) => page.insert(group, at + i32::try_from(offset).unwrap_or(0)),
-                None => page.add(group),
-            }
-        }
-        self.imp().access_groups.replace(groups);
+        // Taken out of the cell: a removed row moves the focus, which can start another load.
+        let mut built = self.imp().access_built.take();
+        // Last section first, as each goes before the next. The moderation groups share the page.
+        let moderation = || self.imp().moderation_groups.borrow().first().cloned();
+        let servers = built
+            .servers
+            .show(&page, acl, moderation, || vec![self.servers_group(acl)]);
+        let names = built.addresses.show(
+            &page,
+            addresses,
+            || servers,
+            || vec![self.aliases_group(addresses)],
+        );
+        built.access.show(
+            &page,
+            access,
+            || names,
+            || {
+                let mut groups = vec![self.join_group(access)];
+                groups.extend(self.join_spaces_group(access));
+                groups.extend([self.history_group(access), self.encryption_group(access)]);
+                groups
+            },
+        );
+        self.imp().access_built.replace(built);
+        self.restore_access_focus();
         self.set_access_load(&Load::Done, can_change_any(access, addresses, acl));
     }
 
@@ -326,7 +327,11 @@ impl RoomSettingsWindow {
             + Send
             + 'static,
     {
-        let ended = |window: &Self, _: &matrix_sdk::Room, _| {
+        self.note_access_focus();
+        let ended = |window: &Self, _: &matrix_sdk::Room, worked: bool| {
+            if !worked {
+                window.imp().access_built.borrow_mut().access.forget();
+            }
             let writes = &window.imp().access_writes;
             writes.set(writes.get().saturating_sub(1));
             window.load_access();
@@ -351,6 +356,7 @@ impl RoomSettingsWindow {
             self.write_access(op);
             return;
         };
+        self.note_access_focus();
         let words = crate::domain::widen::words(widening);
         let op = std::cell::Cell::new(Some(op));
         let dialog = crate::support::widgets::confirm_dialog(
@@ -368,8 +374,7 @@ impl RoomSettingsWindow {
             Some("cancel"),
             weak!(self as window, move |_, _| {
                 // The page stays disabled until the reload restores the row.
-                window.set_access_busy(true);
-                window.load_access();
+                window.restore_access_rows();
             }),
         );
         dialog.present(Some(self));
@@ -504,6 +509,39 @@ mod tests {
 
     use super::*;
     use crate::matrix::{RoomAliases, ServerAcl};
+
+    #[test]
+    fn unchanged_groups_survive_reload() {
+        skip_without_gtk!();
+        let window = RoomSettingsWindow::default();
+        let groups = |window: &RoomSettingsWindow| {
+            let page = window.imp().access_page.get();
+            (0..).map_while(|at| page.group(at)).collect::<Vec<_>>()
+        };
+        window.build_access_page(&open_access(), &addresses(true), &acl(true));
+        let before = groups(&window);
+        window.build_access_page(&open_access(), &addresses(true), &acl(true));
+        assert_eq!(groups(&window), before, "nothing changed");
+
+        let guests = Access {
+            guests: true,
+            ..open_access()
+        };
+        window.build_access_page(&guests, &addresses(true), &acl(true));
+        let after = groups(&window);
+        assert_eq!(after.len(), before.len());
+        // The page's head is first, then join, history and encryption.
+        assert_eq!(after[0], before[0]);
+        assert_eq!(after[4..], before[4..], "addresses and servers stay");
+        assert!(after[1..4].iter().all(|group| !before.contains(group)));
+
+        window.restore_access_rows();
+        window.build_access_page(&guests, &addresses(true), &acl(true));
+        let restored = groups(&window);
+        assert_eq!(restored.len(), before.len());
+        assert!(restored[1..4].iter().all(|group| !after.contains(group)));
+        assert_eq!(restored[4..], after[4..], "cancel keeps other rows");
+    }
 
     #[test]
     fn refusal_after_close_has_message() {

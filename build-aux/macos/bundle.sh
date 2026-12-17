@@ -4,7 +4,6 @@
 #
 # Build a *testing* Breve.app that runs on a Mac with no MacPorts, and pack it in a .dmg.
 # Runs on a Mac with the MacPorts deps of setup.sh, which also runs this with --bundle.
-# The app keeps its sign-in in a file keyring with a fixed password (see launcher.sh).
 # Written for macOS's bash 3.2.
 #
 # Usage:  build-aux/macos/bundle.sh
@@ -32,9 +31,9 @@ for tool in cargo meson dylibbundler rsvg-convert iconutil glib-compile-schemas 
     command -v "$tool" >/dev/null || { echo "error: $tool is missing (see setup.sh)" >&2; exit 1; }
 done
 
-meson setup "$BUILD_DIR" "$SOURCE_ROOT" --prefix=/usr -Dprofile=default -Dtest-keyring=true -Dweb-embed=disabled \
+meson setup "$BUILD_DIR" "$SOURCE_ROOT" --prefix=/usr -Dprofile=default -Dweb-embed=disabled \
     --reconfigure 2>/dev/null \
-    || meson setup "$BUILD_DIR" "$SOURCE_ROOT" --prefix=/usr -Dprofile=default -Dtest-keyring=true -Dweb-embed=disabled
+    || meson setup "$BUILD_DIR" "$SOURCE_ROOT" --prefix=/usr -Dprofile=default -Dweb-embed=disabled
 meson compile -C "$BUILD_DIR"
 rm -rf "$STAGE"
 mkdir -p "$APP/Contents/MacOS"
@@ -157,9 +156,10 @@ EOF
 
 # install_name_tool breaks each library's signature. An ad hoc one is enough to run; Gatekeeper
 # still asks on the first open.
-# --deep skips the Mach-O files under Resources; each is signed first.
+# --deep skips the Mach-O files under Resources; each is signed first. find fails with codesign
+# only in the + form.
 find "$APP/Contents/Frameworks" "$USR/lib" -type f \( -name '*.dylib' -o -name '*.so' \) \
-    -exec codesign --force --sign - {} \;
+    -exec codesign --force --sign - {} +
 codesign --force --deep --sign - "$APP"
 "$HERE/check.sh" "$APP"
 

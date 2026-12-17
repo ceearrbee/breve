@@ -3,7 +3,7 @@
 
 [package]
 name = "breve"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2021"
 # The pinned toolchain of rust-toolchain.toml.
 rust-version = "1.98"
@@ -93,7 +93,7 @@ sourceview = { version = "0.11", package = "sourceview5" }
 spelling = { version = "0.5", package = "libspelling" }
 gettext-rs = { version = "0.8", features = ["gettext-system"] }
 # No async-io reactor: tokio drives every D-Bus connection.
-zbus = { version = "5", default-features = false, features = ["tokio"] }
+zbus = { version = "6", default-features = false, features = ["tokio", "proxy"] }
 # The recorder of a voice message. GTK already loads GStreamer to play media.
 gstreamer = "0.25"
 # System tray icon (StatusNotifierItem) for non-GNOME desktops.
@@ -107,9 +107,17 @@ glycin = { version = "4.0.5", default-features = false, features = ["tokio"] }
 
 # ashpd, and oo7 through it, use `std::os::unix` with no cfg, so Windows builds without them.
 [target.'cfg(unix)'.dependencies]
-oo7 = { version = "0.4.3", default-features = false, features = ["tokio", "native_crypto"] }
+oo7 = { version = "0.7.3", default-features = false, features = ["tokio", "native_crypto"] }
 # XDG portals: the Background request registers the app in GNOME's background apps.
-ashpd = { version = "0.13", default-features = false, features = ["tokio", "background", "dynamic_launcher", "location"] }
+ashpd = { version = "0.14", default-features = false, features = ["tokio", "background", "dynamic_launcher", "location"] }
+
+# The keychain item that unlocks Breve's keyring file.
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = "3"
+
+# The encryption of Breve's keyring file (DPAPI).
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }
 
 [features]
 # Play a YouTube or Vimeo link in the conversation, through WebKitGTK 6. Meson
@@ -120,9 +128,6 @@ web-embed = ["dep:webkit6", "matrix-sdk/experimental-widgets"]
 # The hooks of the string editor: a preview catalog and the picker. Meson turns
 # it on for the development profile only. See src/support/string_pick.rs.
 string-pick = []
-# Reads BREVE_KEYRING_FILE in a release build. Meson turns it on with
-# -Dtest-keyring for the macOS and Windows test builds.
-test-keyring = []
 
 [dev-dependencies]
 # The word checks of the prose gate (tests/ste).

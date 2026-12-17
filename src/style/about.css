@@ -66,3 +66,8 @@ button.about-manual {
   margin-left: -10px;
   color: @breve_ink;
 }
+
+button.about-manual:dir(rtl) {
+  margin-left: 0;
+  margin-right: -10px;
+}

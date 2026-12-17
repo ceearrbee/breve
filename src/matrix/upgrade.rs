@@ -1,9 +1,12 @@
 //! Finds the successor or predecessor of an upgraded room and joins it. The SDK reads the
 //! tombstone and create event.
 
+use matrix_sdk::config::RequestConfig;
 use matrix_sdk::ruma::{OwnedRoomId, OwnedServerName};
 use matrix_sdk::{Room, RoomState};
 use tokio::sync::mpsc;
+
+const LOOKUP_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
 
 /// Sends the successor now and on each change (`None` if not upgraded). Ends when the receiver
 /// drops.
@@ -73,20 +76,24 @@ pub(crate) async fn verified_predecessor(room: &Room) -> Option<OwnedRoomId> {
 /// The verified predecessor, if this account joined it. Its log shows above `room`'s. See
 /// [`crate::domain::earlier_room::is_showing_earlier_room`].
 pub(crate) async fn predecessor_above(room: &Room) -> Option<Room> {
+    // A room this account isn't in needs no request.
+    let earlier = room.client().get_room(&predecessor(room)?);
+    let earlier = earlier.filter(|old| old.state() == RoomState::Joined)?;
     let verified = verified_predecessor(room).await;
-    let earlier = verified
-        .as_deref()
-        .and_then(|old| room.client().get_room(old));
     let facts = crate::domain::earlier_room::EarlierRoomFacts {
         room: room.room_id().as_str(),
         verified_earlier: verified.as_deref().map(matrix_sdk::ruma::RoomId::as_str),
-        earlier_joined: earlier
-            .as_ref()
-            .is_some_and(|old| old.state() == RoomState::Joined),
+        earlier_joined: true,
     };
-    crate::domain::earlier_room::is_showing_earlier_room(facts)
-        .then_some(earlier)
-        .flatten()
+    crate::domain::earlier_room::is_showing_earlier_room(facts).then_some(earlier)
+}
+
+/// The room of a list row: `room`, or the earlier room that the row names.
+pub(crate) fn room_of_row(room: &Room, earlier_room: Option<&str>) -> Option<Room> {
+    match earlier_room {
+        Some(id) => super::room_by_id(&room.client(), id),
+        None => Some(room.clone()),
+    }
 }
 
 // Tombstone target of `old` as the homeserver holds it. `None` if there is none or the read
@@ -102,7 +109,15 @@ async fn held_successor(
         StateEventType::RoomTombstone,
         String::new(),
     );
-    let response = client.send(request).await.ok()?;
+    // Search and the pins wait for this answer, and they work with no network. The limit covers
+    // the retries too.
+    let request = client
+        .send(request)
+        .with_request_config(RequestConfig::short_retry());
+    let answer = tokio::time::timeout(LOOKUP_TIMEOUT, request).await;
+    let Ok(Ok(response)) = answer else {
+        return None;
+    };
     let content: serde_json::Value =
         serde_json::from_str(response.into_content().json().get()).ok()?;
     OwnedRoomId::try_from(content.get("replacement_room")?.as_str()?).ok()
@@ -203,6 +218,7 @@ mod sdk_tests {
     use wiremock::{Mock, ResponseTemplate};
 
     use super::*;
+    use crate::test_support::mock_continued_room as continued;
 
     const OLD: &str = "!old:localhost";
     const NEW: &str = "!new:other.org";
@@ -330,39 +346,6 @@ mod sdk_tests {
         assert_eq!(servers, ["localhost"]);
     }
 
-    // A room `!next:localhost` whose create event names `!old:localhost` as predecessor.
-    // `old_target` is the old room's stored tombstone target, `None` if this device never saw the
-    // old room.
-    async fn continued(server: &MatrixMockServer, old_target: Option<&RoomId>) -> Room {
-        let client = server.client_builder().build().await;
-        let next = room_id!("!next:localhost");
-        if let Some(target) = old_target {
-            let f = EventFactory::new().room(room_id!("!old:localhost"));
-            server
-                .sync_room(
-                    &client,
-                    JoinedRoomBuilder::new(room_id!("!old:localhost")).add_state_event(
-                        f.room_tombstone("moved", target)
-                            .sender(matrix_sdk::ruma::user_id!("@admin:localhost")),
-                    ),
-                )
-                .await;
-        }
-        let f = EventFactory::new().room(next);
-        server
-            .sync_room(
-                &client,
-                JoinedRoomBuilder::new(next).add_state_event(
-                    f.create(
-                        matrix_sdk::ruma::user_id!("@admin:localhost"),
-                        matrix_sdk::ruma::RoomVersionId::V10,
-                    )
-                    .predecessor(room_id!("!old:localhost")),
-                ),
-            )
-            .await
-    }
-
     async fn old_tombstone_answers(server: &MatrixMockServer, answer: ResponseTemplate) {
         Mock::given(method("GET"))
             .and(path_regex(
@@ -454,5 +437,53 @@ mod sdk_tests {
             old_tombstone_answers(&server, answer).await;
             assert_eq!(verified_predecessor(&room).await.is_some(), offered);
         }
+    }
+
+    // The clock jumps to the next timer while the request waits, so no real time passes.
+    #[async_test]
+    async fn test_stalled_lookup_ends_once() {
+        let server = MatrixMockServer::new().await;
+        let room = continued(&server, None).await;
+        let stalled = ResponseTemplate::new(200).set_delay(LOOKUP_TIMEOUT * 10);
+        old_tombstone_answers(&server, stalled).await;
+        tokio::time::pause();
+        let start = tokio::time::Instant::now();
+        assert_eq!(verified_predecessor(&room).await, None);
+        let waited = start.elapsed();
+        let limits = LOOKUP_TIMEOUT..LOOKUP_TIMEOUT * 3 / 2;
+        assert!(limits.contains(&waited), "{waited:?}");
+    }
+
+    #[async_test]
+    async fn test_left_predecessor_asks_nothing() {
+        let server = MatrixMockServer::new().await;
+        let room = continued(&server, None).await;
+        Mock::given(method("GET"))
+            .and(path_regex(r"/state/m\.room\.tombstone"))
+            .respond_with(ResponseTemplate::new(500))
+            .expect(0)
+            .mount(server.server())
+            .await;
+        assert!(predecessor_above(&room).await.is_none(), "never joined");
+        server
+            .sync_room(
+                &room.client(),
+                matrix_sdk_test::LeftRoomBuilder::new(room_id!("!old:localhost")),
+            )
+            .await;
+        assert!(predecessor_above(&room).await.is_none(), "left");
+    }
+
+    #[async_test]
+    async fn test_row_names_its_room() {
+        let server = MatrixMockServer::new().await;
+        let room = continued(&server, Some(room_id!("!next:localhost"))).await;
+        let of = |id| room_of_row(&room, id).map(|room| room.room_id().to_string());
+        assert_eq!(of(None).as_deref(), Some("!next:localhost"));
+        assert_eq!(
+            of(Some("!old:localhost")).as_deref(),
+            Some("!old:localhost")
+        );
+        assert_eq!(of(Some("!gone:localhost")), None, "never the wrong room");
     }
 }

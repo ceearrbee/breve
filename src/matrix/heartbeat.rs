@@ -52,16 +52,22 @@ fn verdict(running: bool, quiet_for: Duration, limit: Duration) -> Verdict {
     }
 }
 
-// Time since boot, suspend included (`CLOCK_BOOTTIME`). `Instant` is `CLOCK_MONOTONIC`, which
-// stops in suspend, so a poll killed by suspend looked fresh.
+// Counts suspend. On macOS `CLOCK_MONOTONIC` does too, while `Instant` there stops.
+#[cfg(target_os = "macos")]
+const CLOCK: libc::clockid_t = libc::CLOCK_MONOTONIC;
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+const CLOCK: libc::clockid_t = libc::CLOCK_BOOTTIME;
+
+// Time since boot, suspend included. `Instant` stops in suspend, so a poll killed by suspend
+// looked fresh.
+#[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "macos"))]
 fn since_boot() -> Duration {
     let mut now = libc::timespec {
         tv_sec: 0,
         tv_nsec: 0,
     };
     // SAFETY: clock_gettime writes one timespec through a pointer to a local.
-    let ok = unsafe { libc::clock_gettime(libc::CLOCK_BOOTTIME, &raw mut now) } == 0;
+    let ok = unsafe { libc::clock_gettime(CLOCK, &raw mut now) } == 0;
     if !ok {
         return Duration::ZERO;
     }
@@ -71,8 +77,8 @@ fn since_boot() -> Duration {
     )
 }
 
-// Fallback without `CLOCK_BOOTTIME`: time since the first call, which can stop in suspend.
-#[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
+// Time since the first call. On Windows `Instant` counts sleep.
+#[cfg(not(any(target_os = "linux", target_os = "freebsd", target_os = "macos")))]
 fn since_boot() -> Duration {
     static START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
     START.get_or_init(std::time::Instant::now).elapsed()
@@ -319,6 +325,7 @@ mod tests {
         assert!(!is_own_stop(None, now));
     }
 
+    #[cfg(unix)]
     #[test]
     fn pulse_clock_counts_from_boot() {
         let mut monotonic = libc::timespec {

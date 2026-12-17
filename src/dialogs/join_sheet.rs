@@ -22,6 +22,8 @@ pub(crate) struct Choices {
     pub risks: Vec<String>,
     /// The room only takes a request to join.
     pub ask: bool,
+    /// After a refused join, the room still takes a request.
+    pub ask_if_refused: bool,
 }
 
 impl Choices {
@@ -33,6 +35,7 @@ impl Choices {
             private_receipts: true,
             risks: Vec::new(),
             ask: false,
+            ask_if_refused: false,
         }
     }
 }
@@ -112,12 +115,14 @@ pub(crate) fn present(
                 dialog.close();
                 return;
             };
-            let ask = join_sheet::asks(
-                target.ask,
-                load.summary.as_ref().map(|summary| summary.join_rule),
-                load.summary.as_ref().and_then(|summary| summary.membership),
-            );
-            held_choices.borrow_mut().ask = ask;
+            let rule = load.summary.as_ref().map(|summary| summary.join_rule);
+            let membership = load.summary.as_ref().and_then(|summary| summary.membership);
+            let ask = join_sheet::asks(target.ask, rule, membership);
+            {
+                let mut choices = held_choices.borrow_mut();
+                choices.ask = ask;
+                choices.ask_if_refused = join_sheet::asks_after_refusal(rule, membership);
+            }
             fill(&page, &client, &target, ask, &load, &held_choices);
             held_choices.borrow_mut().risks = join_sheet::lines(&load.facts)
                 .into_iter()
@@ -355,6 +360,32 @@ pub(crate) fn present_for_invite(
     Some(present(parent, room.client(), target, go))
 }
 
+/// After a refused join, offers a request where the room takes one. False shows nothing, and the
+/// caller reports the failure.
+pub(crate) fn offer_request(
+    parent: Option<&impl IsA<gtk::Widget>>,
+    choices: Choices,
+    failure: crate::matrix::JoinFailure,
+    ask: impl Fn(&Choices) + 'static,
+) -> bool {
+    let Some(parent) = parent else {
+        return false;
+    };
+    if !choices.ask_if_refused || failure != crate::matrix::JoinFailure::Refused {
+        return false;
+    }
+    crate::support::widgets::ask(
+        parent,
+        &gettextrs::gettext("Ask to Join?"),
+        &gettextrs::gettext(
+            "Only members of certain spaces can join this room directly. A member can accept your request to join.",
+        ),
+        &gettextrs::gettext("Ask to Join"),
+        move || ask(&choices),
+    );
+    true
+}
+
 /// Saves the sheet's receipt choice for the room after a request to join.
 pub(crate) fn apply_after_ask(room_id: &str, choices: &Choices) {
     crate::settings::set_private_receipts(room_id, choices.private_receipts);
@@ -417,7 +448,32 @@ mod tests {
                 private_receipts: true,
                 risks: Vec::new(),
                 ask: false,
+                ask_if_refused: false,
             }
         );
+    }
+
+    #[test]
+    fn request_offered_only_after_refusal() {
+        use crate::matrix::JoinFailure;
+        skip_without_gtk!();
+        let parent = gtk::Window::new();
+        let offered = |ask_if_refused, failure| {
+            let choices = Choices {
+                ask_if_refused,
+                ..Choices::fresh()
+            };
+            offer_request(Some(&parent), choices, failure, |_| {})
+        };
+        assert!(offered(true, JoinFailure::Refused));
+        assert!(!offered(false, JoinFailure::Refused));
+        assert!(!offered(true, JoinFailure::RateLimited));
+        assert!(!offered(true, JoinFailure::Other));
+        assert!(!offer_request(
+            None::<&gtk::Window>,
+            Choices::fresh(),
+            JoinFailure::Refused,
+            |_| {}
+        ));
     }
 }

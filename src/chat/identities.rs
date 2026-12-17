@@ -31,6 +31,7 @@ impl ChatView {
         );
         timeline::rebind_on_media_settings(self);
         timeline::reclock_on_clock_change(self);
+        timeline::recolor_on_look_change(self);
         crate::application::listen(
             self,
             crate::application::Signal::Drafts,

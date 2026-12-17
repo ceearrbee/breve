@@ -80,7 +80,8 @@ pub(super) fn append(
 ) {
     for found in rows {
         let is_pinned = pinned.contains(&found.event_id);
-        let row = row(found, needle, order, is_pinned, Some(room));
+        let room = crate::matrix::room_of_row(room, found.earlier_room.as_deref());
+        let row = row(found, needle, order, is_pinned, room.as_ref());
         attach_menu(&row, found, on_act);
         list.append(&row);
     }
@@ -127,7 +128,8 @@ fn row(
         .build();
     let head = gtk::Box::new(gtk::Orientation::Horizontal, 4);
     head.append(&sender);
-    if let Some(note) = found.note(pinned) {
+    let note = found.note(pinned);
+    if let Some(note) = &note {
         head.append(
             &gtk::Label::builder()
                 .label(format!("· {note}"))
@@ -163,9 +165,14 @@ fn row(
     content.append(&picture);
     content.append(&text);
     let row = gtk::ListBoxRow::builder().child(&content).build();
+    let time = crate::support::time::format_full(found.timestamp_ms);
+    let about: Vec<String> = [Some(name), note, Some(time)]
+        .into_iter()
+        .flatten()
+        .collect();
     row.update_property(&[gtk::accessible::Property::Label(&format!(
-        "{name}, {}: {line}",
-        crate::support::time::format_full(found.timestamp_ms)
+        "{}: {line}",
+        about.join(", ")
     ))]);
     row
 }
@@ -214,6 +221,16 @@ pub(super) fn menu_model() -> gio::Menu {
     menu
 }
 
+// A deleted or unreadable message, or a room event, has no text to copy. The earlier room is closed
+// to replies.
+fn enabled(act: Act, found: &Found) -> bool {
+    match act {
+        Act::Open | Act::CopyLink => true,
+        Act::Reply => found.has_words() && found.earlier_room.is_none(),
+        Act::Quote | Act::CopyText => found.has_words(),
+    }
+}
+
 // Points the popover at `at` when one is given.
 fn popup(row: &gtk::Widget, found: &Found, on_act: &OnAct, at: Option<(f64, f64)>) {
     let group = gio::SimpleActionGroup::new();
@@ -225,9 +242,7 @@ fn popup(row: &gtk::Widget, found: &Found, on_act: &OnAct, at: Option<(f64, f64)
         ("link", Act::CopyLink),
     ] {
         let action = gio::SimpleAction::new(name, None);
-        let words = found.has_words();
-        // A deleted or unreadable message, or a room event, has no text to copy.
-        action.set_enabled(words || matches!(act, Act::Open | Act::CopyLink));
+        action.set_enabled(enabled(act, found));
         let (found, on_act) = (found.clone(), Rc::clone(on_act));
         action.connect_activate(move |_, _| on_act(act, &found));
         group.add_action(&action);
@@ -329,6 +344,32 @@ mod tests {
         assert_eq!(keys.len(), labels.len(), "item has mnemonic");
         assert_eq!(unique.len(), keys.len(), "mnemonics unique");
         assert!(crate::support::menu_case::broken(&menu).is_empty());
+    }
+
+    #[test]
+    fn earlier_row_refuses_reply_only() {
+        let row = |earlier: bool, words: bool| Found {
+            earlier_room: earlier.then(|| "!old:example.org".to_owned()),
+            body_state: if words {
+                crate::matrix::BodyState::Readable
+            } else {
+                crate::matrix::BodyState::Deleted
+            },
+            ..Found::default()
+        };
+        let on = |found: &Found| {
+            [
+                Act::Open,
+                Act::Reply,
+                Act::Quote,
+                Act::CopyText,
+                Act::CopyLink,
+            ]
+            .map(|act| enabled(act, found))
+        };
+        assert_eq!(on(&row(false, true)), [true, true, true, true, true]);
+        assert_eq!(on(&row(true, true)), [true, false, true, true, true]);
+        assert_eq!(on(&row(false, false)), [true, false, false, false, true]);
     }
 
     #[test]

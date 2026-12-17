@@ -352,8 +352,8 @@ msgstr "Other users can't read this, and this person never sees it. It syncs to 
 msgid "Ask in the Matrix Room"
 msgstr "Ask in the Matrix Channel"
 
-msgid "Your current picture or room pictures couldn't be read, so rooms with their own picture can't be found. Nothing was changed."
-msgstr "Your current picture or channel pictures couldn't be read, so channels with their own picture can't be found. Nothing was changed."
+msgid "Breve couldn't read your current picture or your profile in a room. Try again."
+msgstr "Breve couldn't read your current picture or your profile in a channel. Try again."
 
 msgid "Add 1 Room"
 msgstr "Add 1 Channel"
@@ -786,6 +786,9 @@ msgstr "Anyone can join this channel without an invite."
 
 msgid "Allow Space Members to Join?"
 msgstr "Allow Workspace Members to Join?"
+
+msgid "Only members of certain spaces can join this room directly. A member can accept your request to join."
+msgstr "Only members of certain workspaces can join this channel directly. A member can accept your request to join."
 
 msgid "Members of a listed space can join this room without an invite."
 msgstr "Members of a listed workspace can join this channel without an invite."
@@ -2048,6 +2051,9 @@ msgstr "Calls aren't built in yet. Open Call launches this channel's call in you
 msgid "Back to room"
 msgstr "Back to channel"
 
+msgid "In the earlier room"
+msgstr "In the earlier channel"
+
 msgid "Your homeserver doesn't support following threads"
 msgstr "Your provider doesn't support following threads"
 
@@ -2221,6 +2227,9 @@ msgstr "Unknown channel"
 
 msgid "Show Only Room Events"
 msgstr "Show Only Channel Events"
+
+msgid "in the earlier room"
+msgstr "in the earlier channel"
 
 msgid "The homeserver didn't answer. Check your network connection."
 msgstr "The provider didn't answer. Check your network connection."

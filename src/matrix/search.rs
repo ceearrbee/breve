@@ -11,7 +11,7 @@ use matrix_sdk::ruma::api::client::search::search_events::v3::{
 };
 use matrix_sdk::ruma::events::room::message::{MessageType, Relation};
 use matrix_sdk::ruma::events::{AnyMessageLikeEvent, AnyTimelineEvent};
-use matrix_sdk::ruma::RoomId;
+use matrix_sdk::ruma::{OwnedRoomId, RoomId};
 use matrix_sdk::Client;
 
 // Longer than the SDK's 30 s default: a search reads the account's whole history.
@@ -152,11 +152,11 @@ impl From<crate::support::runtime::Panicked> for SearchError {
     }
 }
 
-/// `from` is the previous `next_batch`. Encrypted messages need [`search_device`].
+/// No `rooms` means all. `from` is the previous `next_batch`. Encrypted: [`search_device`].
 pub(crate) async fn search_messages(
     client: &Client,
     term: &str,
-    room_id: Option<&RoomId>,
+    rooms: &[OwnedRoomId],
     from: Option<String>,
     order: SearchOrder,
 ) -> Result<SearchPage, SearchError> {
@@ -174,9 +174,9 @@ pub(crate) async fn search_messages(
     context.after_limit = 0u32.into();
     context.include_profile = true;
     criteria.event_context = context;
-    if let Some(room_id) = room_id {
+    if !rooms.is_empty() {
         let mut filter = RoomEventFilter::default();
-        filter.rooms = Some(vec![room_id.to_owned()]);
+        filter.rooms = Some(rooms.to_vec());
         criteria.filter = filter;
     }
     let mut categories = Categories::new();
@@ -206,6 +206,8 @@ pub(crate) async fn search_messages(
                 .and_then(|profile| profile.displayname.clone());
             hit_of(event, sender_name.as_deref(), at)
         })
+        // Synapse adds each predecessor that a create event names, verified or not.
+        .filter(|(hit, _)| rooms.is_empty() || rooms.iter().any(|room| *room == hit.room_id))
         .collect();
     Ok(SearchPage {
         hits: collapse_edit_hits(found),

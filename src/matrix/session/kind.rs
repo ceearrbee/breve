@@ -79,22 +79,27 @@ fn build_kind(error: &matrix_sdk::ClientBuildError) -> FailureKind {
 fn keyring_kind(error: &oo7::Error) -> FailureKind {
     use oo7::ashpd::{Error as A, PortalError};
     use oo7::dbus::{Error as D, ServiceError};
-    match error {
-        oo7::Error::DBus(D::ZBus(inner) | D::Service(ServiceError::ZBus(inner)))
-        | oo7::Error::File(oo7::file::Error::Portal(
-            A::Zbus(inner) | A::Portal(PortalError::ZBus(inner)),
-        )) if no_service(inner) => FailureKind::NoKeyring,
-        _ => FailureKind::Keyring,
+    let bus = match error {
+        oo7::Error::DBus(D::ZBus(inner) | D::Service(ServiceError::ZBus(inner))) => Some(inner),
+        oo7::Error::File(error) => match &**error {
+            oo7::file::Error::Portal(A::Zbus(inner) | A::Portal(PortalError::ZBus(inner))) => {
+                Some(inner)
+            }
+            _ => None,
+        },
+        oo7::Error::DBus(_) => None,
+    };
+    if bus.is_some_and(no_service) {
+        FailureKind::NoKeyring
+    } else {
+        FailureKind::Keyring
     }
 }
 
-// Windows has a keyring only through the test keyring file.
+// Breve's own keyring file is never absent.
 #[cfg(windows)]
-fn keyring_kind(error: &crate::support::windows_keyring::Error) -> FailureKind {
-    match error {
-        crate::support::windows_keyring::Error::NoKeyring => FailureKind::NoKeyring,
-        _ => FailureKind::Keyring,
-    }
+fn keyring_kind(_error: &crate::support::windows_keyring::Error) -> FailureKind {
+    FailureKind::Keyring
 }
 
 // No bus, or nothing owns the Secret Service name.
@@ -102,7 +107,9 @@ fn keyring_kind(error: &crate::support::windows_keyring::Error) -> FailureKind {
 fn no_service(error: &zbus::Error) -> bool {
     use zbus::fdo::Error as F;
     match error {
-        zbus::Error::Address(_) | zbus::Error::InputOutput(_) => true,
+        // A service that is slow to start exists.
+        zbus::Error::InputOutput(error) => error.kind() != std::io::ErrorKind::TimedOut,
+        zbus::Error::Address(_) | zbus::Error::Connection(..) => true,
         zbus::Error::MethodError(name, ..) => matches!(
             name.as_str(),
             "org.freedesktop.DBus.Error.ServiceUnknown"
@@ -191,6 +198,14 @@ mod tests {
         assert_eq!(kind(D::ZBus(no_bus)), FailureKind::NoKeyring);
         let io = zbus::Error::InputOutput(std::sync::Arc::new(std::io::Error::other("refused")));
         assert_eq!(kind(D::ZBus(io)), FailureKind::NoKeyring);
+        let refused = zbus::Error::Connection(
+            std::sync::Arc::new(std::io::ErrorKind::NotFound.into()),
+            Box::new("unix:path=/nowhere".parse().expect("an address")),
+        );
+        assert_eq!(kind(D::ZBus(refused)), FailureKind::NoKeyring);
+        let slow =
+            zbus::Error::InputOutput(std::sync::Arc::new(std::io::ErrorKind::TimedOut.into()));
+        assert_eq!(kind(D::ZBus(slow)), FailureKind::Keyring, "no answer yet");
         let unknown = zbus::fdo::Error::ServiceUnknown("org.freedesktop.secrets".into());
         assert_eq!(kind(D::ZBus(unknown.into())), FailureKind::NoKeyring);
         let no_owner = zbus::fdo::Error::NameHasNoOwner("org.freedesktop.secrets".into());
@@ -211,9 +226,7 @@ mod tests {
     #[test]
     fn missing_portal_means_no_keyring() {
         use oo7::ashpd::{Error as A, PortalError};
-        let kind = |error: A| {
-            SessionError::Keyring(oo7::Error::File(oo7::file::Error::Portal(error))).kind()
-        };
+        let kind = |error: A| SessionError::Keyring(oo7::file::Error::Portal(error).into()).kind();
         let unknown = || zbus::fdo::Error::ServiceUnknown("org.freedesktop.portal.Desktop".into());
         assert_eq!(
             kind(A::Portal(PortalError::ZBus(unknown().into()))),

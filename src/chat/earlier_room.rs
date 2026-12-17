@@ -1,5 +1,5 @@
 //! Joins the earlier room's timeline above an upgraded room's when that one reaches its start.
-//! Unread counts, receipts, search, pins and export stay with each room.
+//! Unread counts, receipts and export stay with each room.
 
 use super::*;
 

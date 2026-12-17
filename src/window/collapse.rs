@@ -68,11 +68,15 @@ impl MatrixClientWindow {
     pub(super) fn apply_narrow(&self, narrow: bool) {
         self.imp().narrow.set(narrow);
         let auto_scale = crate::settings::layout_toggles().auto_scale;
-        let collapse = crate::domain::layout::collapse_for_width(
+        let mut collapse = crate::domain::layout::collapse_for_width(
             crate::settings::roster_collapse(),
             narrow,
             auto_scale,
         );
+        // With no pane docked, a hidden buddy list leaves the window empty.
+        if self.pane().is_none() {
+            collapse = collapse.at_least_icon_strip();
+        }
         self.imp().roster_view.set_collapse_transient(collapse);
     }
 
@@ -396,6 +400,46 @@ mod tests {
         assert_eq!(crate::settings::roster_collapse(), Collapse::Away);
         window.destroy();
         crate::settings::set_roster_collapse(Collapse::List);
+    }
+
+    // The list window of the Classic layout is narrow, so the breakpoint fires at every start.
+    #[test]
+    fn narrow_list_window_never_blank() {
+        if !crate::test_support::use_build_schema() {
+            return;
+        }
+        let _dirs = crate::test_support::isolate_user_dirs();
+        skip_without_gtk!();
+        let app = crate::test_support::test_app();
+        crate::settings::MOTION_ENABLED.set(false);
+        crate::settings::HOME_SURFACE.set(false);
+        crate::settings::set_roster_collapse(Collapse::Away);
+        let window = MatrixClientWindow::new(&app);
+        window.show_session(0);
+        window.set_default_size(420, 720);
+        window.present();
+        crate::test_support::pump_for(std::time::Duration::from_millis(150));
+        assert!(window.narrow(), "breakpoint applied");
+        let roster = window.roster_view();
+        let started = (roster.collapse(), roster.imp().icon_strip.is_visible());
+        window.destroy();
+
+        let window = docked_window();
+        window.roster_view().set_collapse(Collapse::Away);
+        window.apply_narrow(true);
+        let docked = window.roster_view().collapse();
+        window.collapse_embedded_panel();
+        window.apply_narrow(false);
+        window.apply_narrow(true);
+        let undocked = window.roster_view().collapse();
+        let saved = crate::settings::roster_collapse();
+        window.destroy();
+        crate::settings::set_roster_collapse(Collapse::List);
+
+        assert_eq!(started, (Collapse::IconStrip, true), "at start");
+        assert_eq!(docked, Collapse::Away, "a docked pane allows it");
+        assert_eq!(undocked, Collapse::IconStrip, "after the pane closes");
+        assert_eq!(saved, Collapse::Away, "saved choice kept");
     }
 
     #[test]

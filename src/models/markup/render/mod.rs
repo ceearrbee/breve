@@ -5,6 +5,7 @@ use ruma_html::{NodeData, NodeRef};
 
 mod code_colors;
 mod link_names;
+mod table;
 pub(crate) use code_colors::{blocks_of, CodeColors};
 pub(crate) use link_names::LinkNames;
 
@@ -26,8 +27,10 @@ fn breaks_line(name: &str) -> bool {
             | "ol"
             | "li"
             | "table"
+            | "caption"
             | "thead"
             | "tbody"
+            | "tfoot"
             | "tr"
             | "td"
             | "th"
@@ -211,7 +214,7 @@ fn render_element(node: &NodeRef, name: &str, ctx: &Render, out: &mut String) {
         "b" | "strong" => wrap(node, "b", ctx, out),
         "i" | "em" => wrap(node, "i", ctx, out),
         "s" | "del" | "strike" => wrap(node, "s", ctx, out),
-        "u" => wrap(node, "u", ctx, out),
+        "u" | "sup" | "sub" => wrap(node, name, ctx, out),
         "code" | "tt" => wrap(node, "tt", ctx, out),
         // A fenced block is monospace and on its own lines. It keeps its breaks.
         "pre" => {
@@ -242,8 +245,19 @@ fn render_element(node: &NodeRef, name: &str, ctx: &Render, out: &mut String) {
         // carry the author's colors. A spoiler attribute with no value means an empty reason.
         "span" => match attribute(node, "data-mx-spoiler") {
             Some(reason) => render_spoiler(node, &reason, ctx, out),
+            None if attribute(node, "data-mx-maths").is_some() => {
+                table::render_math(node, ctx, out);
+            }
             None => render_colored(node, ctx, out),
         },
+        "div" if attribute(node, "data-mx-maths").is_some() => {
+            if !out.is_empty() && !out.ends_with('\n') {
+                out.push('\n');
+            }
+            table::render_math(node, ctx, out);
+            out.push('\n');
+        }
+        "table" => table::render_table(node, ctx, out),
         // `<font>` is the spec's other way to carry a color.
         "font" => render_colored(node, ctx, out),
         "li" => {

@@ -120,6 +120,10 @@ test-app: resources
 coverage: resources
     {{headless}} cargo llvm-cov nextest --all-features --lcov --output-path lcov.info
 
+# Sample a running Breve every minute: memory, open files and log size. Stop it with Ctrl+C.
+soak pid log_dir:
+    build-aux/soak.sh "{{pid}}" "{{log_dir}}" | tee soak.tsv
+
 # The tests against a real homeserver (src/matrix/integration_tests.rs), using a Synapse container
 # (podman or docker) on localhost:8008. The container is removed after the run, including after a
 # failure. `just test` runs the same tests, which pass immediately without a homeserver.
@@ -464,8 +468,8 @@ release version $summary:
     just changelog
     echo "{{version}} opened in CHANGELOG.md. Write the list, run just changelog, then just check."
 
-# Pin the Flathub manifest's git source to the commit that the tag of `version` points to, which
-# Flathub wants next to the tag. Run it after the tag is in the public repository.
+# Pin the release manifest's git source to the commit that the tag of `version` points to, so a
+# moved tag can't change the build. Run it after the tag is in the public repository.
 release-pin version:
     python3 build-aux/flatpak/pin.py build-aux/flatpak/release/{{app_id}}.json \
         "$(git rev-parse "v{{version}}^{commit}")"

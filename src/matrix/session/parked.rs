@@ -119,10 +119,7 @@ mod tests {
     }
 
     async fn keyring_with(tags: &[Option<&str>]) -> oo7::Keyring {
-        let file = oo7::file::Keyring::temporary(oo7::Secret::text("test"))
-            .await
-            .expect("a keyring");
-        let keyring = oo7::Keyring::File(std::sync::Arc::new(file));
+        let keyring = crate::test_support::file_keyring().await;
         for tag in tags {
             let secret = serde_json::to_vec(&stored("/nowhere/store")).expect("json");
             store_for(

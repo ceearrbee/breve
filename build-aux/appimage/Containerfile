@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # The build host of the AppImage. The AppImage carries the glibc and the dynamic
-# loader of this image, thus the glibc of the machine of the user does not
+# loader of this image, so the glibc of the user's machine doesn't
 # matter. Fedora 43 holds glibc 2.42, and it is the oldest Fedora with
 # libadwaita 1.8. container.sh builds and runs it.
 FROM registry.fedoraproject.org/fedora:43

@@ -1,4 +1,5 @@
 use super::*;
+use crate::test_support::file_keyring;
 
 #[derive(Default)]
 struct FakeKeyring(Vec<(HashMap<String, String>, &'static str)>);
@@ -95,11 +96,60 @@ fn keyring_path_needs_value() {
     );
 }
 
-#[test]
-fn file_keyring_needs_debug_option() {
-    assert!(file_keyring_allowed_for(true, false));
-    assert!(file_keyring_allowed_for(false, true));
-    assert!(!file_keyring_allowed_for(false, false));
+#[cfg(unix)]
+#[tokio::test]
+async fn lost_password_sets_file_aside() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("breve.keyring");
+    let old = open_or_set_aside(&path, b"old password").await.unwrap();
+    store_for(&old, "a", session(), "kept", None).await.unwrap();
+    let same = open_or_set_aside(&path, b"old password").await.unwrap();
+    assert_eq!(secrets(&same, None).await, ["kept"]);
+
+    let new = open_or_set_aside(&path, b"new password").await.unwrap();
+    assert!(secrets(&new, None).await.is_empty());
+    store_for(&new, "a", session(), "next", None).await.unwrap();
+    let again = open_or_set_aside(&path, b"new password").await.unwrap();
+    assert_eq!(secrets(&again, None).await, ["next"]);
+    let aside = dir.path().join("breve.unreadable");
+    let aside = open_with(&aside, b"old password").await.unwrap();
+    assert_eq!(secrets(&aside, None).await, ["kept"]);
+}
+
+// Both processes found the old file unreadable, and the other one has already replaced it.
+#[cfg(unix)]
+#[tokio::test]
+async fn replaced_file_not_set_aside() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("breve.keyring");
+    let old = open_with(&path, b"old password").await.unwrap();
+    store_for(&old, "a", session(), "old", None).await.unwrap();
+    let unreadable = dir.path().join("breve.unreadable");
+    let lock = lock_beside(&unreadable).await.unwrap().expect("a lock");
+    let late = tokio::spawn({
+        let path = path.clone();
+        async move { open_or_set_aside(&path, b"new password").await }
+    });
+    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+    std::fs::rename(&path, dir.path().join("breve.unreadable")).unwrap();
+    let new = open_with(&path, b"new password").await.unwrap();
+    store_for(&new, "a", session(), "new", None).await.unwrap();
+    drop(lock);
+    let late = late.await.unwrap().unwrap();
+    assert_eq!(secrets(&late, None).await, ["new"]);
+    let aside = dir.path().join("breve.unreadable");
+    let aside = open_with(&aside, b"old password").await.unwrap();
+    assert_eq!(secrets(&aside, None).await, ["old"]);
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn damaged_file_stays_in_place() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("breve.keyring");
+    std::fs::write(&path, b"not a keyring").unwrap();
+    assert!(open_or_set_aside(&path, b"password").await.is_err());
+    assert_eq!(std::fs::read(&path).unwrap(), b"not a keyring");
 }
 
 #[tokio::test]
@@ -107,7 +157,7 @@ async fn file_keyring_persists_items() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("test.keyring");
     let keyring = open_file(&path).await.expect("a file keyring");
-    assert!(matches!(keyring, oo7::Keyring::File(_)));
+    assert!(matches!(keyring, oo7::Keyring::File(..)));
     store_for(&keyring, "label", session(), "kept", None)
         .await
         .unwrap();
@@ -165,7 +215,7 @@ async fn process_file(path: &std::path::Path) -> (ProcessFile, oo7::Keyring) {
     FILE.lock().await.held = None;
     let guard = ProcessFile(one);
     let keyring = open().await.expect("a file keyring");
-    assert!(matches!(keyring, oo7::Keyring::File(_)));
+    assert!(matches!(keyring, oo7::Keyring::File(..)));
     (guard, keyring)
 }
 
@@ -191,7 +241,7 @@ async fn file_keyring_sees_another_process() {
     let held = held_file().await;
     forget_for(&early, "m").await.unwrap();
     let again = open().await.unwrap();
-    let oo7::Keyring::File(again_file) = &again else {
+    let oo7::Keyring::File(again_file, _) = &again else {
         panic!("a file keyring");
     };
     assert!(
@@ -231,7 +281,7 @@ async fn failed_write_drops_copy() {
     let failed = store_for(&keyring, "b", session(), "b", Some("b")).await;
     mode(0o700);
     assert!(
-        matches!(failed, Err(oo7::Error::File(oo7::file::Error::Io(_)))),
+        matches!(&failed, Err(oo7::Error::File(error)) if matches!(**error, oo7::file::Error::Io(_))),
         "{failed:?}"
     );
 
@@ -262,7 +312,7 @@ async fn dropped_write_drops_copy() {
     let held = held_file().await;
     FILE.lock().await.writing = true;
     let again = open().await.unwrap();
-    let oo7::Keyring::File(again_file) = &again else {
+    let oo7::Keyring::File(again_file, _) = &again else {
         panic!("a file keyring");
     };
     assert!(!std::sync::Arc::ptr_eq(&held, again_file));
@@ -311,6 +361,25 @@ async fn write_waits_for_other_process() {
     assert_eq!(secrets(&fresh, Some("x")).await, ["theirs"]);
     assert_eq!(secrets(&fresh, Some("n")).await, ["next"]);
     assert_eq!(secrets(&fresh, Some("m")).await, ["mine"]);
+}
+
+#[tokio::test]
+async fn unlockable_file_still_written() {
+    use std::fs::TryLockError;
+    let refused = || Err(TryLockError::Error(std::io::ErrorKind::Unsupported.into()));
+    assert!(!wait_for_lock(refused).await);
+
+    let tries = std::cell::Cell::new(0);
+    let busy_twice = || {
+        tries.set(tries.get() + 1);
+        if tries.get() < 3 {
+            Err(TryLockError::WouldBlock)
+        } else {
+            Ok(())
+        }
+    };
+    assert!(wait_for_lock(busy_twice).await, "waits while busy");
+    assert_eq!(tries.get(), 3);
 }
 
 // A write that times out waiting on another process's lock leaves no blocking thread behind.
@@ -387,22 +456,15 @@ async fn same_size_same_time_rewrite_changes_stamp() {
 }
 
 fn keyring_clone(keyring: &oo7::Keyring) -> oo7::Keyring {
-    let oo7::Keyring::File(file) = keyring else {
+    let oo7::Keyring::File(file, secret) = keyring else {
         panic!("a file keyring");
     };
-    oo7::Keyring::File(std::sync::Arc::clone(file))
+    oo7::Keyring::File(std::sync::Arc::clone(file), secret.clone())
 }
 
-async fn held_file() -> std::sync::Arc<oo7::file::Keyring> {
+async fn held_file() -> std::sync::Arc<File> {
     let slot = FILE.lock().await;
-    std::sync::Arc::clone(&slot.held.as_ref().expect("a held copy").file)
-}
-
-async fn file_keyring() -> oo7::Keyring {
-    let file = oo7::file::Keyring::temporary(oo7::Secret::text("test"))
-        .await
-        .expect("a keyring");
-    oo7::Keyring::File(std::sync::Arc::new(file))
+    std::sync::Arc::clone(&slot.held.as_ref().expect("a held copy").keyring.0)
 }
 
 async fn secrets(keyring: &oo7::Keyring, tag: Option<&str>) -> Vec<String> {
@@ -587,10 +649,49 @@ async fn second_write_replaces_one_item() {
         .await
         .unwrap();
     assert_eq!(secrets(&keyring, Some("a")).await, ["2"]);
-    let oo7::Keyring::File(file) = &keyring else {
+    let oo7::Keyring::File(file, _) = &keyring else {
         panic!("a file keyring");
     };
-    assert_eq!(file.items().await.unwrap().len(), 1);
+    assert_eq!(
+        opened(file).await.unwrap().all_items().await.unwrap().len(),
+        1
+    );
+}
+
+// An item under another key keeps its position, so a delete must count it.
+#[cfg(not(windows))]
+#[tokio::test]
+async fn unreadable_item_shifts_no_delete() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("test.keyring");
+    for (secret, tag) in [("other", "x"), (TEST_SECRET, "a"), (TEST_SECRET, "b")] {
+        let secret = oo7::Secret::text(secret);
+        let keyring = oo7::Keyring::sandboxed_with_path_unchecked(&path, secret)
+            .await
+            .unwrap();
+        keyring
+            .create_item(tag, &attributes(session(), Some(tag)), tag, false)
+            .await
+            .unwrap();
+    }
+    let keyring = open_file(&path).await.expect("one of three is unreadable");
+    store_for(&keyring, "a", session(), "a 2", Some("a"))
+        .await
+        .unwrap();
+    assert_eq!(secrets(&keyring, Some("a")).await, ["a 2"]);
+    delete_for(&keyring, session(), Some("a")).await.unwrap();
+    assert!(secrets(&keyring, Some("a")).await.is_empty());
+    assert_eq!(secrets(&keyring, Some("b")).await, ["b"]);
+    forget_for(&keyring, "b").await.unwrap();
+    assert!(secrets(&keyring, Some("b")).await.is_empty());
+    let oo7::Keyring::File(file, _) = &keyring else {
+        panic!("a file keyring");
+    };
+    assert_eq!(
+        opened(file).await.unwrap().n_items().await,
+        1,
+        "the unreadable one"
+    );
 }
 
 #[tokio::test]

@@ -143,14 +143,31 @@ impl RoomSettingsWindow {
             return;
         };
         let picked = name.to_owned();
+        let row = self.focused_row_title(&self.imp().permissions_page);
         crate::moderation::change_power(
             self,
             room,
             name,
             change,
-            weak!(self as window, move |done| window
-                .after_change(&picked, done)),
+            weak!(self as window, move |done| {
+                // The focus of now counts first: a dialog returned it, or the user moved on.
+                let row = window
+                    .focused_row_title(&window.imp().permissions_page)
+                    .or_else(|| row.clone());
+                window.after_change(&picked, done);
+                if let Some(row) = &row {
+                    window.refocus_permissions(row);
+                }
+            }),
         );
+    }
+
+    // The row of a person who is no longer muted is gone, so the first row takes the focus.
+    fn refocus_permissions(&self, row: &str) {
+        let page = self.imp().permissions_page.get();
+        if !self.focus_row_titled(&page, row) && gtk::prelude::GtkWindowExt::focus(self).is_none() {
+            page.child_focus(gtk::DirectionType::TabForward);
+        }
     }
 
     fn rule_asks(&self) -> rules::Asks {
@@ -356,6 +373,28 @@ mod tests {
         window.after_change("", None);
         assert_eq!(window.imp().permissions_load.current(), before);
         assert!(window.imp().permissions.borrow().is_some());
+    }
+
+    #[test]
+    fn redrawn_page_keeps_focused_row() {
+        skip_without_gtk!();
+        let window = RoomSettingsWindow::default();
+        window.show_permissions(permissions(100));
+        let page = window.imp().permissions_page.get();
+        gtk::prelude::GtkWindowExt::present(&window);
+        window.select_page(&page);
+        // A narrow window shows the sidebar alone until asked for the page.
+        window.imp().split.set_show_content(true);
+        assert!(crate::test_support::pump_until(|| page.is_mapped()));
+        assert!(page.child_focus(gtk::DirectionType::TabForward));
+        let row = window.focused_row_title(&page).expect("a focused row");
+        window.show_permissions(permissions(100));
+        gtk::prelude::GtkWindowExt::set_focus(&window, gtk::Widget::NONE);
+        window.refocus_permissions(&row);
+        assert_eq!(window.focused_row_title(&page), Some(row));
+        gtk::prelude::GtkWindowExt::set_focus(&window, gtk::Widget::NONE);
+        window.refocus_permissions("A row that is gone");
+        assert!(window.focused_row_title(&page).is_some());
     }
 
     #[test]

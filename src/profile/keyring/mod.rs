@@ -76,7 +76,7 @@ pub(crate) async fn store(
     .await
 }
 
-// Test keyring file for systems with no Secret Service.
+// Keyring file of a debug build, for a run with no system keyring.
 const TEST_FILE: &str = "BREVE_KEYRING_FILE";
 
 // Fixed password, so the file's contents are effectively plain text.
@@ -87,17 +87,86 @@ fn file_keyring_path(value: Option<&std::ffi::OsStr>) -> Option<std::path::PathB
 }
 
 async fn open_file(path: &std::path::Path) -> oo7::Result<oo7::Keyring> {
-    let file = oo7::file::Keyring::load(path, oo7::Secret::text(TEST_SECRET)).await?;
-    Ok(oo7::Keyring::File(std::sync::Arc::new(file)))
+    open_with(path, TEST_SECRET.as_bytes()).await
 }
 
-// The file keyring has a fixed password, so it is never allowed in a published build.
-fn file_keyring_allowed() -> bool {
-    file_keyring_allowed_for(cfg!(debug_assertions), cfg!(feature = "test-keyring"))
+async fn open_with(path: &std::path::Path, secret: &[u8]) -> oo7::Result<oo7::Keyring> {
+    oo7::Keyring::sandboxed_with_path(path, secret.into()).await
 }
 
-fn file_keyring_allowed_for(debug: bool, test_keyring: bool) -> bool {
-    debug || test_keyring
+/// The file behind an [`oo7::Keyring`]. It is always present and unlocked: Breve locks none.
+#[cfg(not(windows))]
+type File = tokio::sync::RwLock<Option<oo7::file::Keyring>>;
+#[cfg(windows)]
+type File = oo7::file::Keyring;
+
+#[cfg(not(windows))]
+async fn opened(
+    file: &File,
+) -> oo7::Result<tokio::sync::RwLockReadGuard<'_, oo7::file::UnlockedKeyring>> {
+    tokio::sync::RwLockReadGuard::try_map(file.read().await, |file| match file {
+        Some(oo7::file::Keyring::Unlocked(file)) => Some(file),
+        _ => None,
+    })
+    .map_err(|_| oo7::file::Error::Locked.into())
+}
+
+#[cfg(windows)]
+#[expect(clippy::unused_async, reason = "the signature of the oo7 version")]
+async fn opened(file: &File) -> oo7::Result<&File> {
+    Ok(file)
+}
+
+fn aside_of(path: &std::path::Path) -> std::path::PathBuf {
+    path.with_extension("unreadable")
+}
+
+pub(crate) fn was_set_aside() -> bool {
+    source().path().is_some_and(|path| aside_of(&path).exists())
+}
+
+// A file that `secret` can't open stays unreadable: a reset login keychain or Windows password
+// takes the key along. It is kept under another name, and the next sign-in starts a new file. A
+// second lost key replaces the one kept.
+#[cfg(any(target_os = "macos", windows, test))]
+async fn open_or_set_aside(path: &std::path::Path, secret: &[u8]) -> oo7::Result<oo7::Keyring> {
+    match open_with(path, secret).await {
+        Err(error) if is_foreign(&error) => {}
+        opened => return opened,
+    }
+    let aside = aside_of(path);
+    // Not the lock of a write, which can be held here.
+    let _other_processes = lock_beside(&aside).await?;
+    // Another profile's process can have replaced the file by now.
+    match open_with(path, secret).await {
+        Err(error) if is_foreign(&error) => {
+            tracing::warn!(%error, "the key of the keyring file is lost; the file is set aside");
+            tokio::fs::rename(path, aside).await.map_err(io_error)?;
+            open_with(path, secret).await
+        }
+        opened => opened,
+    }
+}
+
+#[cfg(any(target_os = "macos", all(test, unix)))]
+fn is_foreign(error: &oo7::Error) -> bool {
+    matches!(
+        error,
+        oo7::Error::File(error) if matches!(**error, oo7::file::Error::IncorrectSecret)
+    )
+}
+
+#[cfg(windows)]
+fn is_foreign(error: &oo7::Error) -> bool {
+    matches!(error, oo7::Error::Foreign(_))
+}
+
+// Breve's own keyring file, where the system has no Secret Service.
+#[cfg(any(target_os = "macos", windows))]
+fn own_path() -> std::path::PathBuf {
+    crate::support::paths::data_root()
+        .join(crate::config::APP_ID)
+        .join("breve.keyring")
 }
 
 // An oo7 file instance refuses to write once another instance has written the file.
@@ -111,17 +180,17 @@ static FILE: tokio::sync::Mutex<Slot> = tokio::sync::Mutex::const_new(Slot {
 // `writing` stays set when a write's future is dropped mid-write, so `open` loads again.
 struct Slot {
     held: Option<Held>,
-    handed: Vec<std::sync::Weak<oo7::file::Keyring>>,
+    handed: Vec<std::sync::Weak<File>>,
     writing: bool,
 }
 
 impl Slot {
-    fn hand(&mut self, file: &std::sync::Arc<oo7::file::Keyring>) {
+    fn hand(&mut self, file: &std::sync::Arc<File>) {
         self.handed.retain(|weak| weak.strong_count() > 0);
         self.handed.push(std::sync::Arc::downgrade(file));
     }
 
-    fn gave(&mut self, file: &std::sync::Arc<oo7::file::Keyring>) -> bool {
+    fn gave(&mut self, file: &std::sync::Arc<File>) -> bool {
         self.handed.retain(|weak| weak.strong_count() > 0);
         let file = std::sync::Arc::as_ptr(file);
         self.handed
@@ -137,11 +206,12 @@ type Stamp = Option<(std::time::SystemTime, u64, u64)>;
 // `stamp` is the file's stamp as `file` knows it.
 struct Held {
     source: Source,
-    file: std::sync::Arc<oo7::file::Keyring>,
+    keyring: (std::sync::Arc<File>, oo7::Secret),
     stamp: Stamp,
 }
 
-// Where the file keyring loads from: the test file, or what oo7 picks (a file in Flatpak).
+// Where the file keyring loads from: the test file, or the system's (a file in Flatpak, on macOS
+// and on Windows).
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Source {
     Test(std::path::PathBuf),
@@ -152,24 +222,33 @@ impl Source {
     fn path(&self) -> Option<std::borrow::Cow<'_, std::path::Path>> {
         match self {
             Self::Test(path) => Some(path.into()),
-            #[cfg(not(windows))]
+            #[cfg(not(any(target_os = "macos", windows)))]
             Self::Default => oo7_default_path().map(Into::into),
-            #[cfg(windows)]
-            Self::Default => None,
+            #[cfg(any(target_os = "macos", windows))]
+            Self::Default => Some(own_path().into()),
         }
     }
 
     async fn load(&self) -> oo7::Result<oo7::Keyring> {
         match self {
             Self::Test(path) => open_file(path).await,
+            #[cfg(not(any(target_os = "macos", windows)))]
             Self::Default => oo7::Keyring::new().await,
+            #[cfg(target_os = "macos")]
+            Self::Default => {
+                let password = crate::support::mac_keychain::password().await;
+                open_or_set_aside(&own_path(), password.map_err(io_error)?.as_bytes()).await
+            }
+            // The stand-in encrypts for the Windows account and takes no password.
+            #[cfg(windows)]
+            Self::Default => open_or_set_aside(&own_path(), &[]).await,
         }
     }
 }
 
 // oo7's file in a sandbox: `keyrings/default.keyring` in its data directory. oo7 exports the
 // path only behind its `unstable` feature.
-#[cfg(not(windows))]
+#[cfg(not(any(target_os = "macos", windows)))]
 fn oo7_default_path() -> Option<std::path::PathBuf> {
     let set = |name: &str| std::env::var_os(name).filter(|value| !value.is_empty());
     let data = set("XDG_DATA_HOME")
@@ -179,14 +258,15 @@ fn oo7_default_path() -> Option<std::path::PathBuf> {
     Some(data.join("keyrings/default.keyring"))
 }
 
-/// The keyring every item goes through. With `BREVE_KEYRING_FILE` set, where allowed, that file.
+/// The keyring every item goes through. In a debug build with `BREVE_KEYRING_FILE`, that file.
 pub(crate) async fn open() -> oo7::Result<oo7::Keyring> {
     Box::pin(shared_file(&FILE, source())).await
 }
 
 fn source() -> Source {
     match file_keyring_path(std::env::var_os(TEST_FILE).as_deref()) {
-        Some(path) if file_keyring_allowed() => Source::Test(path),
+        // Its password is fixed, so a published build never reads it.
+        Some(path) if cfg!(debug_assertions) => Source::Test(path),
         _ => Source::Default,
     }
 }
@@ -194,18 +274,21 @@ fn source() -> Source {
 // Profile processes of one app share its file keyring. A write holds an OS lock on
 // `<file>.lock`, so another process can't write between its read and its rename.
 async fn other_processes(keyring: &oo7::Keyring) -> oo7::Result<Option<std::fs::File>> {
-    let oo7::Keyring::File(file) = keyring else {
+    let oo7::Keyring::File(file, _) = keyring else {
         return Ok(None);
     };
     if !FILE.lock().await.gave(file) {
         return Ok(None);
     }
-    let Some(path) = source().path().map(std::borrow::Cow::into_owned) else {
-        return Ok(None);
-    };
-    let mut name = path.into_os_string();
-    name.push(".lock");
-    let name = std::path::PathBuf::from(name);
+    match source().path() {
+        Some(path) => lock_beside(&path).await,
+        None => Ok(None),
+    }
+}
+
+// Holds `<path>.lock`. `None` on a file system with no locks.
+async fn lock_beside(path: &std::path::Path) -> oo7::Result<Option<std::fs::File>> {
+    let name = path.with_added_extension("lock");
     if let Some(dir) = name.parent() {
         std::fs::create_dir_all(dir).map_err(io_error)?;
     }
@@ -215,14 +298,23 @@ async fn other_processes(keyring: &oo7::Keyring) -> oo7::Result<Option<std::fs::
         .write(true)
         .open(&name)
         .map_err(io_error)?;
-    // Polled: a blocking wait outlives a timed-out write and holds a runtime thread.
+    let held = wait_for_lock(|| lock.try_lock()).await;
+    Ok(held.then_some(lock))
+}
+
+// False on a filesystem with no locks, where the write goes on without one. Polled: a blocking
+// wait outlives a timed-out write and holds a runtime thread.
+async fn wait_for_lock(try_lock: impl Fn() -> Result<(), std::fs::TryLockError>) -> bool {
     loop {
-        match lock.try_lock() {
-            Ok(()) => return Ok(Some(lock)),
+        match try_lock() {
+            Ok(()) => return true,
             Err(std::fs::TryLockError::WouldBlock) => {
                 tokio::time::sleep(std::time::Duration::from_millis(20)).await;
             }
-            Err(std::fs::TryLockError::Error(error)) => return Err(io_error(error)),
+            Err(std::fs::TryLockError::Error(error)) => {
+                tracing::warn!(%error, "the keyring file can't be locked; writing without a lock");
+                return false;
+            }
         }
     }
 }
@@ -261,7 +353,8 @@ async fn shared_file(slot: &tokio::sync::Mutex<Slot>, source: Source) -> oo7::Re
         .as_ref()
         .filter(|held| !slot.writing && held.source == source && held.stamp == stamp)
     {
-        return Ok(oo7::Keyring::File(std::sync::Arc::clone(&current.file)));
+        let (file, secret) = current.keyring.clone();
+        return Ok(oo7::Keyring::File(file, secret));
     }
     slot.held = None;
     slot.writing = false;
@@ -269,7 +362,7 @@ async fn shared_file(slot: &tokio::sync::Mutex<Slot>, source: Source) -> oo7::Re
     let mut tries = 0;
     loop {
         let keyring = source.load().await?;
-        let oo7::Keyring::File(file) = &keyring else {
+        let oo7::Keyring::File(file, secret) = &keyring else {
             return Ok(keyring);
         };
         slot.hand(file);
@@ -277,7 +370,7 @@ async fn shared_file(slot: &tokio::sync::Mutex<Slot>, source: Source) -> oo7::Re
         if after == stamp {
             slot.held = Some(Held {
                 source,
-                file: std::sync::Arc::clone(file),
+                keyring: (std::sync::Arc::clone(file), secret.clone()),
                 stamp,
             });
             return Ok(keyring);
@@ -292,7 +385,7 @@ async fn shared_file(slot: &tokio::sync::Mutex<Slot>, source: Source) -> oo7::Re
 
 // A copy `open` gave out is swapped for the current one, while another keyring is kept (`None`).
 async fn fresh_handle(keyring: &oo7::Keyring) -> oo7::Result<Option<oo7::Keyring>> {
-    let oo7::Keyring::File(file) = keyring else {
+    let oo7::Keyring::File(file, _) = keyring else {
         return Ok(None);
     };
     if !FILE.lock().await.gave(file) {
@@ -306,7 +399,7 @@ async fn fresh_handle(keyring: &oo7::Keyring) -> oo7::Result<Option<oo7::Keyring
 fn is_stale<T>(result: &oo7::Result<T>) -> bool {
     matches!(
         result,
-        Err(oo7::Error::File(oo7::file::Error::TargetFileChanged(_)))
+        Err(oo7::Error::File(error)) if matches!(**error, oo7::file::Error::TargetFileChanged(_))
     )
 }
 
@@ -320,7 +413,7 @@ fn is_stale<T>(result: &oo7::Result<T>) -> bool {
 // A keyring `open` didn't give out leaves the slot alone.
 async fn write(keyring: &oo7::Keyring, change: &Change<'_>, tag: Option<&str>) -> oo7::Result<()> {
     let shared = match keyring {
-        oo7::Keyring::File(file) => {
+        oo7::Keyring::File(file, _) => {
             let mut slot = FILE.lock().await;
             let gave = slot.gave(file);
             slot.writing |= gave;
@@ -336,8 +429,8 @@ async fn write(keyring: &oo7::Keyring, change: &Change<'_>, tag: Option<&str>) -
     slot.writing = false;
     if result.is_err() {
         slot.held = None;
-    } else if let (oo7::Keyring::File(file), Some(current)) = (keyring, slot.held.as_mut()) {
-        if std::sync::Arc::ptr_eq(file, &current.file) {
+    } else if let (oo7::Keyring::File(file, _), Some(current)) = (keyring, slot.held.as_mut()) {
+        if std::sync::Arc::ptr_eq(file, &current.keyring.0) {
             current.stamp = stamp_of(current.source.path().as_deref()).await;
         }
     }
@@ -370,7 +463,7 @@ async fn change(keyring: &oo7::Keyring, change: &Change<'_>, tag: Option<&str>) 
     if !is_stale(&first) {
         return first;
     }
-    // Only a writer outside Breve, which takes no lock, gets here.
+    // Only a writer that takes no lock gets here: one outside Breve, or any where locks fail.
     let again = Box::pin(open()).await?;
     write(&again, change, tag).await
 }
@@ -401,13 +494,14 @@ async fn forget_in(keyring: &oo7::Keyring, tag: &str) -> oo7::Result<()> {
             && belongs(Some(tag), held)
     };
     match keyring {
-        oo7::Keyring::File(file) => {
+        oo7::Keyring::File(file, _) => {
+            let file = opened(file).await?;
             let places: Vec<usize> = file
-                .items()
+                .all_items()
                 .await?
                 .into_iter()
                 .enumerate()
-                .filter_map(|(place, item)| doomed(&owned_attributes(&item.ok()?)).then_some(place))
+                .filter_map(|(place, item)| doomed(item.ok()?.attributes()).then_some(place))
                 .collect();
             for place in places.into_iter().rev() {
                 file.delete_item_index(place).await?;
@@ -425,13 +519,6 @@ async fn forget_in(keyring: &oo7::Keyring, tag: &str) -> oo7::Result<()> {
     Ok(())
 }
 
-fn owned_attributes(item: &oo7::file::Item) -> HashMap<String, String> {
-    item.attributes()
-        .iter()
-        .map(|(key, value)| (key.clone(), value.to_string()))
-        .collect()
-}
-
 /// Items of `base` for `tag`, newest first.
 // A stop between the write and the delete of a replace leaves two items, so readers take the first.
 pub(crate) async fn search_for(
@@ -440,7 +527,7 @@ pub(crate) async fn search_for(
     tag: Option<&str>,
 ) -> oo7::Result<Vec<oo7::Item>> {
     let _no_write = match keyring {
-        oo7::Keyring::File(_) => Some(WRITES.lock().await),
+        oo7::Keyring::File(..) => Some(WRITES.lock().await),
         oo7::Keyring::DBus(_) => None,
     };
     let fresh = fresh_handle(keyring).await?;
@@ -460,7 +547,7 @@ async fn search_in(
     }
     // The file backend adds a new item at the end and counts whole seconds. Among equal ages the
     // later position is the newer one.
-    if matches!(keyring, oo7::Keyring::File(_)) {
+    if matches!(keyring, oo7::Keyring::File(..)) {
         kept.reverse();
     }
     Ok(newest_first(kept))
@@ -495,21 +582,28 @@ fn newest_first<T>(mut items: Vec<(Age, T)>) -> Vec<T> {
 }
 
 async fn file_places(
-    file: &oo7::file::Keyring,
+    file: &File,
     base: &HashMap<&str, &str>,
     tag: Option<&str>,
 ) -> oo7::Result<Vec<usize>> {
     let wanted = attributes(base.clone(), tag);
     let mut places = Vec::new();
-    for (place, item) in file.items().await?.into_iter().enumerate() {
+    // `items` leaves out an item that doesn't decrypt, which would shift every later position.
+    for (place, item) in opened(file)
+        .await?
+        .all_items()
+        .await?
+        .into_iter()
+        .enumerate()
+    {
         let Ok(item) = item else {
             continue;
         };
-        let held = owned_attributes(&item);
+        let held = item.attributes();
         let all = wanted
             .iter()
             .all(|(key, value)| held.get(*key).map(String::as_str) == Some(*value));
-        if all && belongs(tag, &held) {
+        if all && belongs(tag, held) {
             places.push(place);
         }
     }
@@ -532,9 +626,9 @@ async fn delete_in(
     tag: Option<&str>,
 ) -> oo7::Result<()> {
     match keyring {
-        oo7::Keyring::File(file) => {
+        oo7::Keyring::File(file, _) => {
             for place in file_places(file, base, tag).await?.into_iter().rev() {
-                file.delete_item_index(place).await?;
+                opened(file).await?.delete_item_index(place).await?;
             }
         }
         oo7::Keyring::DBus(_) => {
@@ -578,8 +672,9 @@ async fn store_in(
 ) -> oo7::Result<()> {
     let full = attributes(base.clone(), tag);
     match keyring {
-        oo7::Keyring::File(file) => {
+        oo7::Keyring::File(file, _) => {
             let old = file_places(file, base, tag).await?;
+            let file = opened(file).await?;
             // The new item goes to the end and keeps the old positions valid.
             file.create_item(label, &full, secret, false).await?;
             for place in old.into_iter().rev() {

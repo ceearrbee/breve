@@ -419,9 +419,13 @@ fn send_response(
     });
 }
 
-fn set_buttons(buttons: &[glib::WeakRef<gtk::Button>], sensitive: bool) {
-    for button in buttons.iter().filter_map(glib::WeakRef::upgrade) {
+// The pressed button comes first in `pair` and takes the focus back.
+fn set_buttons(pair: &[glib::WeakRef<gtk::Button>; 2], sensitive: bool) {
+    for button in pair.iter().filter_map(glib::WeakRef::upgrade) {
         button.set_sensitive(sensitive);
+    }
+    if let Some(pressed) = pair[0].upgrade().filter(|_| sensitive) {
+        crate::support::widgets::refocus(&pressed);
     }
 }
 

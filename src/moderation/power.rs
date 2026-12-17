@@ -170,6 +170,8 @@ impl Job {
     }
 
     fn fail(self, error: &PowerError) {
+        // First, so the dialog returns the focus to a row of the redrawn page.
+        (self.done)(None);
         let heading = power_text::failure(&self.change, &self.name);
         match error {
             PowerError::Refused(refusal) => outcome::report_refusal(
@@ -179,7 +181,6 @@ impl Job {
             ),
             other => outcome::report_failure(&self.parent, &heading, &other.to_string()),
         }
-        (self.done)(None);
     }
 }
 

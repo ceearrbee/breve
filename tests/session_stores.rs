@@ -396,6 +396,11 @@ const LISTED: &[(&str, &str, Kept)] = &[
         Process("weak references to open views; the entry of a closed view reads as gone"),
     ),
     (
+        "src/support/mac_keychain.rs",
+        "ASKING",
+        Process("a lock that holds no data: one keychain prompt at a time"),
+    ),
+    (
         "src/profile/keyring/mod.rs",
         "WRITES",
         Process("a lock that holds no data: one keyring write at a time"),

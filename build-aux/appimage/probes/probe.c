@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Test probe of the AppImage, never part of it. smoke.sh puts it in a copy of the
-// AppDir (as bin/desktopprobe) and runs it through the bundled libraries, thus it
+// AppDir (as bin/desktopprobe) and runs it through the bundled libraries, so it
 // checks the desktop features that Breve uses. Each command prints lines that
 // smoke.sh reads, and it ends with status 0 when it passes.
 //
@@ -13,7 +13,7 @@
 //                     sandboxed when it runs in a user namespace and a pid
 //                     namespace of its own, under a seccomp filter, with
 //                     no_new_privs set. This is the state that bubblewrap and
-//                     glycin make, thus the line shows the sandbox itself.
+//                     glycin make, so the line shows the sandbox itself.
 //   spell [LANG]      check words through libspelling (src/chat/spellcheck.rs).
 //   fonts             match fonts through fontconfig: a color emoji font must
 //                     be found.

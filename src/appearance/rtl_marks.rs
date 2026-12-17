@@ -22,9 +22,28 @@ fn left_mark(body: &str) -> bool {
         "inset 3px 0 0",
         "inset 2px 0 0",
         "margin-left: calc(-",
+        "margin-left: -",
+        "border-top-left-radius",
     ]
     .iter()
     .any(|mark| body.contains(mark))
+        || uneven_padding(body)
+}
+
+// The content edge: a wider left side. A difference of a few pixels shows no misalignment.
+fn uneven_padding(body: &str) -> bool {
+    let Some(value) = body
+        .split("padding:")
+        .nth(1)
+        .and_then(|v| v.split(';').next())
+    else {
+        return false;
+    };
+    let sides: Vec<f64> = value
+        .split("px")
+        .filter_map(|part| part.rsplit(['(', ' ']).next()?.parse().ok())
+        .collect();
+    matches!(sides[..], [_, right, _, left] if left - right > 4.0)
 }
 
 #[test]
@@ -34,6 +53,8 @@ fn left_mark_has_rtl_twin() {
         ("list.css", include_str!("../style/list.css")),
         ("roster.css", include_str!("../style/roster.css")),
         ("composer.css", include_str!("../style/composer.css")),
+        ("about.css", include_str!("../style/about.css")),
+        ("breve.css", include_str!("../skins/breve.css")),
     ] {
         let all = rules(css);
         let twins: Vec<String> = all

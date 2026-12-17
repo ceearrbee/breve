@@ -4,6 +4,7 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
+use adw::subclass::prelude::*;
 
 use super::acl_edit::{self, AclEdit, AclWriteError, Side};
 use super::RoomSettingsWindow;
@@ -129,6 +130,7 @@ impl RoomSettingsWindow {
     // Reads the list from the homeserver first, to keep changes newer than the page.
     fn write_acl(&self, edit: AclEdit) {
         let Some(room) = self.imp_room() else { return };
+        self.note_access_focus();
         self.set_access_busy(true);
         // The write outlives the window, but a refusal still shows in the focused window.
         crate::support::widgets::after_request(
@@ -137,6 +139,8 @@ impl RoomSettingsWindow {
                 async move { acl_edit::write(&room, &edit).await },
             ),
             |window, result| {
+                // Built again after every write, which also clears the entry of a name already there.
+                window.imp().access_built.borrow_mut().servers.forget();
                 match result {
                     Ok(()) => {}
                     Err(AclWriteError::Refused(refusal)) => crate::moderation::report_refusal(

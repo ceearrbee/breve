@@ -96,10 +96,6 @@ endif
 if get_option('profile') == 'development' and host_machine.system() != 'windows'
   cargo_features += 'string-pick'
 endif
-# A cargo feature: a build from the same tree without meson leaves it off.
-if get_option('test-keyring')
-  cargo_features += 'test-keyring'
-endif
 install_target_dir = bindir
 
 # Build the Rust binary via the cargo wrapper.

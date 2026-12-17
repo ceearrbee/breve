@@ -30,7 +30,7 @@ fn gnome_density_css(density: Density) -> &'static str {
 .room-row-content { margin: calc(6px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1)); }\n\
 .message-row:not(.grouped) { padding-top: calc(18px * var(--breve-scale, 1)); }\n\
 .message-row { padding-bottom: calc(3px * var(--breve-scale, 1)); }\n\
-.identity-card { padding: calc(12px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1)) calc(12px * var(--breve-scale, 1)) calc(14px * var(--breve-scale, 1)); }\n\
+.identity-card { padding-top: calc(12px * var(--breve-scale, 1)); padding-bottom: calc(12px * var(--breve-scale, 1)); }\n\
 .search-bar { padding: calc(9px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1)); }\n"
         }
         Density::Dense => {
@@ -40,7 +40,7 @@ fn gnome_density_css(density: Density) -> &'static str {
 .room-row-content { margin: calc(2px * var(--breve-scale, 1)) calc(6px * var(--breve-scale, 1)); }\n\
 .message-row:not(.grouped) { padding-top: calc(6px * var(--breve-scale, 1)); }\n\
 .message-row { padding-bottom: 1px; }\n\
-.identity-card { padding: calc(6px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1)) calc(6px * var(--breve-scale, 1)) calc(14px * var(--breve-scale, 1)); }\n\
+.identity-card { padding-top: calc(6px * var(--breve-scale, 1)); padding-bottom: calc(6px * var(--breve-scale, 1)); }\n\
 .search-bar { padding: calc(3px * var(--breve-scale, 1)) calc(8px * var(--breve-scale, 1)); }\n"
         }
         Density::Compact => "",

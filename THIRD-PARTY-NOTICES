@@ -645,7 +645,7 @@ Rust Dependencies (641 crates from Cargo.lock)
 - writeable 0.6.3 (Unicode-3.0) - https://github.com/unicode-org/icu4x
 - x25519-dalek 3.0.0 (BSD-3-Clause) - https://github.com/dalek-cryptography/curve25519-dalek/tree/main/x25519-dalek
 - xml 1.4.0 (MIT) - https://github.com/kornelski/xml-rs
-- xxhash-rust 0.8.15 (BSL-1.0) - https://github.com/DoumanAsh/xxhash-rust
+- xxhash-rust 0.8.21 (BSL-1.0) - https://github.com/DoumanAsh/xxhash-rust
 - yansi 1.0.1 (MIT OR Apache-2.0) - https://github.com/SergioBenitez/yansi
 - yeslogic-fontconfig-sys 6.0.1 (MIT) - https://github.com/yeslogic/fontconfig-rs
 - yoke 0.8.3 (Unicode-3.0) - https://github.com/unicode-org/icu4x

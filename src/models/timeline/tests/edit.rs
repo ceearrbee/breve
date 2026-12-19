@@ -99,3 +99,22 @@ async fn test_edit_emits_nondestructive_diff() {
     assert_eq!(row.body(), "edited");
     assert!(row.edited());
 }
+
+#[async_test]
+async fn test_own_text_offers_edit() {
+    let own = <&matrix_sdk::ruma::UserId>::try_from(super::echo_dup::OWN).expect("a user ID");
+    let event = EventFactory::new().text_msg("typo").sender(own);
+    assert!(first_message(&one_event(event).await).can_edit());
+}
+
+#[async_test]
+async fn test_own_picture_offers_no_edit() {
+    let own = <&matrix_sdk::ruma::UserId>::try_from(super::echo_dup::OWN).expect("a user ID");
+    let event = EventFactory::new()
+        .image(
+            "cat.png".to_owned(),
+            matrix_sdk::ruma::mxc_uri!("mxc://localhost/cat").to_owned(),
+        )
+        .sender(own);
+    assert!(!first_message(&one_event(event).await).can_edit());
+}

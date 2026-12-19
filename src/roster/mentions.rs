@@ -16,6 +16,40 @@ impl RosterView {
         self.imp().mentions_button.is_mapped()
     }
 
+    /// Brings a collapsed list back for this run, without saving it, so the bell can show.
+    pub(crate) fn reveal_mentions_button(&self) {
+        if self.is_list_collapsed() {
+            self.set_collapse_transient(crate::domain::layout::Collapse::List);
+        }
+    }
+
+    /// Runs `then` once when the bell maps. After 1 s the wait ends and `gave_up` runs.
+    pub(crate) fn when_mentions_button_maps(
+        &self,
+        then: impl FnOnce() + 'static,
+        gave_up: impl FnOnce() + 'static,
+    ) {
+        let button = self.imp().mentions_button.get();
+        let then = Rc::new(std::cell::Cell::new(Some(then)));
+        let handler = button.connect_map({
+            let then = Rc::clone(&then);
+            move |_| {
+                if let Some(then) = then.take() {
+                    glib::idle_add_local_once(then);
+                }
+            }
+        });
+        let weak = button.downgrade();
+        glib::timeout_add_local_once(std::time::Duration::from_secs(1), move || {
+            if let Some(button) = weak.upgrade() {
+                button.disconnect(handler);
+            }
+            if then.take().is_some() {
+                gave_up();
+            }
+        });
+    }
+
     /// A row calls `on_open(room_id, event_id)`. Mentions after `seen_until` count as new. The
     /// popover is built on each open and removed from its parent on close.
     pub(crate) fn show_mentions_popover(
@@ -306,6 +340,26 @@ mod tests {
     use super::mention_title;
     use gtk::prelude::*;
     use std::rc::Rc;
+
+    #[test]
+    fn mentions_key_shows_collapsed_list() {
+        use crate::domain::layout::Collapse;
+        if !crate::test_support::use_build_schema() {
+            return;
+        }
+        skip_without_gtk!();
+        let view = super::RosterView::default();
+        view.set_list_collapse_available(true);
+        view.set_collapse_transient(Collapse::IconStrip);
+        let saved = crate::settings::roster_collapse();
+        view.reveal_mentions_button();
+        assert_eq!(view.collapse(), Collapse::List);
+        assert_eq!(
+            crate::settings::roster_collapse(),
+            saved,
+            "the choice isn't saved"
+        );
+    }
 
     fn mention(event: &str, ts: u64) -> crate::models::MentionObject {
         let obj: crate::models::MentionObject = glib::Object::new();

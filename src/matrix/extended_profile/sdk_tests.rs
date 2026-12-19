@@ -185,7 +185,7 @@ async fn test_versions_failure_hides_controls() {
     let server = MatrixMockServer::new().await;
     server.mock_versions().error500().mount().await;
     let client = server.client_builder().no_server_versions().build().await;
-    assert!(!supports_extended_profiles(&client).await);
+    assert_eq!(supports_extended_profiles(&client).await, None);
 }
 
 #[async_test]
@@ -198,7 +198,7 @@ async fn test_matrix_1_16_takes_fields() {
         .mount()
         .await;
     let client = server.client_builder().no_server_versions().build().await;
-    assert!(supports_extended_profiles(&client).await);
+    assert_eq!(supports_extended_profiles(&client).await, Some(true));
 }
 
 #[async_test]
@@ -212,7 +212,7 @@ async fn test_stable_flag_enables_profile_fields() {
         .mount()
         .await;
     let client = server.client_builder().no_server_versions().build().await;
-    assert!(supports_extended_profiles(&client).await);
+    assert_eq!(supports_extended_profiles(&client).await, Some(true));
 }
 
 #[async_test]
@@ -225,7 +225,7 @@ async fn test_no_flag_disables_profile_fields() {
         .mount()
         .await;
     let client = server.client_builder().no_server_versions().build().await;
-    assert!(!supports_extended_profiles(&client).await);
+    assert_eq!(supports_extended_profiles(&client).await, Some(false));
 }
 
 async fn own_profile(server: &MatrixMockServer, answer: ResponseTemplate) {

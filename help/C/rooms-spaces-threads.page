@@ -221,9 +221,9 @@
   </section>
 
   <section id="requests">
-    <title>Invites and join requests</title>
-    <p>The Requests window tracks incoming invites, incoming join requests for
-    rooms you moderate, outgoing join requests, and people you've invited.
+    <title>Invites and requests to join</title>
+    <p>The Requests window tracks incoming invites, incoming requests to join
+    rooms you moderate, outgoing requests to join, and people you've invited.
     Expand any row to see homeserver details or shared rooms.</p>
 
     <media type="image" src="figures/requests.png">

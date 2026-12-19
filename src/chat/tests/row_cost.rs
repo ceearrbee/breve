@@ -34,7 +34,7 @@ fn action_bar() -> gtk::Box {
     }
     for icon in [
         "mail-reply-sender-symbolic",
-        "mail-reply-all-symbolic",
+        "breve-threads-symbolic",
         "view-refresh-symbolic",
         "document-edit-symbolic",
         "user-trash-symbolic",

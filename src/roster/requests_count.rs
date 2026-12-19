@@ -104,7 +104,6 @@ impl RosterView {
 
     pub(super) fn show_requests_waiting(&self, waiting: u32) {
         let imp = self.imp();
-        imp.counts.requests_waiting.set(waiting);
         let name = crate::domain::requests_waiting::label(waiting);
         let badge = crate::models::unread_badge(waiting);
         for (button, count) in [
@@ -119,10 +118,6 @@ impl RosterView {
             button.set_tooltip_text(Some(&name));
             button.update_property(&[gtk::accessible::Property::Label(&name)]);
         }
-        if let Some(window) = self.window() {
-            window.show_requests_in_menu(waiting);
-        }
-        self.refresh_header_room();
     }
 }
 
@@ -139,10 +134,10 @@ mod tests {
         crate::matrix::retire_session_generation();
         view.show_knock_count(old, 0, 3);
         let counted = view.imp().counts.knocks_counted.get();
-        let waiting = view.imp().counts.requests_waiting.get();
+        let shown = view.imp().requests_count.is_visible();
         crate::matrix::set_session_active(false);
         assert_eq!(counted, None);
-        assert_eq!(waiting, 0);
+        assert!(!shown);
     }
 
     #[test]
@@ -169,28 +164,12 @@ mod tests {
         view.show_requests_waiting(0);
         assert!(!imp.requests_count.get_visible());
         assert!(!imp.icon_strip_requests_count.get_visible());
-        // With nothing waiting the button stays where the header has room for it.
+        // With nothing waiting the button stays: it is the way in outside Home.
         assert!(imp.requests_button.get_visible());
         assert_eq!(
             imp.icon_strip_requests_button.tooltip_text().as_deref(),
             Some("Requests")
         );
-    }
-
-    #[test]
-    fn main_menu_states_button_count() {
-        skip_without_gtk!();
-        let app = crate::test_support::test_app();
-        let window = crate::window::MatrixClientWindow::new(&app);
-        let view = window.roster_view();
-        view.show_requests_waiting(2);
-        assert_eq!(
-            window.requests_menu_label().as_deref(),
-            Some("_Requests (2)")
-        );
-        view.show_requests_waiting(0);
-        assert_eq!(window.requests_menu_label().as_deref(), Some("_Requests"));
-        window.destroy();
     }
 
     fn watched(model: &gtk::gio::ListModel) -> bool {

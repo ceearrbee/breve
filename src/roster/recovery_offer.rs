@@ -41,10 +41,16 @@ impl RosterView {
             return;
         }
         crate::settings::set_recovery_offered(&with_offered(user_id, &offered));
-        let dialog = crate::support::widgets::alert(Some(&gettextrs::gettext("Turn On Recovery?")),
+        let dialog = crate::support::widgets::alert(
+            Some(&gettextrs::gettext("Turn On Recovery?")),
             Some(&gettextrs::gettext(
-                "Recovery backs up your encryption keys on your homeserver with a recovery key so new devices can read your message history.",
-            )), &[("later", &gettextrs::gettext("Not Now")), ("recovery", &gettextrs::gettext("Turn On Recovery"))]);
+                "A key backup holds your encrypted history. Your recovery key unlocks it.",
+            )),
+            &[
+                ("later", &gettextrs::gettext("Not Now")),
+                ("recovery", &gettextrs::gettext("Turn On Recovery")),
+            ],
+        );
         dialog.set_response_appearance("recovery", adw::ResponseAppearance::Suggested);
         dialog.set_default_response(Some("recovery"));
         dialog.connect_response(

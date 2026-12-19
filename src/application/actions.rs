@@ -315,9 +315,26 @@ impl MatrixClientApplication {
             move |room_id: &str| app.sdk_room(room_id)
         ));
         let seen_until = app.imp().mentions.seen_until();
-        // The bell may be hidden. Nothing was shown then and nothing counts as seen.
+        // A hidden bell: show the window and its list, then try again once the bell maps.
         if !window.roster_view().mentions_button_shown() {
-            return;
+            app.present_roster();
+            window.roster_view().reveal_mentions_button();
+            if !window.roster_view().mentions_button_shown() {
+                window.roster_view().when_mentions_button_maps(
+                    glib::clone!(
+                        #[weak]
+                        app,
+                        #[weak]
+                        window,
+                        move || app.show_mentions(&window)
+                    ),
+                    weak!(window, move || crate::support::widgets::toast_near(
+                        &window,
+                        &gettextrs::gettext("Open the buddy list to see recent mentions")
+                    )),
+                );
+                return;
+            }
         }
         window
             .roster_view()

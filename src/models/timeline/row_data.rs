@@ -215,7 +215,15 @@ fn message_row(data: &mut RowData, event: &EventTimelineItem) {
         data.content.reply_to_id = details.event_id.to_string();
     }
     data.can_delete = event.is_own();
-    data.can_edit = event.is_own() && event.is_editable();
+    // The SDK allows editing media, but a text edit replaces the whole message with text.
+    data.can_edit = event.is_own()
+        && event.is_editable()
+        && content.as_message().is_some_and(|message| {
+            matches!(
+                message.msgtype(),
+                MessageType::Text(_) | MessageType::Emote(_)
+            )
+        });
     if let Some(summary) = content.thread_summary() {
         data.content.reply_count = summary.num_replies;
         if let TimelineDetails::Ready(latest) = &summary.latest_event {

@@ -23,7 +23,7 @@ mod tests {
         );
         assert_eq!(
             preview_markup(r#"see <a href="https://a.example">the site</a>"#),
-            "see the site"
+            "see the site (a.example)"
         );
         assert_eq!(
             preview_markup("<del>old</del> <code>x</code>"),

@@ -353,6 +353,17 @@ pub(crate) fn quote_source(sender: &str, body: &str, action: bool) -> (String, S
     (String::new(), format!("\\{line}"))
 }
 
+// The keys of the bold, italic, strikethrough, code, underline and quote buttons, in that
+// order, shown in their tooltips. Each maps through `formatting_shortcut`.
+pub(super) const FORMAT_KEYS: [&str; 6] = [
+    "<Control>b",
+    "<Control>i",
+    "<Control><Shift>x",
+    "<Control>e",
+    "<Control>u",
+    "<Control><Shift>period",
+];
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Formatting {
     Wrap(&'static str, &'static str),

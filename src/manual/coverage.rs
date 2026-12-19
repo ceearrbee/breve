@@ -219,7 +219,7 @@ const FEATURES: &[(&str, &str, &str)] = &[
         "moderation#power",
         "Custom level",
     ),
-    ("a mute", "moderation#mute", "Mute Sender"),
+    ("a mute", "moderation#mute", "Mute in Room"),
     (
         "the messages of a person, deleted",
         "moderation#delete-messages",
@@ -289,7 +289,7 @@ const FEATURES: &[(&str, &str, &str)] = &[
     ("the GIF service", "privacy#third-party", "KLIPY"),
     ("the GIPHY service", "privacy#third-party", "GIPHY"),
     ("the picture search services", "privacy#third-party", "Bing"),
-    ("the tour", "window-tour#walks", "full tour"),
+    ("the tour", "window-tour#walks", "Guided Tour"),
     ("a walk of one part", "window-tour#walks", "Learn Breve"),
     ("the first steps", "window-tour", "first steps"),
     ("the welcome setup", "window-tour#setup", "Run Setup Again"),
@@ -341,7 +341,7 @@ const FEATURES: &[(&str, &str, &str)] = &[
     (
         "replace a backup",
         "encryption#replace-backup",
-        "Replace Backup",
+        "Replace Key Backup",
     ),
     (
         "reset a lost identity",
@@ -602,7 +602,7 @@ const FEATURES: &[(&str, &str, &str)] = &[
     (
         "animated pictures of people and rooms",
         "appearance#moving-pictures",
-        "Autoplay animated media",
+        "Animated avatars",
     ),
     ("the interface size", "settings#appearance", "50% to 300%"),
     ("the emoji font", "settings#appearance", "Emoji font"),
@@ -611,14 +611,14 @@ const FEATURES: &[(&str, &str, &str)] = &[
         "settings#appearance",
         "My messages on the right",
     ),
-    ("identity colors", "settings#appearance", "Name colours"),
+    ("identity colors", "settings#appearance", "Name colors"),
     (
         "formatting as you type",
         "settings#conversations",
         "Show formatting as you type",
     ),
     ("the tab position", "settings#layout", "Tab position"),
-    ("shrink tabs", "settings#layout", "Tab Number"),
+    ("shrink tabs", "settings#layout", "Tab number"),
     (
         "the four layouts as pictures",
         "settings#layout",
@@ -678,7 +678,7 @@ const FEATURES: &[(&str, &str, &str)] = &[
     (
         "a second view of a conversation",
         "conversations#tabs",
-        "Open Another View",
+        "Open in New Tab",
     ),
     (
         "the security of the account",
@@ -754,7 +754,7 @@ const FEATURES: &[(&str, &str, &str)] = &[
     (
         "messages while signed out",
         "encryption#signed-out",
-        "dehydrated",
+        "receives message keys",
     ),
     (
         "the history that an invite gives",
@@ -764,7 +764,7 @@ const FEATURES: &[(&str, &str, &str)] = &[
     ("the upload bar of a file", "media#send", "Cancel"),
     ("the pin button", "panels#pinned", "Show All Pins"),
     ("follow a thread", "panels#threads", "Follow"),
-    ("the room menu", "panels#menu", "Members, Threads, Pins"),
+    ("the room menu", "panels#menu", "Side Panel"),
     (
         "search and history",
         "conversations#find",

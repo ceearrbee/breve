@@ -198,5 +198,13 @@ impl ChatView {
 const TYPING_NAME_CHARS: usize = 24;
 
 fn typing_name_text(name: &str) -> String {
-    super::helpers::clip_text(name, TYPING_NAME_CHARS).into_owned()
+    super::helpers::clip_text(&crate::matrix::clean_name(name), TYPING_NAME_CHARS).into_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn typing_name_drops_direction_override() {
+        assert_eq!(super::typing_name_text("\u{202e}Bob"), "Bob");
+    }
 }

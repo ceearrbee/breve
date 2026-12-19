@@ -235,7 +235,7 @@ struct PowerControls {
 impl PowerControls {
     fn new(window: &adw::Window, room: &Room, target: &Target, standing: Standing) -> Rc<Self> {
         let mute = adw::SwitchRow::builder()
-            .title(gettextrs::gettext("Mute"))
+            .title(gettextrs::gettext("Mute in this room"))
             .subtitle(gettextrs::gettext(
                 "Can read, but can't send messages, reactions or polls. Name changes, typing notices and read receipts still work.",
             ))

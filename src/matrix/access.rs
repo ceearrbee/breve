@@ -318,7 +318,13 @@ pub(crate) async fn set_guest_access(room: &Room, allowed: bool) -> Result<(), R
 }
 
 pub(crate) fn upgrade_offered(version: Option<&str>, recommended: Option<&str>) -> bool {
-    matches!((version, recommended), (Some(now), Some(new)) if now != new)
+    let (Some(now), Some(new)) = (version, recommended) else {
+        return false;
+    };
+    match (now.parse::<u32>(), new.parse::<u32>()) {
+        (Ok(now), Ok(new)) => new > now,
+        _ => now != new,
+    }
 }
 
 #[cfg(test)]
@@ -464,6 +470,11 @@ mod tests {
         assert!(!upgrade_offered(Some("11"), Some("11")));
         assert!(!upgrade_offered(None, Some("11")));
         assert!(!upgrade_offered(Some("9"), None));
+    }
+
+    #[test]
+    fn newer_room_not_downgraded() {
+        assert!(!upgrade_offered(Some("12"), Some("11")));
     }
 }
 

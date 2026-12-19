@@ -25,7 +25,7 @@
     device. Your other devices won't trust it until you verify it, so it won't
     be able to read older encrypted messages yet.</p>
 
-    <p>Open <gui>Account</gui> from the main menu and switch to the
+    <p>Select your picture at the top of the buddy list and switch to the
     <gui>Encryption</gui> page. The banner at the top tells you whether this
     device is verified, and gives you two ways to verify it:</p>
 
@@ -117,7 +117,7 @@
     </media>
 
     <p>Breve shows your new recovery key once. Select <gui>Copy Recovery
-    Key</gui> and store it somewhere safe. While recovery is unlocking your
+    Key</gui>, store it somewhere safe, then select <gui>Saved It</gui>. While recovery is unlocking your
     history, seeing a notice that no backup key was found is normal. Keys unlock
     as each room loads.</p>
   </section>
@@ -143,19 +143,19 @@
   </section>
 
   <section id="replace-backup">
-    <title>A backup this device can't open</title>
-    <p>If your homeserver holds a backup encrypted with a key your account no
+    <title>A key backup this device can't open</title>
+    <p>If your homeserver holds a key backup encrypted with a key your account no
     longer has, a banner above the buddy list says <gui>Finish encryption
-    setup</gui>. Select <gui>Review</gui>, then choose <gui>Replace
+    setup</gui>. Select <gui>Review</gui>, then choose <gui>Replace Key
     Backup…</gui> and <gui>Replace</gui> on the <gui>Encryption</gui> page.
-    Breve creates a fresh backup and recovery key. Messages stored only in the
-    old backup are lost.</p>
+    Breve creates a fresh key backup and recovery key. Messages stored only in the
+    old key backup are lost.</p>
   </section>
 
   <section id="reset">
     <title>Resetting a lost identity</title>
     <p>If you lost your recovery key and have no other verified device, you can
-    start fresh. While this device can't open your backup, the
+    start fresh. While this device can't open your key backup, the
     <gui>Encryption</gui> page shows <gui>Lost your recovery key?</gui>, and the
     <gui>Unlock encrypted history</gui> window includes a <gui>Reset
     Identity…</gui> button.</p>
@@ -172,7 +172,7 @@
       the reset in your browser if your homeserver uses browser sign-in.</p></item>
     </steps>
 
-    <p>Breve deletes the old backup and generates new keys. Old encrypted
+    <p>Breve deletes the old key backup and generates new keys. Old encrypted
     messages remain unreadable, and your contacts will see a new identity for
     you. Be sure to verify your other devices again and save the new recovery
     key.</p>
@@ -188,7 +188,7 @@
       <item><p>The message was sent before you joined the room, so nothing on
       this device can decrypt it.</p></item>
       <item><p><gui>Verify this device to read this message</gui>: the key is in
-      your backup, or the sender only shares keys with verified devices.</p></item>
+      your key backup, or the sender only shares keys with verified devices.</p></item>
       <item><p>The message is older than this device and your account has no key
       backup.</p></item>
       <item><p>The sender hasn't shared the key with this device or hasn't
@@ -216,7 +216,7 @@
       <item><p><gui>This message wasn't encrypted</gui>.</p></item>
     </list>
 
-    <p>A gray shield next to the timestamp means the key came from your backup
+    <p>A gray shield next to the timestamp means the key came from your key backup
     or another device, so this device can't independently verify the sender. That
     is normal right after signing in.</p>
   </section>
@@ -232,7 +232,7 @@
       that they reset their identity.</p></item>
       <item><p>If they did, select <gui>Accept</gui>. If other people also
       changed identities, the notice moves to the next one.</p></item>
-      <item><p>Select <gui>Open Profile</gui> to verify them again.</p></item>
+      <item><p>Select <gui>View Profile</gui> to verify them again.</p></item>
     </list>
 
     <p>If you had verified them before, the button reads <gui>Remove
@@ -258,17 +258,17 @@
   </section>
 
   <section id="signed-out">
-    <title>Receiving keys while signed out</title>
+    <title>Receiving messages while signed out</title>
     <p>Normally, none of your devices can receive message keys while you're
-    signed out. A dehydrated device solves this by letting your homeserver hold
-    a fallback device that collects keys until you sign back in.</p>
+    signed out. Turn this on and your homeserver receives message keys for you
+    until you sign back in.</p>
 
     <p>When recovery is on and your homeserver supports it, open
     <gui>Encryption</gui> in Settings, turn on <gui>Receive messages while
     signed out</gui>, and enter your recovery key. Breve uses the key once and
     doesn't store it.</p>
 
-    <p>Breve renews the dehydrated device once a week while running. If it has
+    <p>Breve renews this once a week while it's running. If it has
     been longer, select <gui>Renew…</gui> and enter your recovery key again so
     Breve can read any keys collected in the meantime. On a new device, turning
     this switch on pulls in the keys waiting for you. Turning it off deletes the

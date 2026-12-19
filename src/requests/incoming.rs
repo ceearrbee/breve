@@ -498,7 +498,7 @@ pub(crate) fn knock_row(client: &Client, knock: &Knock) -> adw::ExpanderRow {
                     &room,
                     &knock.user_id,
                     true,
-                    |row| {
+                    |row, _| {
                         settle_knock(row, true);
                     },
                 );
@@ -512,8 +512,12 @@ pub(crate) fn knock_row(client: &Client, knock: &Knock) -> adw::ExpanderRow {
                     &room,
                     &knock.user_id,
                     false,
-                    |row| {
-                        settle_knock(row, false);
+                    |row, sent| {
+                        if sent {
+                            settle_knock(row, false);
+                        } else {
+                            super::settle_answered(row);
+                        }
                     },
                 );
             }

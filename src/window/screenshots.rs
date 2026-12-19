@@ -329,6 +329,8 @@ pub(super) fn prepare() {
         .collect();
     crate::settings::set_walks_seen(&walks);
     crate::settings::ONBOARDING_CHECKLIST_OPEN.set(false);
+    // No dot on the main menu: pictures show a window someone has used.
+    crate::settings::MAIN_MENU_SEEN.set("menu");
     for seen in [
         &crate::settings::ONBOARDING_TOUR_SEEN,
         &crate::settings::ONBOARDING_LAYOUT_SEEN,

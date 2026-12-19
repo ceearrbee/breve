@@ -363,7 +363,26 @@ fn create_hidden_unless_server_allows() {
         password: false,
         browser: true,
         register: true,
+        sync: true,
     };
     view.show_methods(oauth);
     assert!(imp.create_button.property::<bool>("visible"));
+}
+
+#[test]
+fn server_without_sync_offers_nothing() {
+    skip_without_gtk!();
+    let view = super::LoginView::default();
+    let imp = view.imp();
+    let old = crate::matrix::SignInMethods {
+        sync: false,
+        ..crate::matrix::SignInMethods::UNKNOWN
+    };
+    view.show_methods(old);
+    assert!(!imp.login_button.property::<bool>("visible"));
+    assert!(!imp.sso_button.property::<bool>("visible"));
+    assert!(imp.error_label.is_visible());
+    view.show_methods(crate::matrix::SignInMethods::UNKNOWN);
+    assert!(imp.login_button.property::<bool>("visible"));
+    assert!(!imp.error_label.is_visible());
 }

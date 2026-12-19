@@ -48,8 +48,8 @@ template $AccountPages: Adw.Bin {
         styles ["property"]
       }
 
-      // The extended profile (MSC4133). Hidden until the homeserver says it accepts the write, like
-      // the presence controls.
+      // The extended profile (MSC4133). Hidden until the support check answers, greyed out
+      // where the homeserver doesn't accept the write.
       Adw.SwitchRow time_zone_row {
         title: _("Share my time zone");
         subtitle: _("Other people see your local time. Breve reads the time zone from this device.");
@@ -59,7 +59,7 @@ template $AccountPages: Adw.Bin {
 
     // Rooms where you use your own name or picture; rows are built in room_profiles.rs.
     Adw.PreferencesGroup room_profiles_group {
-      title: _("Your profile in rooms");
+      title: _("Per-Room Profiles");
       description: _("Rooms where you use a custom name or picture");
       visible: false;
 
@@ -143,7 +143,7 @@ template $AccountPages: Adw.Bin {
 
       Adw.ActionRow {
         title: _("Profiles");
-        subtitle: _("Add an account or switch to another one");
+        subtitle: _("Open another profile or make a new one");
         activatable: true;
         action-name: "app.new-profile";
 

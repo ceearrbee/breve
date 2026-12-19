@@ -53,7 +53,7 @@ fn row_menu_follows_menu_rules() {
         rules::faults(&read)
     );
     let want = vec![
-        vec!["Open in New Window", "Open Another View", "Mark as Read"],
+        vec!["Open in New Window", "Open in New Tab", "Mark as Read"],
         vec!["Favorite", "Low Priority", "Notifications", "Add to Space…"],
         vec!["Copy", "Room Settings"],
         vec!["Leave Room…"],

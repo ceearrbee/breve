@@ -18,7 +18,10 @@ use matrix_sdk::ruma::events::sticker::StickerEventContentWithoutRelation;
 use matrix_sdk::ruma::events::AnyMessageLikeEventContent;
 use matrix_sdk::ruma::events::Mentions;
 use matrix_sdk::ruma::OwnedEventId;
-use matrix_sdk_ui::timeline::{AttachmentConfig, AttachmentSource, TimelineEventItemId};
+use matrix_sdk_ui::timeline::{
+    AttachmentConfig, AttachmentSource, EventSendState, EventTimelineItem, SendTarget,
+    TimelineEventItemId,
+};
 use matrix_sdk_ui::Timeline;
 
 use super::ReplyBody;
@@ -53,17 +56,13 @@ pub(super) async fn send_text(
 }
 
 /// A sent echo has no handle. Use the queue or a redaction instead.
-pub(super) async fn send_handle(
-    timeline: &Timeline,
-    id: &TimelineEventItemId,
-) -> Option<matrix_sdk::send_queue::SendHandle> {
+async fn event_item(timeline: &Timeline, id: &TimelineEventItemId) -> Option<EventTimelineItem> {
     timeline
         .items()
         .await
         .iter()
         .filter_map(|item| item.as_event().cloned())
         .find(|event| &event.identifier() == id)
-        .and_then(|event| event.local_echo_send_handle())
 }
 
 /// With `clean`, an image goes without metadata, sent from a copy that is removed afterwards.
@@ -359,19 +358,20 @@ fn quiet_reply(event_id: OwnedEventId, threaded: bool) -> matrix_sdk::room::repl
     }
 }
 
-/// Re-enables the queue (a recoverable failure stops it) and unwedges this echo. A sent echo has
-/// nothing to retry.
+/// Re-enables the queue (a recoverable failure stops it) and unwedges this echo, or the failed
+/// edit or redaction of a sent one.
 pub(super) async fn retry_send(timeline: &Timeline, id: &TimelineEventItemId) -> Sent {
     super::finish_upload::repair_stored(timeline.room()).await;
     timeline.room().send_queue().set_enabled(true);
-    match timeline
-        .retry_send(id, matrix_sdk_ui::timeline::SendTarget::Event)
-        .await
-    {
-        // A Discard of the same echo ran first, so nothing is left to send.
-        Err(matrix_sdk_ui::timeline::Error::EventNotInTimeline(_)) => Ok(()),
-        result => sent(result),
+    for target in [SendTarget::Event, SendTarget::Edit, SendTarget::Redaction] {
+        match timeline.retry_send(id, target).await {
+            Ok(false) => {}
+            // A Discard of the same echo ran first, so nothing is left to send.
+            Err(matrix_sdk_ui::timeline::Error::EventNotInTimeline(_)) => return Ok(()),
+            result => return sent(result),
+        }
     }
+    Ok(())
 }
 
 /// Aborts via the send handle: a redaction waits behind the same wedge. Use `redact` for a sent
@@ -379,8 +379,26 @@ pub(super) async fn retry_send(timeline: &Timeline, id: &TimelineEventItemId) ->
 pub(super) async fn discard_send(timeline: &Timeline, id: &TimelineEventItemId) -> Sent {
     // Redaction reason for a message that went out during the abort; `abort_with_reason` keeps it
     // with the pending redaction across a restart.
-    let handle = send_handle(timeline, id).await;
-    discard_with(timeline, id, handle).await
+    let event = event_item(timeline, id).await;
+    let unsent = event
+        .as_ref()
+        .and_then(EventTimelineItem::send_state)
+        .is_some_and(|state| !matches!(state, EventSendState::Sent { .. }));
+    if !unsent {
+        // A sent message keeps its handle. Only its failed edit or deletion is dropped.
+        for target in [SendTarget::Edit, SendTarget::Redaction] {
+            if timeline.abort_send(id, target).await? {
+                break;
+            }
+        }
+        return Ok(());
+    }
+    discard_with(
+        timeline,
+        id,
+        event.and_then(|event| event.local_echo_send_handle()),
+    )
+    .await
 }
 
 async fn discard_with(

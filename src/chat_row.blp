@@ -362,7 +362,7 @@ menu row_menu {
     submenu {
       label: _("_More");
 
-      // Only one of Save Message and Remove from Saved Messages shows.
+      // Only one of Add to Saved Messages and Remove from Saved Messages shows.
       section {
         item {
           label: _("_Quote");
@@ -380,7 +380,7 @@ menu row_menu {
         }
 
         item {
-          label: _("Save Messa_ge");
+          label: _("Add to Saved Messa_ges");
           action: "row.save";
           hidden-when: "action-disabled";
         }
@@ -417,7 +417,7 @@ menu row_menu {
       // Who Reacted shows on a message with reactions, Edit History on an edited one.
       section {
         item {
-          label: _("_Who Reacted…");
+          label: _("_Who Reacted");
           action: "row.who-reacted";
           hidden-when: "action-disabled";
         }

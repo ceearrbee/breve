@@ -242,7 +242,7 @@ impl KnockBanner {
                 room,
                 &knock.user_id,
                 invite,
-                Self::reload,
+                |banner, _| banner.reload(),
             );
             row.append(&button);
         }

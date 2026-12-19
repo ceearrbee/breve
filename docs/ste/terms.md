@@ -39,6 +39,7 @@ thing.
 | device | session, client | A verified device. |
 | session | login | The signed-in state of the application. |
 | recovery key | backup key, security key | |
+| key backup | backup, online backup | The copy of your room keys on the homeserver. Recovery is the feature that keeps it. |
 | reaction | emoji reaction | |
 | receipt | read marker, read indicator | A read receipt. |
 | skin | style sheet, variant | A CSS refinement of the theme. |
@@ -58,16 +59,16 @@ thing.
 | badge | pill, counter, chip | The count on a row or a tile. |
 | rung | section header, band, divider | A group heading in a list. |
 | widget | app, integration, add-on | A Matrix widget: a web page that a member attaches to a room. |
-| knock | request to join, join request | A person asks to join a room. The spec word. |
+| request to join | knock, join request | A person asks to join a room. The spec calls it a knock; the help says so once. `/knock` stays. |
 | nickname | alias, custom name, local name | A name you give a person. Only you see it. |
 | note | memo, comment, remark | Text you keep about a person. Only you see it. |
 | power level | power, rank, permission level | The number that sets what a member can do in a room. |
 | owner | creator, founder, super admin | A creator of a room of version 12 or later, with full power. |
-| mute | silence, gag, restrict | A person below the level that sends a message. A label names the person: "Mute Sender", "Unmute". The notification menus keep their own "Mute". |
+| mute | silence, gag, restrict | A person below the level that sends a message. A label names the reach: "Mute in Room", "Unmute in Room". The notification menus keep their own "Mute". |
 | ban list | policy list, block list | A room of rules that a moderation bot watches. |
 | pin | pinned item, bookmark | A message that stays at hand for each member. The tab of the side panel is Pins. |
 | picture | avatar, face | The image of a person or of a room. |
-| available | online | The state that you set with the button under your name. The other states are away and hidden. |
+| available | online | The state that you set with the button that shows your name. The other states are away and hidden. |
 | hidden | invisible, appear offline | Your state when the homeserver shows you as offline, and Breve sends no typing notice and no public read receipt. |
 
 In text that a person reads, "widget" is always the Matrix sense. GTK also has
@@ -128,6 +129,36 @@ a person out of a room (Remove from Room, the `kick` of the protocol), and
 `delete` is what happens to a sent message. The Matrix name of that operation is
 "redact", and it stays the name in the code. A user sees "delete", as in other
 Matrix apps.
+
+## Names of tools
+
+Each tool has one name. A title uses header capitalization; a tooltip, a
+row and a shortcut description use the same words in sentence case.
+
+| Tool | Name | Not |
+|---|---|---|
+| Server search of every room (Ctrl+Shift+F) | Search All Rooms | Search messages, Search the messages of all rooms |
+| Search of one room (Ctrl+F) | Search and History (dialog), "Search and history" (button tooltip); its field is "Search this conversation" | Search, Search messages |
+| Filter of the buddy list (Ctrl+L) | Search Chats (field, the user's wording: a narrow list cuts off "conversations") | Search conversations, Search the buddy list |
+| Quick switcher (Ctrl+K) | Switch Conversation | Find a conversation, Quick switch conversation |
+| Filter tile of direct messages | "Direct messages" (tooltip); the list section is Direct Messages | People |
+| Filter tile of everything | "All conversations" (tooltip) | All |
+| Setup step with the window picture | Overview | Tour |
+| Pointer walks of the buddy list, Home and a conversation | Guided Tour | full tour |
+| Chapters with examples | Feature Guide | tour |
+| Your name and picture | Profile; in one room, Per-Room Profile | room profile, your profile in rooms |
+| A separate Breve instance with one account | Profiles | accounts |
+| Another person's details | View Profile | Full Profile, Open Profile |
+| Keep a message for later | Add to Saved Messages | Save Message |
+| Write a file to disk | Save As… | Save Image…, Save File |
+| Panel of members, threads, pins and widgets | Side Panel | Members, Threads, Pins; side panels |
+| Settings of one room, space or direct message | Room Settings, Space Settings, Conversation Settings | Room Settings in a direct message |
+| A second tab of the same conversation | Open in New Tab | Open Another View |
+| Attach any file | File… | Any File…, Document… |
+| The "+" button of the buddy list | New or join | New conversation |
+| Jump from a file, pin or result to its message | Show in Conversation | Open in Log |
+| Sign out another device | Sign Out of “{device}”? | Sign Out of This Device? |
+| Pointers for one window | walkthrough; the "?" button is "Walkthrough of this window" | walk, window guide, Show me around |
 
 ## American spelling
 

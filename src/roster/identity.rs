@@ -98,13 +98,30 @@ impl RosterView {
         let group = gtk::gio::SimpleActionGroup::new();
         group.add_action(&action);
         self.insert_action_group("header", Some(&group));
-        let menu = gtk::gio::Menu::new();
+        let states = gtk::gio::Menu::new();
         for (value, label, _) in PRESENCE_OPTIONS {
             let item = gtk::gio::MenuItem::new(Some(&gettextrs::gettext(label)), None);
             item.set_action_and_target_value(Some("header.presence"), Some(&value.to_variant()));
-            menu.append_item(&item);
+            states.append_item(&item);
         }
-        self.imp().presence_button.set_menu_model(Some(&menu));
+        let menu = gtk::gio::Menu::new();
+        menu.append_section(None, &states);
+        let imp = self.imp();
+        // Template sections: Account and Saved Messages (identity), Mark All as Read (sort, second).
+        let section = |model: &gtk::gio::MenuModel, index| {
+            model.item_link(index, gtk::gio::MENU_LINK_SECTION)
+        };
+        let strip = gtk::gio::Menu::new();
+        strip.append_section(None, &states);
+        if let Some(account) = section(&imp.identity_menu, 0) {
+            menu.append_section(None, &account);
+            strip.append_section(None, &account);
+        }
+        imp.presence_button.set_menu_model(Some(&menu));
+        if let Some(read) = section(&imp.sort_menu, 1) {
+            strip.append_section(None, &read);
+        }
+        imp.icon_strip_identity_button.set_menu_model(Some(&strip));
     }
 
     fn apply_presence(&self, value: &str) {
@@ -117,7 +134,7 @@ impl RosterView {
         imp.presence_label.set_label(&label);
         imp.presence_button
             .update_property(&[gtk::accessible::Property::Label(
-                &gettextrs::gettext("Presence: {state}").replace("{state}", &label),
+                &gettextrs::gettext("State: {state}").replace("{state}", &label),
             )]);
         imp.presence_orb
             .set_css_classes(&["presence", "self-orb", orb]);
@@ -202,7 +219,9 @@ impl RosterView {
         crate::support::widgets::on_tokio_ok(
             self,
             async move {
-                let supported = crate::matrix::supports_extended_profiles(&client).await;
+                let supported = crate::matrix::supports_extended_profiles(&client)
+                    .await
+                    .unwrap_or(false);
                 let status = if supported {
                     crate::matrix::my_status(&client).await
                 } else {
@@ -285,16 +304,6 @@ impl RosterView {
         }
     }
 
-    /// Shows the Requests button if the header has room, and always while a request waits
-    /// for an answer. Requests also stays in the main menu.
-    pub(super) fn refresh_header_room(&self) {
-        let imp = self.imp();
-        imp.requests_button.set_visible(
-            imp.counts.requests_waiting.get() > 0
-                || header_fits_requests(crate::appearance::text_magnification()),
-        );
-    }
-
     /// Makes the header the top of the sidebar, with `menu` at its end and the window
     /// buttons on the side at the edge of the window. `None` restores both.
     pub(crate) fn set_header_bar(&self, menu: Option<&gtk::MenuButton>, at_end: bool) {
@@ -307,17 +316,6 @@ impl RosterView {
         ] {
             controls.set_visible(here && menu.is_some() && !controls.is_empty());
         }
-    }
-
-    pub(super) fn watch_header_room(&self) {
-        if let Some(settings) = gtk::Settings::default() {
-            let id = settings.connect_gtk_xft_dpi_notify(
-                weak!(self as view, move |_| view.refresh_header_room())
-            );
-            // The settings outlive a window that Run in Background closes.
-            crate::support::widgets::on_destroy(self, move || settings.disconnect(id));
-        }
-        self.refresh_header_room();
     }
 
     fn refresh_day_line(&self) {
@@ -581,11 +579,6 @@ fn recovery_key_entry(prefill: &str) -> gtk::PasswordEntry {
     entry
 }
 
-// Hidden from 1.25 times the standard text size up.
-fn header_fits_requests(magnification: f64) -> bool {
-    magnification < 1.25
-}
-
 // `None` if the homeserver already has the status. The placeholder emoji is not a choice.
 fn status_to_publish(
     shown_emoji: &str,
@@ -603,7 +596,7 @@ fn status_to_publish(
 
 #[cfg(test)]
 mod header_tests {
-    use super::{header_fits_requests, status_to_publish, NO_STATUS_EMOJI};
+    use super::{status_to_publish, NO_STATUS_EMOJI};
 
     #[test]
     fn unchanged_status_not_resent() {
@@ -623,14 +616,6 @@ mod header_tests {
         );
         let empty = (String::new(), String::new());
         assert_eq!(status_to_publish(NO_STATUS_EMOJI, "", Some(&empty)), None);
-    }
-
-    #[test]
-    fn large_text_hides_requests() {
-        assert!(header_fits_requests(1.0));
-        assert!(header_fits_requests(1.2));
-        assert!(!header_fits_requests(1.25));
-        assert!(!header_fits_requests(2.0));
     }
 }
 
@@ -652,6 +637,45 @@ mod presence_tests {
         view.apply_presence("away");
         assert_eq!(imp.presence_label.label(), "Away");
         assert!(!imp.presence_orb.has_css_class("offline"));
+    }
+
+    #[test]
+    fn strip_menu_adds_mark_all_read() {
+        skip_without_gtk!();
+        let view = RosterView::default();
+        let model = view
+            .imp()
+            .icon_strip_identity_button
+            .menu_model()
+            .expect("a strip menu");
+        let menu = crate::support::menu_case::rules::sections(&model);
+        assert_eq!(
+            crate::support::menu_case::rules::plain_labels(&menu),
+            [
+                vec!["Available", "Away", "Hidden"],
+                vec!["Account", "Saved Messages"],
+                vec!["Mark All as Read"]
+            ]
+        );
+    }
+
+    #[test]
+    fn name_menu_states_then_account() {
+        skip_without_gtk!();
+        let view = RosterView::default();
+        let model = view
+            .imp()
+            .presence_button
+            .menu_model()
+            .expect("a name menu");
+        let menu = crate::support::menu_case::rules::sections(&model);
+        assert_eq!(
+            crate::support::menu_case::rules::plain_labels(&menu),
+            [
+                vec!["Available", "Away", "Hidden"],
+                vec!["Account", "Saved Messages"]
+            ]
+        );
     }
 }
 

@@ -103,17 +103,6 @@ pub(crate) fn zoomed(base_px: i32, zoom: f64) -> i32 {
     size.max(1)
 }
 
-/// Text size relative to 96 dpi, as app zoom times the platform factor. It is 1 if GTK reports
-/// no DPI.
-pub(crate) fn text_magnification() -> f64 {
-    let dpi = gtk::Settings::default().map_or(-1, |settings| settings.gtk_xft_dpi());
-    if dpi > 0 {
-        f64::from(dpi) / f64::from(DEFAULT_XFT_DPI)
-    } else {
-        1.0
-    }
-}
-
 // The base is a positive DPI near 100000 and the clamped scale is 5 or less. The rounded product
 // fits in `i32`.
 #[expect(clippy::cast_possible_truncation)]

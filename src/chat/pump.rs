@@ -201,8 +201,13 @@ impl ChatView {
                         action,
                         error,
                         reason,
+                        unsent,
                     } => {
                         view.toast(&super::action_failure::words(action, &error, reason));
+                        if let Some(text) = unsent.filter(|_| view.composer_is_empty()) {
+                            view.restore_draft(&text);
+                            view.save_draft();
+                        }
                         if action == crate::matrix::FailedAction::Voice {
                             view.voice_send_failed();
                         }

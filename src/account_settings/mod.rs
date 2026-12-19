@@ -286,7 +286,7 @@ impl AccountPages {
         crate::support::widgets::toast_near(self, message);
     }
 
-    // Hidden unless the homeserver accepts extended-profile writes (MSC4133).
+    // Greyed out unless the homeserver accepts extended-profile writes (MSC4133).
     fn refresh_time_zone(&self) {
         let Some(client) = self.client() else {
             return;
@@ -299,7 +299,7 @@ impl AccountPages {
             self,
             async move {
                 let supported = crate::matrix::supports_extended_profiles(&client).await;
-                let zone = if supported {
+                let zone = if supported == Some(true) {
                     crate::matrix::my_time_zone(&client).await
                 } else {
                     Ok(None)
@@ -308,15 +308,10 @@ impl AccountPages {
             },
             |window, (supported, zone)| {
                 let imp = window.imp();
-                imp.time_zone_row.set_visible(supported);
-                // A zone that failed to load isn't "off". A switch from that state could overwrite
-                // the profile. The row waits for a new read.
-                imp.time_zone_row.set_sensitive(zone.is_ok());
-                imp.time_zone_row.set_subtitle(&if zone.is_ok() {
-                    gettextrs::gettext("Share this device's time zone on your profile")
-                } else {
-                    gettextrs::gettext("Couldn't get your time zone.")
-                });
+                let (sensitive, subtitle) = time_zone_row_state(supported, zone.is_ok());
+                imp.time_zone_row.set_visible(true);
+                imp.time_zone_row.set_sensitive(sensitive);
+                imp.time_zone_row.set_subtitle(&subtitle);
                 imp.seeding_time_zone.set(true);
                 imp.time_zone_row.set_active(matches!(zone, Ok(Some(_))));
                 imp.seeding_time_zone.set(false);
@@ -599,6 +594,25 @@ fn changed_apart(landed: bool) {
     }
 }
 
+// A zone that failed to load isn't "off". A switch from that state could overwrite the profile,
+// so the row waits for a new read. `supported` is `None` when `/versions` failed.
+fn time_zone_row_state(supported: Option<bool>, read_ok: bool) -> (bool, String) {
+    if supported == Some(false) {
+        return (
+            false,
+            gettextrs::gettext("Your homeserver doesn't support this feature."),
+        );
+    }
+    if supported.is_some() && read_ok {
+        (
+            true,
+            gettextrs::gettext("Share this device's time zone on your profile"),
+        )
+    } else {
+        (false, gettextrs::gettext("Couldn't get your time zone."))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -745,6 +759,30 @@ mod tests {
         assert_eq!(rows(&window.imp().sessions_list), PAGE + 1);
         window.populate_sessions(vec![device(0)]);
         assert_eq!(rows(&window.imp().sessions_list), 1);
+    }
+}
+
+#[cfg(test)]
+mod time_zone_tests {
+    use super::time_zone_row_state;
+
+    #[test]
+    fn unsupported_server_greys_row() {
+        let (sensitive, note) = time_zone_row_state(Some(false), true);
+        assert!(!sensitive);
+        assert!(note.contains("doesn't support"), "{note}");
+        assert!(time_zone_row_state(Some(true), true).0);
+        assert!(
+            !time_zone_row_state(Some(true), false).0,
+            "failed read waits"
+        );
+    }
+
+    #[test]
+    fn unknown_support_not_blamed() {
+        let (sensitive, note) = time_zone_row_state(None, true);
+        assert!(!sensitive);
+        assert!(note.contains("Couldn't get"), "{note}");
     }
 }
 

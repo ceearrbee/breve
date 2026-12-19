@@ -222,23 +222,23 @@ pub(crate) fn send_status_affordance(
             },
             gettextrs::gettext("Not sent. Discard message"),
         ),
-        // The message is sent. A failed edit or redaction shows with no action, as the send queue
-        // has no handle for either.
+        // The message is sent. A failed edit or redaction blocks the room's queue until it is
+        // retried or discarded.
         SendStatus::None | SendStatus::Sending => match aux {
             AuxSend::None => (SendIndicator::Hidden, String::new()),
             AuxSend::EditFailed => (
                 SendIndicator::Error {
-                    can_retry: false,
-                    can_discard: false,
+                    can_retry: true,
+                    can_discard: true,
                 },
-                gettextrs::gettext("Edit wasn't sent"),
+                gettextrs::gettext("Edit wasn't sent. Retry or discard"),
             ),
             AuxSend::RedactionFailed => (
                 SendIndicator::Error {
-                    can_retry: false,
-                    can_discard: false,
+                    can_retry: true,
+                    can_discard: true,
                 },
-                gettextrs::gettext("Deletion wasn't sent"),
+                gettextrs::gettext("Deletion wasn't sent. Retry or discard"),
             ),
         },
     };

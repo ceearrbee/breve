@@ -20,8 +20,8 @@ msgstr "Stickers, emoji, GIF search, and per-chat room appearance"
 msgid "Home view showing unread messages, people, and spaces"
 msgstr "Home view showing unread messages, people, and groups"
 
-msgid "Your profile in rooms"
-msgstr "Your profile in chat rooms"
+msgid "Per-Room Profiles"
+msgstr "Per-Chat-Room Profiles"
 
 msgid "Rooms where you use a custom name or picture"
 msgstr "Chat rooms where you use a custom name or picture"
@@ -53,9 +53,6 @@ msgstr "Join a Chat Room…"
 msgid "Show Room Events"
 msgstr "Show Chat Room Events"
 
-msgid "Breve couldn't load this room's history. Try again."
-msgstr "Breve couldn't load this chat room's history. Try again."
-
 msgid "This computer can't play this file ({mime}) because it has no decoder for it. You can still send it. People in the room can play it if they have a decoder."
 msgstr "This computer can't play this file ({mime}) because it has no decoder for it. You can still send it. People in the chat room can play it if they have a decoder."
 
@@ -85,6 +82,9 @@ msgstr "This chat room has no topic."
 
 msgid "Room name updated."
 msgstr "Chat room name updated."
+
+msgid "Only a room with two members can be a direct message."
+msgstr "Only a chat room with two members can be a private message."
 
 msgid "Marked as a direct message."
 msgstr "Marked as a private message."
@@ -164,6 +164,12 @@ msgstr "Notify everyone in the chat room"
 msgid "The messages from before the upgrade are in the earlier room"
 msgstr "The messages from before the upgrade are in the earlier chat room"
 
+msgid "_Mute in Room"
+msgstr "_Mute in Chat Room"
+
+msgid "_Unmute in Room"
+msgstr "_Unmute in Chat Room"
+
 msgid "Hide room events"
 msgstr "Hide chat room events"
 
@@ -177,6 +183,9 @@ msgstr[1] "{n} chat room events"
 
 msgid "Show room events"
 msgstr "Show chat room events"
+
+msgid "M_ute in Room"
+msgstr "M_ute in Chat Room"
 
 msgid "The direct message couldn't be opened"
 msgstr "The private message couldn't be opened"
@@ -322,6 +331,9 @@ msgstr "Message to the chat room's members (optional)"
 msgid "Your default name shows briefly when you join before switching to this room name. Your Matrix ID is visible in every room."
 msgstr "Your default name shows briefly when you join before switching to this chat room name. Your Matrix ID is visible in every chat room."
 
+msgid "Only members of certain spaces can join this room directly. A member can accept your request to join."
+msgstr "Only members of certain groups can join this chat room directly. A member can accept your request to join."
+
 msgid "Couldn't set your name for this room. Your default name is shown instead; you can change it in Room Settings."
 msgstr "Couldn't set your name for this chat room. Your default name is shown instead; you can change it in Chat room Settings."
 
@@ -349,8 +361,8 @@ msgstr "New chat room"
 msgid "New space"
 msgstr "New group"
 
-msgid "Search the messages of all rooms"
-msgstr "Search the messages of all chat rooms"
+msgid "Search all rooms"
+msgstr "Search all chat rooms"
 
 msgid "Next space"
 msgstr "Next group"
@@ -623,9 +635,6 @@ msgstr "Anyone can join this chat room without an invite."
 msgid "Allow Space Members to Join?"
 msgstr "Allow Group Members to Join?"
 
-msgid "Only members of certain spaces can join this room directly. A member can accept your request to join."
-msgstr "Only members of certain groups can join this chat room directly. A member can accept your request to join."
-
 msgid "Members of a listed space can join this room without an invite."
 msgstr "Members of a listed group can join this chat room without an invite."
 
@@ -637,6 +646,17 @@ msgstr "Anyone can find this chat room in the public chat room directory on your
 
 msgid "People with guest accounts on the homeserver will be able to join and read this room."
 msgstr "People with guest accounts on the homeserver will be able to join and read this chat room."
+
+msgid "Show {n} Room in the Directory?"
+msgid_plural "Show {n} Rooms in the Directory?"
+msgstr[0] "Show {n} Chat Room in the Directory?"
+msgstr[1] "Show {n} Chat Rooms in the Directory?"
+
+msgid "Anyone can find these rooms in the public room directory on your homeserver."
+msgstr "Anyone can find these chat rooms in the public chat room directory on your homeserver."
+
+msgid "Direct Messages"
+msgstr "Private Messages"
 
 msgid "Link an account in this room to this person"
 msgstr "Link an account in this chat room to this person"
@@ -726,6 +746,12 @@ msgstr "_Invite to a Chat Room…"
 msgid "R_emove from Room…"
 msgstr "R_emove from Chat room…"
 
+msgid "Mute in Room ({count})…"
+msgstr "Mute in Chat Room ({count})…"
+
+msgid "Unmute in Room ({count})"
+msgstr "Unmute in Chat Room ({count})"
+
 msgid "The room was upgraded here"
 msgstr "The chat room was upgraded here"
 
@@ -793,6 +819,9 @@ msgstr "{name} can't join the chat room again."
 
 msgid "They can read the room but can't send messages."
 msgstr "They can read the chat room but can't send messages."
+
+msgid "Mute in Room"
+msgstr "Mute in Chat Room"
 
 msgid "Removed {name} from the room."
 msgstr "Removed {name} from the chat room."
@@ -961,14 +990,17 @@ msgstr "The bot bans this person in every chat room it protects"
 msgid "The bot removes this person from every room it protects"
 msgstr "The bot removes this person from every chat room it protects"
 
+msgid "Mute in this room"
+msgstr "Mute in this chat room"
+
 msgid "Power in this room"
 msgstr "Power in this chat room"
 
 msgid "{level}, the room's default level"
 msgstr "{level}, the chat room's default level"
 
-msgid "Search all rooms"
-msgstr "Search all chat rooms"
+msgid "Search All Rooms"
+msgstr "Search All Chat Rooms"
 
 msgid "This person's messages in this room, newest first."
 msgstr "This person's messages in this chat room, newest first."
@@ -1105,11 +1137,11 @@ msgstr "The group between messages"
 msgid "The size of profile and room pictures"
 msgstr "The size of profile and chat room pictures"
 
-msgid "Edit Spaces"
-msgstr "Edit Groups"
+msgid "Edit spaces"
+msgstr "Edit groups"
 
-msgid "Enabling the ability to drag, or pin spaces on the sidebar"
-msgstr "Enabling the ability to drag, or pin groups on the sidebar"
+msgid "Drag and pin spaces in the sidebar"
+msgstr "Drag and pin groups in the sidebar"
 
 msgid "Room pictures on tabs"
 msgstr "Chat room pictures on tabs"
@@ -1243,8 +1275,8 @@ msgstr "Role in this chat room"
 msgid "In this room since"
 msgstr "In this chat room since"
 
-msgid "Edit My Room Profile…"
-msgstr "Edit My Chat Room Profile…"
+msgid "Edit Per-Room Profile…"
+msgstr "Edit Per-Chat-Room Profile…"
 
 msgid "Direct Message"
 msgstr "Private Message"
@@ -1662,6 +1694,9 @@ msgstr "Open group"
 msgid "Back to Room"
 msgstr "Back to Chat Room"
 
+msgid "_Room Settings"
+msgstr "_Chat Room Settings"
+
 msgid "Calls aren't built in yet. Open Call launches this room's call in your browser."
 msgstr "Calls aren't built in yet. Open Call launches this chat room's call in your browser."
 
@@ -1725,9 +1760,6 @@ msgstr "Open this group's page"
 msgid "Start a conversation or browse public rooms."
 msgstr "Start a conversation or browse public chat rooms."
 
-msgid "Direct Messages"
-msgstr "Private Messages"
-
 msgid "Start a conversation or find a room. Your conversations appear here."
 msgstr "Start a conversation or find a chat room. Your conversations appear here."
 
@@ -1742,6 +1774,12 @@ msgstr "_Add to Group…"
 
 msgid "Couldn't add the room to the space"
 msgstr "Couldn't add the chat room to the group"
+
+msgid "_Space Settings"
+msgstr "_Group Settings"
+
+msgid "_Room Notifications"
+msgstr "_Chat Room Notifications"
 
 msgid "Couldn't Load This Part of the Space"
 msgstr "Couldn't Load This Part of the Group"
@@ -1912,6 +1950,9 @@ msgid "Leave Space and {n} Room"
 msgid_plural "Leave Space and {n} Rooms"
 msgstr[0] "Leave Group and {n} Chat Room"
 msgstr[1] "Leave Group and {n} Chat Rooms"
+
+msgid "_Room ID"
+msgstr "_Chat Room ID"
 
 msgid "Go to parent space"
 msgstr "Go to parent group"

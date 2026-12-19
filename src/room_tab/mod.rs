@@ -143,7 +143,7 @@ mod imp {
         pub(crate) thread_root: RefCell<Option<OwnedEventId>>,
         // True from opening as a thread until the tab goes back to the room.
         pub(crate) thread_tab: std::cell::Cell<bool>,
-        // 0 for the room's own tab, n for view n added by Open Another View.
+        // 0 for the room's own tab, n for view n added by Open in New Tab.
         pub(crate) view: std::cell::Cell<u32>,
         // Pending zoom, 0.0 for none. The style applies on idle, the `GSettings` write waits.
         pub(crate) pending_zoom: std::cell::Cell<f64>,
@@ -441,7 +441,7 @@ impl RoomTab {
         tab.watch_widgets(room);
         tab.setup_copy_menu();
         tab.setup_pin_chip();
-        tab.name_leave_item(room);
+        tab.name_kind_items(room);
         tab.setup_header_profile(room);
         tab.setup_space_crumb(room);
         tab.setup_call_mark(room);

@@ -52,12 +52,6 @@ mod imp {
         #[template_child]
         pub disable_backup_button: TemplateChild<gtk::Button>,
         #[template_child]
-        pub key_group: TemplateChild<adw::PreferencesGroup>,
-        #[template_child]
-        pub setup_key_label: TemplateChild<gtk::Label>,
-        #[template_child]
-        pub setup_key_copy_button: TemplateChild<gtk::Button>,
-        #[template_child]
         pub setup_status: TemplateChild<gtk::Label>,
         #[template_child]
         pub verify_button: TemplateChild<gtk::Button>,
@@ -118,9 +112,6 @@ mod imp {
         fn constructed(&self) {
             self.parent_constructed();
             let obj = self.obj();
-            // The page says the user can't see a new key again, so clear the key when the page
-            // leaves the screen.
-            obj.connect_unmap(Self::Type::clear_recovery_key);
             self.restore_button
                 .connect_clicked(weak!(obj, move |_| obj.restore()));
             self.recovery_key_row
@@ -140,8 +131,6 @@ mod imp {
                 .connect_clicked(weak!(obj, move |_| obj.change_recovery_key()));
             self.disable_backup_button
                 .connect_clicked(weak!(obj, move |_| obj.disable_recovery()));
-            self.setup_key_copy_button
-                .connect_clicked(weak!(obj, move |_| obj.copy_recovery_key()));
             self.verify_button
                 .connect_clicked(weak!(obj, move |_| obj.verify()));
             self.export_keys_button
@@ -283,8 +272,8 @@ impl SecurityPage {
             _ => return,
         }
         self.confirm(
-            &gettextrs::gettext("Replace the Backup?"),
-            &gettextrs::gettext("The existing key backup can't be unlocked without its original key. Creating a new backup will replace it, and messages stored only in the old backup won't be recoverable."),
+            &gettextrs::gettext("Replace the Key Backup?"),
+            &gettextrs::gettext("The existing key backup can't be unlocked without its original key. A new key will make older messages inaccessible."),
             &gettextrs::gettext("Replace"),
             |window| window.run_key_flow(|client| async move {
                 crate::matrix::replace_recovery(&client).await
@@ -323,9 +312,6 @@ impl SecurityPage {
                     }),
                     |window, result| {
                         window.imp().disable_backup_button.set_sensitive(true);
-                        if result.is_ok() {
-                            window.imp().key_group.set_visible(false);
-                        }
                         crate::support::widgets::toast_near(window, &backup_off_message(&result));
                         window.refresh_status();
                     },
@@ -368,14 +354,8 @@ impl SecurityPage {
         imp.setup_button.set_sensitive(true);
         imp.change_key_button.set_sensitive(true);
         match result {
-            // A page that is off screen gets no unmap and nothing clears the key.
-            Ok(key) if key_needs_dialog(self.is_mapped()) => {
-                show_key_apart(&key);
-                self.refresh_status();
-            }
             Ok(key) => {
-                imp.setup_key_label.set_text(&key);
-                imp.key_group.set_visible(true);
+                show_key_apart(&key);
                 self.refresh_status();
             }
             Err(error) => {
@@ -408,21 +388,6 @@ impl SecurityPage {
             action,
             weak!(self as window, move || on_yes(&window)),
         );
-    }
-
-    // The label holds the only copy of the key that the page keeps, and it's selectable.
-    fn clear_recovery_key(&self) {
-        let imp = self.imp();
-        imp.setup_key_label.set_text("");
-        imp.key_group.set_visible(false);
-    }
-
-    fn copy_recovery_key(&self) {
-        let key = self.imp().setup_key_label.text();
-        if !key.is_empty() {
-            crate::support::widgets::copy_secret(self, &key);
-            self.show_setup_status(&gettextrs::gettext("Recovery key copied to clipboard"));
-        }
     }
 
     fn show_setup_status(&self, message: &str) {
@@ -528,15 +493,15 @@ struct SetupCopy {
 fn setup_copy(affordance: RecoveryAffordance) -> SetupCopy {
     if affordance == RecoveryAffordance::Reset {
         return SetupCopy {
-            title: gettextrs::gettext("Replace recovery"),
-            body: gettextrs::gettext("The homeserver has a backup, but this account has no recovery key for it. Replace it with a new backup and a new recovery key."),
-            button: gettextrs::gettext("Replace Backup…"),
+            title: gettextrs::gettext("Replace Key Backup"),
+            body: gettextrs::gettext("The homeserver has a key backup, but this account has no recovery key for it. Replace it with a new key backup and a new recovery key."),
+            button: gettextrs::gettext("Replace Key Backup…"),
         };
     }
     SetupCopy {
         title: gettextrs::gettext("Turn on recovery"),
         body: gettextrs::gettext(
-            "A backup holds your encrypted history. Your recovery key \
+            "A key backup holds your encrypted history. Your recovery key \
                                   unlocks it.",
         ),
         button: gettextrs::gettext("Turn On Recovery…"),
@@ -548,24 +513,48 @@ fn key_needs_dialog(page_on_screen: bool) -> bool {
 }
 
 fn show_key_apart(key: &str) {
+    let (dialog, _) = key_dialog(key);
+    present_apart(&dialog);
+}
+
+// Escape and Ctrl+W can't close it until the key was copied once. "Saved It" always can.
+fn key_dialog(key: &str) -> (adw::AlertDialog, gtk::Button) {
     let label = gtk::Label::builder()
         .label(key)
         .selectable(true)
         .wrap(true)
-        .css_classes(["monospace"])
+        .wrap_mode(gtk::pango::WrapMode::WordChar)
+        .justify(gtk::Justification::Center)
+        .css_classes(["monospace", "card", "recovery-key"])
         .build();
-    let copy = gtk::Button::with_label(&gettextrs::gettext("Copy"));
+    let copy = gtk::Button::with_label(&gettextrs::gettext("Copy Recovery Key"));
     copy.set_halign(gtk::Align::Center);
+    copy.add_css_class("pill");
     let column = gtk::Box::new(gtk::Orientation::Vertical, 12);
     column.append(&label);
     column.append(&copy);
+    let dialog = adw::AlertDialog::builder()
+        .heading(gettextrs::gettext("Your New Recovery Key"))
+        .body(gettextrs::gettext(
+            "Keep this key in a safe place. Breve won't show it again.",
+        ))
+        .extra_child(&column)
+        .can_close(false)
+        .build();
+    dialog.add_response("saved", &gettextrs::gettext("Saved It"));
+    // A response only calls close(), which can-close=false refuses.
+    dialog.connect_response(None, |dialog, _| dialog.force_close());
+    crate::support::dialog::close_on_ctrl_w(&dialog);
     let key = key.to_owned();
-    copy.connect_clicked(move |button| crate::support::widgets::copy_secret(button, &key));
-    show_apart(
-        &gettextrs::gettext("Your New Recovery Key"),
-        &gettextrs::gettext("Keep this key in a safe place. Breve won't show it again."),
-        Some(column.upcast_ref()),
-    );
+    copy.connect_clicked(glib::clone!(
+        #[weak]
+        dialog,
+        move |button| {
+            crate::support::widgets::copy_secret(button, &key);
+            dialog.set_can_close(true);
+        }
+    ));
+    (dialog, copy)
 }
 
 fn backup_off_message(result: &Result<(), EncryptionError>) -> String {
@@ -581,12 +570,6 @@ fn backup_off_message(result: &Result<(), EncryptionError>) -> String {
 /// Alert over the active window, else over any application window, else in a window of
 /// its own, so the message survives a closed page.
 pub(crate) fn show_apart(heading: &str, body: &str, extra: Option<&gtk::Widget>) {
-    let window = gtk::gio::Application::default()
-        .and_downcast::<gtk::Application>()
-        .and_then(|app| {
-            app.active_window()
-                .or_else(|| app.windows().into_iter().next())
-        });
     let dialog = adw::AlertDialog::builder()
         .heading(heading)
         .body(body)
@@ -596,6 +579,16 @@ pub(crate) fn show_apart(heading: &str, body: &str, extra: Option<&gtk::Widget>)
     }
     dialog.add_response("close", &gettextrs::gettext("Close"));
     crate::support::dialog::close_on_ctrl_w(&dialog);
+    present_apart(&dialog);
+}
+
+fn present_apart(dialog: &adw::AlertDialog) {
+    let window = gtk::gio::Application::default()
+        .and_downcast::<gtk::Application>()
+        .and_then(|app| {
+            app.active_window()
+                .or_else(|| app.windows().into_iter().next())
+        });
     dialog.present(window.as_ref());
 }
 

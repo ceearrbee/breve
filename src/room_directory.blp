@@ -200,6 +200,7 @@ template $RoomDirectoryDialog: Adw.Window {
                 child: Adw.StatusPage failed_page {
                   icon-name: "dialog-warning-symbolic";
                   title: _("Couldn't Load Rooms");
+                  description: _("Check your connection and try again.");
 
                   child: Gtk.Button retry_button {
                     label: _("Try Again");

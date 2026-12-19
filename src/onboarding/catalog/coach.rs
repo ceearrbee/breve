@@ -35,14 +35,15 @@ fn list_copy() -> Vec<CoachCopy> {
         ),
         entry(
             CoachStep::SearchField,
-            gettextrs::gettext("Find a conversation"),
+            gettextrs::gettext("Search Chats"),
             gettextrs::gettext("Type a name to filter the list."),
         ),
         entry(
             CoachStep::IdentityHeader,
             gettextrs::gettext("Your name and picture"),
             gettextrs::gettext(
-                "Other people see your display name and picture. Select either one to change it.",
+                "Other people see your display name and picture. Select your picture to modify \
+                 your account.",
             ),
         ),
         entry(
@@ -64,15 +65,12 @@ fn list_copy() -> Vec<CoachCopy> {
         entry(
             CoachStep::SortOrder,
             gettextrs::gettext("Sort the list"),
-            gettextrs::gettext("Sort by recent activity or by name."),
+            gettextrs::gettext("Sort by recent activity, name, or change their read state."),
         ),
         entry(
             CoachStep::Presence,
-            gettextrs::gettext("Available, Away, or Hidden"),
-            gettextrs::gettext(
-                "Set your presence to Available, Away, or Hidden. You can also set a status \
-                 message under your name.",
-            ),
+            gettextrs::gettext("Change your account state."),
+            gettextrs::gettext("Change your availability, view your saved messages."),
         ),
     ]
 }
@@ -105,7 +103,7 @@ fn window_copy() -> Vec<CoachCopy> {
         ),
         entry(
             CoachStep::RoomSearch,
-            gettextrs::gettext("Search"),
+            gettextrs::gettext("Search and History"),
             gettextrs::gettext("Search messages in this conversation."),
         ),
         entry(
@@ -136,8 +134,8 @@ fn window_copy() -> Vec<CoachCopy> {
             CoachStep::MainMenu,
             gettextrs::gettext("Settings and help"),
             gettextrs::gettext(
-                "Open your account, Settings, or Help. Help includes the full manual and lets you \
-                 replay any tour or walkthrough.",
+                "Open Profiles, Settings, or Help, or sign out. Help includes the full manual and \
+                 lets you replay any tour.",
             ),
         ),
     ]

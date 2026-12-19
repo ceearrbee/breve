@@ -20,7 +20,7 @@ pub(super) fn search_words() -> String {
         gettextrs::gettext("Run Setup Again"),
         gettextrs::gettext("Feature Guide"),
         gettextrs::gettext("Guided Tour"),
-        gettextrs::gettext("Feature walkthroughs"),
+        gettextrs::gettext("Walkthroughs"),
         gettextrs::gettext("The buddy list"),
         gettextrs::gettext("Tips and first steps"),
         gettextrs::gettext("Show the tips again"),
@@ -85,7 +85,7 @@ fn tour_group() -> adw::PreferencesGroup {
 
 fn walks_group() -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder()
-        .title(gettextrs::gettext("Feature walkthroughs"))
+        .title(gettextrs::gettext("Walkthroughs"))
         .description(gettextrs::gettext(
             "Short interactive pointers for individual windows and panels.",
         ))

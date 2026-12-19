@@ -26,10 +26,9 @@ impl IdentityChange {
             }
         };
         // A display name alone can imitate another user. The user ID goes next to it.
-        let name = if self.name.is_empty() || self.name == self.user_id {
-            self.user_id.clone()
-        } else {
-            format!("{} ({})", self.name, self.user_id)
+        let name = match crate::matrix::shown_name(Some(&self.name)) {
+            Some(name) if name != self.user_id => format!("{name} ({})", self.user_id),
+            _ => self.user_id.clone(),
         };
         template.replace("{name}", &name)
     }
@@ -113,6 +112,19 @@ mod tests {
             user.to_owned(),
             Some((user.trim_start_matches('@').to_owned(), kind)),
         )
+    }
+
+    #[test]
+    fn title_drops_direction_override() {
+        let change = IdentityChange {
+            user_id: "@bob:example.org".into(),
+            name: "\u{202e}Bob".into(),
+            kind: ChangeKind::Changed,
+        };
+        assert_eq!(
+            change.title(),
+            "Bob (@bob:example.org)'s encryption identity changed"
+        );
     }
 
     #[test]

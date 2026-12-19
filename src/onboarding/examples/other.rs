@@ -208,7 +208,7 @@ pub(crate) fn help() -> gtk::Widget {
         "open-menu-symbolic",
         &gettextrs::gettext("Main menu"),
         &[
-            ("avatar-default-symbolic", gettextrs::gettext("Account")),
+            ("system-users-symbolic", gettextrs::gettext("Profiles…")),
             ("emblem-system-symbolic", gettextrs::gettext("Settings")),
             ("help-about-symbolic", gettextrs::gettext("Help")),
         ],

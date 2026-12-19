@@ -1,5 +1,5 @@
 //! Spaces group of the General page, which lists the room's parent spaces, main first.
-//! A room that is a space also gets Favorite and Low Priority.
+//! Also the room's place in the buddy list: Favorite and Low Priority.
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
@@ -58,13 +58,6 @@ impl RoomSettingsWindow {
         imp.receipts_row.set_active(shared && !private);
         // An account that doesn't share read receipts keeps every room private.
         imp.receipts_row.set_sensitive(shared);
-        imp.filling_place.set(false);
-        let space = room.is_space();
-        imp.place_group.set_visible(space);
-        if !space {
-            return;
-        }
-        imp.filling_place.set(true);
         imp.favourite_row.set_active(room.is_favourite());
         imp.low_priority_row.set_active(room.is_low_priority());
         imp.filling_place.set(false);
@@ -259,5 +252,33 @@ impl RoomSettingsWindow {
             &gettextrs::gettext("Add to Space"),
             &on_pick,
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use adw::subclass::prelude::*;
+    use gtk::prelude::*;
+
+    use super::RoomSettingsWindow;
+
+    #[test]
+    fn plain_room_shows_place_group() {
+        skip_without_gtk!();
+        let runtime = crate::test_support::current_runtime();
+        let (_server, room) = runtime.block_on(async {
+            let server = matrix_sdk::test_utils::mocks::MatrixMockServer::new().await;
+            let room = crate::test_support::mock_joined_room(
+                &server,
+                matrix_sdk::ruma::room_id!("!room:example.org"),
+            )
+            .await;
+            (server, room)
+        });
+        assert!(!room.is_space());
+        let window = RoomSettingsWindow::default();
+        window.show_place(&room);
+        assert!(window.imp().place_group.get_visible());
+        window.destroy();
     }
 }

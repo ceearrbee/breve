@@ -360,16 +360,20 @@ fn recency_tint_follows_sort_order() {
         Some(imp.unified_list.upcast_ref::<gtk::Widget>())
     );
     let lists = [imp.open_list.get(), imp.unified_list.get()];
-    imp.sort_dropdown.set_selected(0);
-    for list in &lists {
-        assert!(list.has_css_class("recency-active"), "{list:?} has no tint");
-    }
-    imp.sort_dropdown.set_selected(1);
+    let _ = imp
+        .sort_button
+        .activate_action("roster.sort", Some(&"name".to_variant()));
     for list in &lists {
         assert!(
             !list.has_css_class("recency-active"),
             "{list:?} tints by name"
         );
+    }
+    let _ = imp
+        .sort_button
+        .activate_action("roster.sort", Some(&"activity".to_variant()));
+    for list in &lists {
+        assert!(list.has_css_class("recency-active"), "{list:?} has no tint");
     }
     window.destroy();
 }

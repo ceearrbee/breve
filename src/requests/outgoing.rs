@@ -57,7 +57,7 @@ fn sent_knock_row(client: &Client, knock: &SentKnock) -> adw::ExpanderRow {
                 let room = room.clone();
                 async move { crate::matrix::leave_room(&room).await }
             },
-            |row: &adw::ExpanderRow| {
+            |row: &adw::ExpanderRow, ()| {
                 row.set_subtitle(&gettextrs::gettext("Request canceled"));
                 row.set_sensitive(false);
             },
@@ -209,7 +209,11 @@ fn connect_cancel(
             let (room, user_id) = (room.clone(), user_id.clone());
             async move { crate::matrix::withdraw(&room, &user_id).await }
         },
-        |row: &adw::ExpanderRow| {
+        |row: &adw::ExpanderRow, sent: bool| {
+            if !sent {
+                super::settle_answered(row);
+                return;
+            }
             row.set_subtitle(&gettextrs::gettext("Invite canceled"));
             row.set_sensitive(false);
         },

@@ -16,6 +16,7 @@ pub(crate) enum FailureKind {
     /// The server name or URL names no homeserver, or discovery found none.
     UnknownServer,
     Network,
+    ServerDown,
     RateLimited,
     Unsupported,
     Keyring,
@@ -59,6 +60,12 @@ fn http_kind(error: &matrix_sdk::HttpError) -> FailureKind {
         if inner.is_connect() || inner.is_timeout() {
             return FailureKind::Network;
         }
+    }
+    if error
+        .as_client_api_error()
+        .is_some_and(|api| api.status_code.is_server_error())
+    {
+        return FailureKind::ServerDown;
     }
     api_kind(error.client_api_error_kind())
 }
@@ -237,6 +244,29 @@ mod tests {
             kind(A::Portal(PortalError::NotAllowed("no".into()))),
             FailureKind::Keyring
         );
+    }
+
+    #[tokio::test]
+    async fn server_error_is_server_down() {
+        use wiremock::{matchers::any, Mock, MockServer, ResponseTemplate};
+        let server = MockServer::start().await;
+        Mock::given(any())
+            .respond_with(ResponseTemplate::new(503))
+            .mount(&server)
+            .await;
+        let client = matrix_sdk::Client::builder()
+            .homeserver_url(server.uri())
+            .request_config(matrix_sdk::config::RequestConfig::new().disable_retry())
+            .server_versions([matrix_sdk::ruma::api::MatrixVersion::V1_1])
+            .build()
+            .await
+            .expect("a client");
+        let error = client
+            .matrix_auth()
+            .get_login_types()
+            .await
+            .expect_err("503");
+        assert_eq!(SessionError::Http(error).kind(), FailureKind::ServerDown);
     }
 
     #[tokio::test]

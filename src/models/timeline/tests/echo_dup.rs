@@ -14,7 +14,7 @@ use matrix_sdk_ui::timeline::RoomExt;
 
 use super::{TimelineItemObject, TimelineLog};
 
-const OWN: &str = "@example:localhost";
+pub(super) const OWN: &str = "@example:localhost";
 
 // Counts the rows with `id` in the SDK timeline and in `log`.
 async fn copies(

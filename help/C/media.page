@@ -126,7 +126,7 @@
 
     <list>
       <item><p>The attach button (<gui>Photo or Video…</gui>,
-      <gui>Document…</gui>, <gui>Any File…</gui>, <gui>Poll…</gui>, or
+      <gui>File…</gui>, <gui>Poll…</gui>, or
       <gui>Location…</gui>, see <link xref="composer"/>).</p></item>
       <item><p>Pasting an image with
       <keyseq><key>Ctrl</key><key>V</key></keyseq> (animated GIFs keep their

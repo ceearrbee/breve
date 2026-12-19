@@ -96,7 +96,7 @@ impl ActionBar {
             react: menu_button("face-smile-symbolic", &gettextrs::gettext("Add reaction")),
             reply: button("mail-reply-sender-symbolic", &gettextrs::gettext("Reply")),
             thread: button(
-                "mail-reply-all-symbolic",
+                "breve-threads-symbolic",
                 &gettextrs::gettext("Reply in thread"),
             ),
             retry: button(
@@ -193,6 +193,15 @@ impl ChatRow {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Row keys act only on a focused message, and the bar also shows while typing.
+    #[test]
+    fn bar_tooltips_omit_keys() {
+        skip_without_gtk!();
+        let bar = ActionBar::new();
+        assert_eq!(bar.reply.tooltip_text().as_deref(), Some("Reply"));
+        assert_eq!(bar.delete.tooltip_text().as_deref(), Some("Delete"));
+    }
 
     #[test]
     fn bar_offers_match_item_kind() {

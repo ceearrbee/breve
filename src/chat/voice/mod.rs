@@ -73,10 +73,11 @@ impl ChatView {
             (&*imp.voice_button, Press::Record),
             (&*imp.voice_send_button, Press::Send),
             (&*imp.voice_play_button, Press::Play),
-            (&*imp.voice_delete_button, Press::Delete),
         ] {
             button.connect_clicked(weak!(self as view, move |_| view.voice_press(press)));
         }
+        imp.voice_delete_button
+            .connect_clicked(weak!(self as view, move |_| view.ask_to_delete_recording()));
         let escape = gtk::Shortcut::new(
             gtk::ShortcutTrigger::parse_string("Escape"),
             Some(gtk::CallbackAction::new(glib::clone!(
@@ -98,8 +99,7 @@ impl ChatView {
                 .draw_levels(area, cr, width, height)));
     }
 
-    // Escape asks before it deletes a recording, which can be 15 minutes long. The
-    // Delete button deletes without asking.
+    // Escape and the Delete button ask first: a recording can be 15 minutes long.
     fn ask_to_delete_recording(&self) {
         if step(self.imp().voice.borrow().phase, Press::Delete) != Step::Discard {
             return;

@@ -8,8 +8,8 @@ use gtk::gsk;
 use super::screenshots::{let_the_pane_fill, prepare, sample_room, window_with, Pane, SIZE};
 use crate::appearance::figures::{settle, shoot};
 
-// Three menus and the pages of Settings (3 of the account and 7) and Room Settings (5).
-const SCREENSHOT_COUNT: usize = 3 + 10 + 5;
+// Five menus and the pages of Settings (3 of the account and 7) and Room Settings (5).
+const SCREENSHOT_COUNT: usize = 5 + 10 + 5;
 
 fn sidebar_of(root: &gtk::Widget) -> Option<gtk::ListBox> {
     let mut child = root.first_child();
@@ -116,6 +116,16 @@ fn shoot_menus(window: &crate::window::MatrixClientWindow, path: &dyn Fn(&str) -
     main.popup();
     if let Some(menu) = main.popover() {
         shoot_popover(&menu, &path("main-menu.png"));
+    }
+    let roster = window.roster_view();
+    for (button, name) in [
+        (roster.imp().presence_button.get(), "name-menu.png"),
+        (roster.imp().sort_button.get(), "sort-menu.png"),
+    ] {
+        button.popup();
+        if let Some(menu) = button.popover() {
+            shoot_popover(&menu, &path(name));
+        }
     }
     if let Some(model) = window.imp().login_menu_button.menu_model() {
         let menu = gtk::PopoverMenu::from_model(Some(&model));

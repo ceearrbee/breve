@@ -611,7 +611,7 @@ fn viewer_menu() -> gio::Menu {
             Some("<Control>c"),
         ),
         (
-            gettextrs::gettext("_Save Image…"),
+            gettextrs::gettext("Save A_s…"),
             "viewer.save",
             Some("<Control>s"),
         ),
@@ -802,7 +802,7 @@ mod tests {
             rules::plain_labels(&read),
             [
                 vec!["Zoom In", "Zoom Out", "Actual Size", "Fit to Window"],
-                vec!["Copy Image", "Save Image…", "Open in Another App"],
+                vec!["Copy Image", "Save As…", "Open in Another App"],
             ]
         );
         let keys: Vec<Option<&str>> = read

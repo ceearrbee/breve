@@ -6,11 +6,14 @@ use matrix_sdk::Client;
 use super::SessionError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[expect(clippy::struct_excessive_bools)]
 pub(crate) struct SignInMethods {
     pub password: bool,
     /// OAuth or legacy SSO.
     pub browser: bool,
     pub register: bool,
+    // The homeserver lists simplified sliding sync (MSC4186), which the room list needs.
+    pub sync: bool,
 }
 
 impl SignInMethods {
@@ -19,6 +22,7 @@ impl SignInMethods {
         password: true,
         browser: true,
         register: false,
+        sync: true,
     };
 }
 
@@ -32,6 +36,7 @@ pub(crate) fn methods(oauth: bool, types: &[LoginType]) -> SignInMethods {
         password,
         browser: oauth || sso,
         register: oauth,
+        sync: true,
     }
 }
 
@@ -65,7 +70,14 @@ pub(crate) async fn probe(homeserver: &str) -> Result<SignInMethods, SessionErro
     let client = builder.build().await?;
     let oauth = has_oauth(&client).await?;
     let types = client.matrix_auth().get_login_types().await?.flows;
-    Ok(methods(oauth, &types))
+    let supported = client.supported_versions().await?;
+    let sync = matrix_sdk::sliding_sync::VersionBuilder::DiscoverUnstable
+        .build(Some(&supported))
+        .is_ok();
+    Ok(SignInMethods {
+        sync,
+        ..methods(oauth, &types)
+    })
 }
 
 #[cfg(test)]

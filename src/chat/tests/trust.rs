@@ -117,7 +117,7 @@ fn identity_note_names_one_member() {
     view.show_identity_change();
     assert!(banner.title().contains("Alice"));
     assert_eq!(banner.button_label().as_deref(), Some("Accept"));
-    assert_eq!(banner.link_label().as_deref(), Some("Open Profile"));
+    assert_eq!(banner.link_label().as_deref(), Some("View Profile"));
     assert!(
         banner.is_ancestor(&*view.imp().composer_column),
         "note in message box"

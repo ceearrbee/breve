@@ -172,9 +172,16 @@ impl MatrixClientWindow {
 }
 
 /// What Alt+Home says when there's no Home to show: Home belongs to the Home layout.
-pub(super) fn home_missing_notice(home_layout: bool) -> Option<String> {
+// The button opens Settings at Layout.
+pub(super) fn home_missing_notice(home_layout: bool) -> Option<adw::Toast> {
     (!home_layout).then(|| {
-        gettextrs::gettext("Home is part of the Home layout. Choose that layout in Settings.")
+        adw::Toast::builder()
+            .title(gettextrs::gettext(
+                "Home is part of the Home layout. Choose that layout in Settings.",
+            ))
+            .button_label(gettextrs::gettext("Choose Layout…"))
+            .action_name("app.choose-layout")
+            .build()
     })
 }
 
@@ -184,7 +191,13 @@ mod notice_tests {
 
     #[test]
     fn alt_home_notice_outside_layout() {
-        assert!(home_missing_notice(false).is_some_and(|text| text.contains("Home layout")));
+        skip_without_gtk!();
+        let toast = home_missing_notice(false).expect("a notice outside the Home layout");
+        assert!(toast
+            .title()
+            .is_some_and(|title| title.contains("Home layout")));
+        assert_eq!(toast.action_name().as_deref(), Some("app.choose-layout"));
+        assert!(toast.button_label().is_some());
         assert!(home_missing_notice(true).is_none());
     }
 }

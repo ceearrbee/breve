@@ -1,6 +1,6 @@
-//! Send Later in the composer: Send's context menu offers the choices and a status-bar button
-//! lists what the homeserver has scheduled. Encrypted rooms get none. Requests live in
-//! `crate::matrix::scheduled`.
+//! Send Later in the composer: the arrow beside Send and Send's context menu offer the choices,
+//! and a status-bar button lists what the homeserver has scheduled. Encrypted rooms get none.
+//! Requests live in `crate::matrix::scheduled`.
 
 use adw::subclass::prelude::*;
 use gtk::prelude::*;
@@ -35,6 +35,12 @@ impl ChatView {
         let click = gtk::GestureClick::builder().button(3).build();
         click.connect_pressed(weak!(self as view, move |_, _, _, _| view.show_send_later()));
         send.add_controller(click);
+        let later = self.imp().send_later_button.get();
+        later.connect_clicked(weak!(self as view, move |_| view.show_send_later()));
+        // A blank message has nothing to schedule.
+        send.bind_property("sensitive", &later, "sensitive")
+            .sync_create()
+            .build();
         // A long press claims its press, so the release sends nothing.
         crate::support::platform::on_long_press(
             &send,
@@ -187,7 +193,7 @@ impl ChatView {
         true
     }
 
-    /// The previous room's button hides at once.
+    /// The previous room's count hides at once. `open` and `open_thread` hide the arrow.
     pub(super) fn refresh_scheduled(&self) {
         if let Some(button) = self.imp().composer.scheduled_button.borrow().as_ref() {
             button.set_visible(false);
@@ -206,6 +212,15 @@ impl ChatView {
                 if !same {
                     return;
                 }
+                // The list notes a homeserver without delayed events, so the arrow waits for it.
+                let thread = view.imp().thread_root.borrow().is_some();
+                let refusal = view
+                    .sdk_room()
+                    .as_ref()
+                    .and_then(crate::matrix::scheduled::refusal);
+                view.imp()
+                    .send_later_button
+                    .set_visible(offers_later(refusal, thread));
                 match held {
                     Ok(held) => view.show_scheduled(held),
                     Err(failure) => tracing::info!(%failure, "failed to read scheduled messages"),
@@ -287,6 +302,11 @@ impl ChatView {
     }
 }
 
+// The arrow beside Send. Right-click and the Menu key still explain a refusal.
+fn offers_later(refusal: Option<Refusal>, thread: bool) -> bool {
+    refusal.is_none() && !thread
+}
+
 fn keep_unscheduled(room_id: &str, text: &str) {
     let key = super::drafts::key(room_id, None);
     let draft = super::drafts::get(&key);
@@ -321,6 +341,16 @@ mod tests {
         shown.set_room_id(room);
         view.imp().room.replace(Some(shown));
         view
+    }
+
+    #[test]
+    fn later_arrow_only_where_it_works() {
+        use super::{offers_later, Refusal};
+        assert!(offers_later(None, false));
+        assert!(!offers_later(None, true), "a thread");
+        for refusal in [Refusal::Encrypted, Refusal::NotKnown, Refusal::NotServed] {
+            assert!(!offers_later(Some(refusal), false), "{refusal:?}");
+        }
     }
 
     #[test]

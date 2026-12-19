@@ -74,6 +74,31 @@ fn bar_delete_restores_next_kept() {
     assert_eq!(std::fs::read(&on_bar.path).expect("audio"), b"later");
 }
 
+#[test]
+fn delete_button_asks_first() {
+    let _cache = crate::test_support::isolate_user_dirs();
+    skip_without_gtk!();
+    kept::begin_session("@me:example.org");
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    let path = dir.path().join("a.ogg");
+    std::fs::write(&path, b"first").expect("a write");
+    let recording = Recording {
+        path,
+        length: Duration::from_secs(3),
+        levels: vec![0.5],
+    };
+    assert!(kept::stash("!r:example.org", &recording));
+    let view = crate::chat::ChatView::default();
+    show(&view, "!r:example.org");
+    view.restore_kept_recording();
+    assert_eq!(view.imp().voice.borrow().phase, Phase::Ready);
+    view.imp().voice_delete_button.emit_clicked();
+    crate::test_support::pump();
+    let voice = view.imp().voice.borrow();
+    assert_eq!(voice.phase, Phase::Ready, "kept until confirmed");
+    assert!(voice.kept.as_ref().is_some_and(|kept| kept.path.exists()));
+}
+
 // Tab 1 shows a restored recording and tab 2 of the room holds a new one at an expiry.
 // Both stay kept, and Send on tab 1 brings the new one up next.
 #[test]
@@ -164,7 +189,7 @@ fn delete_forgets_restored_recording() {
     assert!(!kept::has("!r:example.org"), "recording still kept");
 }
 
-// Open Another View gives a room two tabs. One bar shows the recording, so it sends once.
+// Open in New Tab gives a room two tabs. One bar shows the recording, so it sends once.
 #[test]
 fn kept_recording_on_one_bar() {
     let _cache = crate::test_support::isolate_user_dirs();

@@ -22,7 +22,7 @@ const VIEW_MARK: char = '+';
 pub(crate) struct ClosedTab {
     pub(crate) room_id: String,
     pub(crate) thread_root: Option<String>,
-    /// 0 for the room's tab, n for view n from Open Another View.
+    /// 0 for the room's tab, n for view n from Open in New Tab.
     pub(crate) view: u32,
 }
 use crate::chat_window::ChatWindow;

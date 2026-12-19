@@ -39,7 +39,7 @@ pub(crate) fn present_search_for(
 
 // Widget handlers hold the search weakly. The search holds the widgets.
 fn build(client: Client, on_hit: search_rows::OnHit, query: &str) -> (adw::Dialog, Rc<Search>) {
-    let window = form_window(&gettextrs::gettext("Search messages"));
+    let window = form_window(&gettextrs::gettext("Search All Rooms"));
     let page = adw::PreferencesPage::new();
     let entry = gtk::SearchEntry::builder()
         .placeholder_text(gettextrs::gettext("Search all rooms"))

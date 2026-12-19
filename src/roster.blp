@@ -7,7 +7,41 @@ using Adw 1;
 // The buddy list: a vertical spaces icon strip at one side, then the main column: signed-in
 // identity, a recovery banner, find/sort, and the scrollable Invites / Direct Messages / Rooms
 // sections. The dense messenger styling comes from the base sheet, `src/style/`.
-//
+// The account half of the name menu. The states above it are built in `roster/identity.rs`.
+menu identity_menu {
+  section {
+    item {
+      label: _("_Account");
+      action: "app.account";
+    }
+    item {
+      label: _("_Saved Messages");
+      action: "app.saved";
+    }
+  }
+}
+
+menu sort_menu {
+  section {
+    item {
+      label: _("_Activity");
+      action: "roster.sort";
+      target: "activity";
+    }
+    item {
+      label: _("_Name");
+      action: "roster.sort";
+      target: "name";
+    }
+  }
+  section {
+    item {
+      label: _("_Mark All as Read");
+      action: "app.mark-all-read";
+    }
+  }
+}
+
 // The compose menu: every "start something" action in one place. Search has a button of its own
 // beside it.
 menu compose_menu {
@@ -29,6 +63,11 @@ menu compose_menu {
   }
 
   section {
+    item {
+      label: _("_Switch Conversation…");
+      action: "app.quick-switch";
+    }
+
     item {
       label: _("_Join a Room…");
       action: "app.join-room";
@@ -80,12 +119,13 @@ template $RosterView: Adw.Bin {
           orientation: vertical;
           spacing: 6;
 
-          Gtk.Button {
-            action-name: "app.account";
-            tooltip-text: _("Account");
+          // The name menu while the identity row is hidden, plus Mark All as Read from the
+          // hidden sort menu.
+          Gtk.MenuButton icon_strip_identity_button {
+            tooltip-text: _("Set your state, view account information");
 
             accessibility {
-              label: _("Account");
+              label: _("Set your state, view account information");
             }
 
             styles ["flat"]
@@ -98,10 +138,10 @@ template $RosterView: Adw.Bin {
           Gtk.Button {
             icon-name: "system-search-symbolic";
             action-name: "app.search";
-            tooltip-text: _("Search messages");
+            tooltip-text: _("Search all rooms");
 
             accessibility {
-              label: _("Search messages");
+              label: _("Search all rooms");
             }
 
             styles ["flat"]
@@ -110,10 +150,10 @@ template $RosterView: Adw.Bin {
           Gtk.MenuButton {
             icon-name: "list-add-symbolic";
             menu-model: compose_menu;
-            tooltip-text: _("New conversation");
+            tooltip-text: _("New or join");
 
             accessibility {
-              label: _("New conversation");
+              label: _("New or join");
             }
 
             styles ["flat"]
@@ -146,22 +186,6 @@ template $RosterView: Adw.Bin {
             };
           }
 
-          // Messages that name the user, which a busy room buries.
-        Gtk.ToggleButton mentions_filter_button {
-          group: all_button;
-          tooltip-text: _("Conversations with mentions");
-
-          child: Gtk.Label {
-            label: "@";
-          };
-
-          accessibility {
-            label: _("Conversations with mentions");
-          }
-
-          styles ["flat", "image-button", "at-glyph"]
-        }
-
         Gtk.Separator {
             margin-top: 3;
             margin-bottom: 3;
@@ -187,10 +211,10 @@ template $RosterView: Adw.Bin {
         Gtk.ToggleButton all_button {
           icon-name: "view-grid-symbolic";
           active: true;
-          tooltip-text: _("All");
+          tooltip-text: _("All conversations");
 
           accessibility {
-            label: _("All");
+            label: _("All conversations");
           }
 
           styles ["flat"]
@@ -201,10 +225,10 @@ template $RosterView: Adw.Bin {
         Gtk.ToggleButton dms_button {
           group: all_button;
           icon-name: "system-users-symbolic";
-          tooltip-text: _("People");
+          tooltip-text: _("Direct messages");
 
           accessibility {
-            label: _("People");
+            label: _("Direct messages");
           }
 
           styles ["flat"]
@@ -232,6 +256,22 @@ template $RosterView: Adw.Bin {
           }
 
           styles ["flat"]
+        }
+
+        // Messages that name the user, which a busy room buries.
+        Gtk.ToggleButton mentions_filter_button {
+          group: all_button;
+          tooltip-text: _("Conversations with mentions");
+
+          child: Gtk.Label {
+            label: "@";
+          };
+
+          accessibility {
+            label: _("Conversations with mentions");
+          }
+
+          styles ["flat", "image-button", "at-glyph"]
         }
 
         Gtk.Separator {
@@ -353,31 +393,42 @@ template $RosterView: Adw.Bin {
                 styles ["dimmed", "caption", "identity-day"]
               }
 
-              Gtk.Label identity_name {
-                xalign: 0;
-                hexpand: true;
-                ellipsize: end;
-                // A width floor so the action cluster can't squeeze the name to nothing; past this
-                // it ellipsizes instead of vanishing. Four characters, because six widened the
-                // column at twice the text size.
-                width-chars: 4;
-                styles ["heading", "identity-name"]
-              }
-
-              // The pill publishes classic presence: every sync request sends a state, so the
-              // user chooses which one.
+              // Your name and state in one button. Its menu sets the state and opens your account.
               Gtk.MenuButton presence_button {
                 halign: start;
-                tooltip-text: _("Set your state: available, away or hidden");
+                tooltip-text: _("Set your state, view account information");
 
-                // The label is a child of ours so it can ellipsize. A menu button's own `label`
-                // measures the whole word, and that minimum pushed the icon strip beside it out of
-                // place.
-                Gtk.Label presence_label {
-                  label: _("Available");
-                  ellipsize: end;
-                  width-chars: 3;
-                  xalign: 0;
+                Gtk.Box {
+                  orientation: vertical;
+
+                  // The arrow sits after the name: the state line below is usually the wider.
+                  Gtk.Box {
+                    spacing: 4;
+
+                    Gtk.Label identity_name {
+                      xalign: 0;
+                      ellipsize: end;
+                      // A width floor so the action cluster can't squeeze the name to nothing.
+                      // Four characters, because six widened the column at twice the text size.
+                      width-chars: 4;
+                      styles ["heading", "identity-name"]
+                    }
+
+                    Gtk.Image {
+                      icon-name: "pan-down-symbolic";
+                      accessible-role: presentation;
+                    }
+                  }
+
+                  // A child label, so it can ellipsize. A menu button's own `label` measures the
+                  // whole word and pushed the icon strip out of place.
+                  Gtk.Label presence_label {
+                    label: _("Available");
+                    ellipsize: end;
+                    width-chars: 3;
+                    xalign: 0;
+                    styles ["presence-state"]
+                  }
                 }
 
                 styles ["flat", "presence-pill"]
@@ -394,19 +445,19 @@ template $RosterView: Adw.Bin {
               Gtk.Button {
                 icon-name: "system-search-symbolic";
                 action-name: "app.search";
-                tooltip-text: _("Search messages");
+                tooltip-text: _("Search all rooms");
 
                 accessibility {
-                  label: _("Search messages");
+                  label: _("Search all rooms");
                 }
 
                 styles ["flat", "action-search"]
               }
 
-              Gtk.Button {
+              // Tooltips with keys come from show_key_in_tooltip.
+              Gtk.Button threads_button {
                 icon-name: "breve-threads-symbolic";
                 action-name: "app.all-threads";
-                tooltip-text: _("All threads");
 
                 accessibility {
                   label: _("All threads");
@@ -421,7 +472,6 @@ template $RosterView: Adw.Bin {
                 };
 
                 action-name: "app.mentions";
-                tooltip-text: _("Recent mentions");
 
                 accessibility {
                   label: _("Recent mentions");
@@ -433,17 +483,17 @@ template $RosterView: Adw.Bin {
               Gtk.MenuButton compose_button {
                 icon-name: "list-add-symbolic";
                 menu-model: compose_menu;
-                tooltip-text: _("New conversation");
+                tooltip-text: _("New or join");
 
                 accessibility {
-                  label: _("New conversation");
+                  label: _("New or join");
                 }
 
                 styles ["flat", "action-new"]
               }
 
-              // Requests to join, in both directions. Also in the main menu. The count is of
-              // requests waiting for your answer.
+              // Requests to join, in both directions. Always shown: it's the only way in outside
+              // Home. The count is of requests waiting for your answer.
               Gtk.Button requests_button {
                 action-name: "app.requests";
                 tooltip-text: _("Requests");
@@ -539,23 +589,19 @@ template $RosterView: Adw.Bin {
         Gtk.SearchEntry search_entry {
           hexpand: true;
           valign: center;
-          placeholder-text: _("Search conversations");
+          placeholder-text: _("Search Chats");
 
           accessibility {
-            label: _("Search conversations");
+            label: _("Search Chats");
           }
         }
 
-        Gtk.DropDown sort_dropdown {
+        Gtk.MenuButton sort_button {
           valign: center;
+          label: _("Activity");
+          menu-model: sort_menu;
+          // The label names the current order. The tooltip describes the button.
           tooltip-text: _("Sort order");
-          model: Gtk.StringList {
-            strings [_("Activity"), _("Name")]
-          };
-
-          accessibility {
-            label: _("Sort order");
-          }
         }
 
       }
@@ -746,7 +792,7 @@ template $RosterView: Adw.Bin {
         vexpand: true;
         icon-name: "dialog-warning-symbolic";
         title: _("Couldn't Load Conversations");
-        description: _("Breve couldn't load your conversations from the homeserver.");
+        description: _("Check your connection and try again.");
 
         styles ["compact"]
 

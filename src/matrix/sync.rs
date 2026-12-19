@@ -183,6 +183,8 @@ pub(crate) async fn start(
         notification_show_content,
         session_start,
     );
+    // Sends kept from the last run wait until something wakes their room's queue.
+    crate::support::runtime::spawn_detached(super::resume_sending(client));
     crate::support::runtime::spawn_detached(async move {
         if let Err(error) = forward_entries(room_list_service, windows, notif_tx).await {
             tracing::warn!(%error, "room-list forwarder stopped");

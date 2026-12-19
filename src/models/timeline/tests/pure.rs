@@ -696,13 +696,13 @@ fn aux_send_reads_only_failure() {
 }
 
 #[test]
-fn failed_edit_shows_error_only() {
+fn failed_change_offers_retry_discard() {
     for aux in [AuxSend::EditFailed, AuxSend::RedactionFailed] {
         let a = send_status_affordance(SendStatus::None, false, aux);
-        assert!(a.show_error(), "{aux:?} is stated");
-        assert!(!a.show_retry(), "{aux:?} offers no retry");
-        assert!(!a.show_discard(), "{aux:?} offers no discard");
-        assert!(!a.tooltip.is_empty());
+        assert!(
+            a.show_error() && a.show_retry() && a.show_discard(),
+            "{aux:?}"
+        );
     }
 }
 

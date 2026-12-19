@@ -135,7 +135,7 @@ impl RosterView {
         let widget: gtk::Widget = match step {
             CoachStep::BuddyList => self.imp().list_scroller.get().upcast(),
             CoachStep::IconStrip => self.imp().icon_strip.get().upcast(),
-            CoachStep::SortOrder => self.imp().sort_dropdown.get().upcast(),
+            CoachStep::SortOrder => self.imp().sort_button.get().upcast(),
             CoachStep::Presence => self.imp().presence_button.get().upcast(),
             CoachStep::IdentityHeader => self.imp().identity_card.get().upcast(),
             CoachStep::RecoveryKey => self.imp().recovery_note.get().upcast(),
@@ -405,6 +405,46 @@ mod tests {
     use adw::subclass::prelude::*;
 
     use super::RosterView;
+
+    #[test]
+    fn saved_name_sort_applies_at_start() {
+        if !crate::test_support::use_build_schema() {
+            return;
+        }
+        skip_without_gtk!();
+        crate::settings::set_roster_sort(crate::models::SortMode::Name);
+        let view = RosterView::default();
+        assert_eq!(view.imp().sort_button.label().as_deref(), Some("Name"));
+        let picked = gtk::prelude::WidgetExt::activate_action(
+            &view,
+            "roster.sort",
+            Some(&gtk::prelude::ToVariant::to_variant("activity")),
+        );
+        assert!(picked.is_ok(), "the sort action");
+        assert_eq!(view.imp().sort_button.label().as_deref(), Some("Activity"));
+        crate::settings::set_roster_sort(crate::models::SortMode::Activity);
+    }
+
+    #[test]
+    fn active_sort_item_ignored() {
+        use gtk::prelude::*;
+
+        if !crate::test_support::use_build_schema() {
+            return;
+        }
+        skip_without_gtk!();
+        crate::settings::set_roster_sort(crate::models::SortMode::Activity);
+        let view = RosterView::default();
+        // A write behind the action's back shows whether the active item applied again.
+        crate::settings::ROSTER_SORT.set("name");
+        view.activate_action("roster.sort", Some(&"activity".to_variant()))
+            .expect("the sort action");
+        assert_eq!(crate::settings::ROSTER_SORT.get(), "name");
+        view.activate_action("roster.sort", Some(&"name".to_variant()))
+            .expect("the sort action");
+        assert_eq!(view.imp().sort_button.label().as_deref(), Some("Name"));
+        crate::settings::set_roster_sort(crate::models::SortMode::Activity);
+    }
 
     #[test]
     fn scroll_pins_only_at_top() {

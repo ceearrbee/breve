@@ -34,8 +34,8 @@ const CATALOG: [(&str, &[Shortcut]); 8] = [
     (
         N_("General"),
         &[
-            key(N_("Quick switch conversation"), &["<Control>k"]),
-            key(N_("Search the buddy list"), &["<Control>l"]),
+            key(N_("Switch conversation"), &["<Control>k"]),
+            key(N_("Search chats"), &["<Control>l"]),
             // Matches the "Open Next Unread" button: mentions first, then the newest.
             key(
                 N_("Open next unread, mentions first"),
@@ -64,10 +64,7 @@ const CATALOG: [(&str, &[Shortcut]); 8] = [
             key(N_("New space"), &["<Control><Shift>s"]),
             key(N_("Join a room"), &["<Control>j"]),
             key(N_("All threads"), &["<Control>t"]),
-            key(
-                N_("Search the messages of all rooms"),
-                &["<Control><Shift>f"],
-            ),
+            key(N_("Search all rooms"), &["<Control><Shift>f"]),
             key(N_("Mentions of you"), &["<Alt>m"]),
             key(N_("Next conversation"), &["<Alt>Down"]),
             key(N_("Previous conversation"), &["<Alt>Up"]),
@@ -90,7 +87,7 @@ const CATALOG: [(&str, &[Shortcut]); 8] = [
                 N_("Move the selected space up or down"),
                 &["<Alt>Up", "<Alt>Down"],
             ),
-            key(N_("Search this conversation"), &["<Control>f"]),
+            key(N_("Search and History"), &["<Control>f"]),
             key(N_("Next search result"), &["<Control>g"]),
             key(N_("Previous search result"), &["<Control><Shift>g"]),
             key(N_("Show or hide the side panel"), &["F9"]),

@@ -147,6 +147,21 @@ pub(super) fn grouped_model(roster: &Roster) -> gtk::TreeListModel {
 fn group_part(group: Group, rooms: &gtk::FilterListModel) -> gtk::FlattenListModel {
     let heading = GroupHeading::new(group);
     let slot = gio::ListStore::new::<GroupHeading>();
+    let total = glib::clone!(
+        #[weak]
+        heading,
+        #[weak]
+        rooms,
+        move || {
+            let unread = crate::models::unread_total_of(&rooms);
+            if heading.unread() != unread {
+                heading.set_unread(unread);
+            }
+        }
+    );
+    total();
+    // A catch-up sync changes rooms one at a time, and the total reads every room.
+    let total = crate::support::debounce::coalesce(0, total);
     let show = glib::clone!(
         #[strong]
         heading,
@@ -155,10 +170,7 @@ fn group_part(group: Group, rooms: &gtk::FilterListModel) -> gtk::FlattenListMod
         move |rooms: &gtk::FilterListModel| {
             let count = rooms.n_items();
             heading.set_count(count);
-            let unread = crate::models::unread_total_of(rooms);
-            if heading.unread() != unread {
-                heading.set_unread(unread);
-            }
+            total();
             match (count > 0, slot.n_items() > 0) {
                 (true, false) => slot.append(&heading),
                 (false, true) => slot.remove_all(),
@@ -601,6 +613,26 @@ mod tests {
         toggle(heading("Direct Messages").upcast_ref());
         assert_eq!(rows(&model).len(), 4);
         assert!(!toggle(room("!x:example.org", false, false).upcast_ref()));
+    }
+
+    #[test]
+    fn burst_sums_unread_once_idle() {
+        skip_without_gtk!();
+        let roster = Roster::new();
+        roster.insert_synthetic(&room("!a:example.org", false, false));
+        let model = grouped_model(&roster);
+        let rooms = crate::support::list_model::items::<gtk::TreeListRow>(&model)
+            .filter_map(|row| row.item().and_downcast::<GroupHeading>())
+            .find(|heading| heading.title() == "Rooms")
+            .expect("the heading");
+        for id in ["!b:example.org", "!c:example.org"] {
+            let busy = room(id, false, false);
+            busy.set_unread_count(2);
+            roster.insert_synthetic(&busy);
+        }
+        assert_eq!(rooms.unread(), 0);
+        crate::test_support::pump();
+        assert_eq!(rooms.unread(), 4);
     }
 
     #[test]

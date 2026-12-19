@@ -44,25 +44,9 @@ template $ChatWindow: Adw.ApplicationWindow {
 menu primary_menu {
   section {
     item {
-      label: _("A_ccount");
-      action: "app.account";
-    }
-    item {
       label: _("_Profiles…");
       action: "app.new-profile";
       hidden-when: "action-missing";
-    }
-    item {
-      label: _("_Requests");
-      action: "app.requests";
-    }
-    item {
-      label: _("Sa_ved Messages");
-      action: "app.saved";
-    }
-    item {
-      label: _("_Mark All as Read");
-      action: "app.mark-all-read";
     }
   }
   section {

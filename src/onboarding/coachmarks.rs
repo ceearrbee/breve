@@ -199,6 +199,10 @@ impl Sequence {
         card::attach(&card, &target, preferred_position(step));
         if let Some(window) = self.window.upgrade() {
             dim_while_shown(&card.popover, &window, &target);
+            // The card names the menu, so the first-run dot has done its job.
+            if step == CoachStep::MainMenu {
+                crate::window::main_menu_toured();
+            }
         }
         card.popover.popup();
         // A target that leaves the screen ends the sequence. The handler is kept so `teardown`
@@ -233,7 +237,7 @@ impl Sequence {
             back: eligibility::retreat(flags, index).is_some(),
             forward: next_label(is_last),
             action: (is_last && self.depth == Depth::Quick).then(|| card::CardAction {
-                label: gettextrs::gettext("Start the Full Tour"),
+                label: gettextrs::gettext("Start the Guided Tour"),
                 action_name: None,
             }),
         });
@@ -339,7 +343,7 @@ fn card_body(body: &str, ends_quick_start: bool) -> String {
         format!(
             "{body}\n\n{}",
             gettextrs::gettext(
-                "The full tour also covers Home, tabs, reactions, threads, search, privacy, and \
+                "The Guided Tour also covers Home, tabs, reactions, threads, search, privacy, and \
                  appearance."
             )
         )

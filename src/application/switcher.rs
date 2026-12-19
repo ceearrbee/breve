@@ -72,7 +72,7 @@ impl MatrixClientApplication {
             let id = room.room_id().to_string();
             let object = objects.get(&id);
             let subtitle = match kind {
-                Kind::Invite => gettextrs::gettext("Invitation"),
+                Kind::Invite => gettextrs::gettext("Invite"),
                 Kind::Space => gettextrs::gettext("Space"),
                 Kind::Room => roster
                     .parent_of(&id)

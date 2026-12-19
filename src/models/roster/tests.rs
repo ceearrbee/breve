@@ -154,18 +154,9 @@ fn home_ignores_space_view_search() {
 }
 
 #[test]
-fn sort_mode_maps_dropdown_positions() {
-    assert_eq!(SortMode::from_position(0), SortMode::Activity);
-    assert_eq!(SortMode::from_position(1), SortMode::Name);
-    assert_eq!(SortMode::from_position(2), SortMode::Activity);
-    assert_eq!(SortMode::from_position(99), SortMode::Activity);
-}
-
-#[test]
 fn sort_mode_round_trips_key() {
     for mode in [SortMode::Activity, SortMode::Name] {
         assert_eq!(SortMode::from_key(mode.as_key()), mode);
-        assert_eq!(SortMode::from_position(mode.position()), mode);
     }
     assert_eq!(SortMode::from_key(""), SortMode::Activity);
     assert_eq!(SortMode::from_key("unread"), SortMode::Activity);

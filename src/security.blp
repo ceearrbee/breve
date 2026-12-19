@@ -61,7 +61,7 @@ template $SecurityPage: Adw.PreferencesPage {
 
     Adw.ActionRow {
       title: _("Reset identity");
-      subtitle: _("Deletes the backup and creates new keys");
+      subtitle: _("Deletes the key backup and creates new keys");
       activatable-widget: reset_identity_button;
 
       [suffix]
@@ -78,7 +78,7 @@ template $SecurityPage: Adw.PreferencesPage {
   Adw.PreferencesGroup setup_group {
     visible: false;
     title: _("Turn on recovery");
-    description: _("A backup holds your encrypted history. Your recovery key unlocks it.");
+    description: _("A key backup holds your encrypted history. Your recovery key unlocks it.");
 
     Gtk.Button setup_button {
       halign: center;
@@ -135,46 +135,6 @@ template $SecurityPage: Adw.PreferencesPage {
     }
   }
 
-  // Revealed when setting up, replacing or changing recovery produces a new key: the key, a copy
-  // button and a one-time "save it now" warning.
-  Adw.PreferencesGroup key_group {
-    visible: false;
-
-    Gtk.Box {
-      orientation: vertical;
-      spacing: 8;
-
-      Gtk.Label {
-        label: _("Your recovery key");
-        halign: center;
-        styles ["heading"]
-      }
-
-      Gtk.Label setup_key_label {
-        selectable: true;
-        wrap: true;
-        wrap-mode: word_char;
-        justify: center;
-        halign: center;
-        styles ["monospace", "card", "recovery-key"]
-      }
-
-      Gtk.Button setup_key_copy_button {
-        label: _("Copy Recovery Key");
-        halign: center;
-        styles ["pill"]
-      }
-
-      Gtk.Label {
-        label: _("Save this key now. You can't see it again.");
-        wrap: true;
-        justify: center;
-        halign: center;
-        styles ["warning", "caption"]
-      }
-    }
-  }
-
   // Hidden when this device is already verified.
   Adw.PreferencesGroup verify_group {
     title: _("Verify this device");
@@ -207,7 +167,7 @@ template $SecurityPage: Adw.PreferencesPage {
     // Shown when the switch is on and the current run doesn't renew the device.
     Adw.ActionRow dehydrated_renew_row {
       visible: false;
-      title: _("Renew offline device");
+      title: _("Renew signed-out messages");
       subtitle: _("Requires your recovery key");
       activatable-widget: dehydrated_renew_button;
 

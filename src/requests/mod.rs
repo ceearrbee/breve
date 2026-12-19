@@ -105,16 +105,17 @@ fn add_live_page<C: Clone + 'static>(
 // A click disables the button. On success, `owner` is passed to `settled`. On failure, `failure`
 // is logged and the button is enabled again. `owner` and the button stay weak across the round
 // trip (see [`crate::support::widgets::when_ready`]).
-fn connect_response_click<W, F, Fut, E>(
+fn connect_response_click<W, F, Fut, T, E>(
     button: &gtk::Button,
     owner: &W,
     work: F,
-    settled: impl Fn(&W) + 'static,
+    settled: impl Fn(&W, T) + 'static,
     failure: &'static str,
 ) where
     W: glib::object::ObjectType,
     F: Fn() -> Fut + 'static,
-    Fut: std::future::Future<Output = Result<(), E>> + Send + 'static,
+    Fut: std::future::Future<Output = Result<T, E>> + Send + 'static,
+    T: Send + 'static,
     E: std::fmt::Display + Send + 'static,
 {
     let owner = owner.downgrade();
@@ -129,9 +130,9 @@ fn connect_response_click<W, F, Fut, E>(
         let (settled, work) = (std::rc::Rc::clone(&settled), work());
         glib::spawn_future_local(async move {
             match crate::support::runtime::spawn_tokio(work).await {
-                Ok(Ok(())) => {
+                Ok(Ok(value)) => {
                     if let Some(owner) = owner.upgrade() {
-                        settled(&owner);
+                        settled(&owner, value);
                     }
                 }
                 Err(_) => set_buttons(&held, true),
@@ -149,6 +150,12 @@ fn connect_response_click<W, F, Fut, E>(
             }
         });
     });
+}
+
+// An invite or knock someone answered first: nothing was sent.
+fn settle_answered(row: &adw::ExpanderRow) {
+    row.set_subtitle(&gettextrs::gettext("Already answered"));
+    row.set_sensitive(false);
 }
 
 // Marks a button that [`connect_response_click`] wired. No style uses it.
@@ -287,7 +294,7 @@ mod tests {
             || async { Ok::<(), String>(()) },
             {
                 let settled = settled.clone();
-                move |_: &adw::ActionRow| settled.set(true)
+                move |_: &adw::ActionRow, ()| settled.set(true)
             },
             "the test answer failed",
         );
@@ -297,6 +304,28 @@ mod tests {
         settle_or_give_up(&settled);
         assert!(settled.get(), "success reported nothing");
         assert!(!button.is_sensitive(), "settled answer re-enabled button");
+    }
+
+    #[test]
+    fn settled_gets_answer_value() {
+        skip_without_gtk!();
+        let row = adw::ActionRow::new();
+        let button = gtk::Button::new();
+        let got = std::rc::Rc::new(std::cell::Cell::new(None));
+        connect_response_click(
+            &button,
+            &row,
+            || async { Ok::<bool, String>(false) },
+            {
+                let got = got.clone();
+                move |_: &adw::ActionRow, sent: bool| got.set(Some(sent))
+            },
+            "the test answer failed",
+        );
+
+        button.emit_clicked();
+        assert!(crate::test_support::pump_until(|| got.get().is_some()));
+        assert_eq!(got.get(), Some(false), "nothing sent reads as sent");
     }
 
     #[test]
@@ -314,7 +343,7 @@ mod tests {
                 button,
                 &row,
                 std::future::pending::<Result<(), String>>,
-                |_: &adw::ActionRow| {},
+                |_: &adw::ActionRow, ()| {},
                 "the test answer failed",
             );
         }
@@ -344,7 +373,7 @@ mod tests {
             || async { Err::<(), String>("no".to_owned()) },
             {
                 let settled = settled.clone();
-                move |_: &adw::ActionRow| settled.set(true)
+                move |_: &adw::ActionRow, ()| settled.set(true)
             },
             "the test answer failed",
         );
@@ -366,7 +395,9 @@ mod tests {
             &button,
             &row,
             || async { Ok::<(), String>(()) },
-            |_: &adw::ActionRow| unreachable!("the row went away, so nothing reports an outcome"),
+            |_: &adw::ActionRow, ()| {
+                unreachable!("the row went away, so nothing reports an outcome")
+            },
             "the test answer failed",
         );
 

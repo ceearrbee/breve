@@ -1,4 +1,4 @@
-//! The sign-in form's error line, with a Show Steps button when no keyring is available.
+//! The sign-in form's error line, with a Set Up a Keyring button when no keyring is available.
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;

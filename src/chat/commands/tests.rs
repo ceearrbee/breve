@@ -75,3 +75,22 @@ fn other_picture_scopes_keep_rules() {
         None
     );
 }
+
+#[tokio::test]
+async fn group_not_made_direct() {
+    use matrix_sdk_test::JoinedRoomBuilder;
+    let server = matrix_sdk::test_utils::mocks::MatrixMockServer::new().await;
+    let client = server.client_builder().build().await;
+    let room_id = matrix_sdk::ruma::room_id!("!room:localhost");
+    let room = server
+        .sync_room(
+            &client,
+            JoinedRoomBuilder::new(room_id).set_joined_members_count(3),
+        )
+        .await;
+
+    assert_eq!(
+        dispatch_room(&room, &client, SlashAction::ConvertToDm(true)).await,
+        Err("Only a room with two members can be a direct message.".to_owned())
+    );
+}

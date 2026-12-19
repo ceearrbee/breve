@@ -82,6 +82,8 @@ pub(crate) const UPDATE_CHECK: Key<bool> = Key::new("update-check", true);
 pub(crate) const UPDATE_ANNOUNCED: Key<&'static str> = Key::new("update-announced", "");
 /// Version whose change list the user closed. Empty means a new user, who sees nothing.
 pub(crate) const WHATS_NEW_SEEN: Key<&'static str> = Key::new("whats-new-seen", "");
+/// What the main menu last showed: "menu", or "update " and a version. Empty on a first run.
+pub(crate) const MAIN_MENU_SEEN: Key<&'static str> = Key::new("main-menu-seen", "");
 /// Platform limits whose notice the user closed. Empty means the notice shows.
 pub(crate) const PLATFORM_NOTICE_SEEN: Key<&'static str> = Key::new("platform-notice-seen", "");
 /// Whether the user agreed to send GIF searches to KLIPY, from before consent was per provider.

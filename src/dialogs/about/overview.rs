@@ -158,7 +158,9 @@ fn contact() -> adw::PreferencesGroup {
     ));
     list.append(&link_out(
         &gettextrs::gettext("Report a Problem"),
-        &gettextrs::gettext("Copy diagnostics in Settings and attach them to your report"),
+        &gettextrs::gettext(
+            "Opens GitHub Issues, which needs a GitHub account. Attach the diagnostics from Settings.",
+        ),
         crate::config::ISSUES.to_owned(),
     ));
     list.append(&link_out(

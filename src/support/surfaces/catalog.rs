@@ -69,11 +69,11 @@ pub(crate) const CATALOG: &[Surface] = &[
     s("saved", MAIN, "Saved Messages", &[App("saved")]),
     s("all-threads", MAIN, "All Threads", &[App("all-threads")]),
     s("mentions", MAIN, "Mentions", &[App("mentions")]),
-    s("search", MAIN, "Search", &[App("search")]),
+    s("search", MAIN, "Search All Rooms", &[App("search")]),
     s(
         "quick-switch",
         MAIN,
-        "Quick switcher",
+        "Switch Conversation",
         &[App("quick-switch")],
     ),
     s("profiles", MAIN, "Profiles", &[App("new-profile")]),
@@ -157,7 +157,7 @@ pub(crate) const CATALOG: &[Surface] = &[
         "What is new",
         &[App("release-notes")],
     ),
-    s("tour", HELP, "Tour", &[App("onboarding-tour")]),
+    s("tour", HELP, "Feature Guide", &[App("onboarding-tour")]),
     s(
         "welcome-setup",
         HELP,

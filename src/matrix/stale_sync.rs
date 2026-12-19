@@ -165,6 +165,18 @@ mod tests {
         "EventCache(Storage(Backend(SqliteFailure(.., Some(\"FOREIGN KEY constraint failed\")))))";
 
     #[test]
+    fn sdk_stale_error_counts() {
+        use matrix_sdk::event_cache::EventCacheError;
+        let error = matrix_sdk_ui::room_list_service::Error::EventCache(
+            EventCacheError::InvalidLinkedChunkMetadata {
+                details: "a chunk without a previous".to_owned(),
+            },
+        );
+        // The format of `matrix_sdk_ui::sync_service` for a room list error.
+        assert!(is_stale_text(&format!("{ROOM_LIST}: {:#?}", Some(error))));
+    }
+
+    #[test]
     fn only_stale_room_errors_count() {
         let room_list = |text: &str| format!("{ROOM_LIST}: {text}");
         assert!(is_stale_text(&room_list(STALE)));

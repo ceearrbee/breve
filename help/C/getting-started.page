@@ -13,7 +13,8 @@
 
   <section id="sign-in">
     <title>Sign in</title>
-    <p>You can sign in to any Matrix homeserver. The homeserver field starts
+    <p>You can sign in to a Matrix homeserver that supports simplified sliding
+    sync, as current Synapse does. The homeserver field starts
     empty: enter its address, such as <code>matrix.org</code>, or enter your
     full user ID (like <code>@you:example.org</code>) in either field and Breve
     will pick up the homeserver from the part after the colon. After you sign

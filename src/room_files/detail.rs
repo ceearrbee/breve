@@ -157,7 +157,7 @@ pub(super) fn conversation_buttons() -> [(gtk::Button, Action); 2] {
         (
             button(
                 gettextrs::gettext("Start a thread"),
-                "mail-reply-all-symbolic",
+                "breve-threads-symbolic",
             ),
             Action::Thread,
         ),

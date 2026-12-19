@@ -492,6 +492,7 @@ impl ChatView {
         self.watch_server_notice(room);
         self.watch_send_errors(sdk_room);
         self.start_reage_timer();
+        self.imp().send_later_button.set_visible(false);
         self.refresh_scheduled();
         self.show_first_room_tips(room);
     }
@@ -681,6 +682,8 @@ impl ChatView {
         self.leave_compose();
         self.imp().room.replace(Some(room.clone()));
         self.imp().thread_root.replace(Some(root_event_id.clone()));
+        // Send Later sends to the main conversation only.
+        self.imp().send_later_button.set_visible(false);
         if let Some(button) = self.imp().composer.scheduled_button.borrow().as_ref() {
             button.set_visible(false);
         }

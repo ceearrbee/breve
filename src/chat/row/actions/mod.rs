@@ -225,7 +225,11 @@ impl super::ChatRow {
     pub(crate) fn fire_discard_send(&self) {
         self.fire_on_item(|id| {
             let text = self
-                .on_bound(TimelineItemObject::typed_message)
+                .on_bound(|item| {
+                    // A sent message whose edit or deletion failed keeps its text.
+                    item.typed_message()
+                        .filter(|_| item.send_status() != crate::models::SendStatus::None)
+                })
                 .flatten()
                 .and_then(crate::chat::composer_line);
             RowAction::DiscardSend(id, text)
@@ -261,7 +265,9 @@ impl super::ChatRow {
                 "Message saved. The list was full, so the oldest saved message was removed",
             )
         } else {
-            gettextrs::gettext("Message saved. Find it in Saved Messages in the main menu")
+            gettextrs::gettext(
+                "Message saved. Find it in Saved Messages in the menu under your name in the buddy list",
+            )
         };
         crate::support::widgets::toast_near(self, &words);
         self.sync_save_actions(true);

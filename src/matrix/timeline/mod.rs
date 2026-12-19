@@ -23,6 +23,8 @@ mod poll_relations;
 #[cfg(test)]
 mod profile_tests;
 mod pump;
+#[cfg(test)]
+mod queue_tests;
 mod send;
 mod video_info;
 mod watch;
@@ -79,6 +81,7 @@ pub(crate) enum TimelineStatus {
         action: command::FailedAction,
         error: String,
         reason: Option<crate::domain::error_text::Reason>,
+        unsent: Option<String>,
     },
 }
 

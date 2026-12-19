@@ -559,7 +559,7 @@ impl SpaceView {
                     crate::dialogs::join_sheet::apply_after_ask(&asked, &choices);
                 }
                 let words = if result.is_ok() {
-                    gettextrs::gettext("Join request sent.")
+                    gettextrs::gettext("Request to join sent.")
                 } else {
                     gettextrs::gettext("The request to join couldn't be sent")
                 };

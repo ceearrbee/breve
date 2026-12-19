@@ -41,6 +41,7 @@ template $ThreadListView: Adw.Bin {
       child: Adw.StatusPage {
         icon-name: "dialog-warning-symbolic";
         title: _("Couldn't Load Threads");
+        description: _("Check your connection and try again.");
 
         Gtk.Button threads_retry {
           label: _("Try Again");

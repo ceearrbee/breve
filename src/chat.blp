@@ -106,7 +106,7 @@ template $ChatView: Adw.Bin {
       child: Adw.StatusPage {
         icon-name: "dialog-warning-symbolic";
         title: _("Couldn't Load Messages");
-        description: _("Breve couldn't load this room's history. Try again.");
+        description: _("Check your connection and try again.");
 
         Gtk.Button retry_load_button {
           label: _("Try Again");
@@ -514,20 +514,10 @@ template $ChatView: Adw.Bin {
               styles ["flat"]
             }
 
-            Gtk.Button attach_document_button {
-              child: Adw.ButtonContent {
-                icon-name: "x-office-document-symbolic";
-                label: _("Document…");
-                halign: start;
-              };
-
-              styles ["flat"]
-            }
-
             Gtk.Button attach_file_button {
               child: Adw.ButtonContent {
                 icon-name: "mail-attachment-symbolic";
-                label: _("Any File…");
+                label: _("File…");
                 halign: start;
               };
 
@@ -667,7 +657,7 @@ template $ChatView: Adw.Bin {
 
               Gtk.Button format_code_button {
                 label: "</>";
-                tooltip-text: _("Code block");
+                tooltip-text: _("Code");
 
                 accessibility {
                   label: _("Code");
@@ -741,18 +731,36 @@ template $ChatView: Adw.Bin {
           styles ["flat", "action-voice"]
         }
 
-        // Insensitive while blank (`can_submit`).
-        Gtk.Button send_button {
-          icon-name: "breve-send-symbolic";
-          tooltip-text: _("Send");
+        // Send and its Send Later arrow, linked as one split button. The arrow shows only where
+        // Send Later works (`chat/scheduled.rs`).
+        Gtk.Box {
           valign: end;
-          sensitive: false;
+          styles ["linked"]
 
-          accessibility {
-            label: _("Send");
+          // Insensitive while blank (`can_submit`).
+          Gtk.Button send_button {
+            icon-name: "breve-send-symbolic";
+            tooltip-text: _("Send");
+            sensitive: false;
+
+            accessibility {
+              label: _("Send");
+            }
+
+            styles ["suggested-action", "composer-send"]
           }
 
-          styles ["suggested-action", "composer-send"]
+          Gtk.Button send_later_button {
+            icon-name: "pan-down-symbolic";
+            tooltip-text: _("Send later");
+            visible: false;
+
+            accessibility {
+              label: _("Send later");
+            }
+
+            styles ["suggested-action", "send-later"]
+          }
         }
       }
 

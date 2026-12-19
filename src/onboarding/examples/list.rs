@@ -53,13 +53,13 @@ pub(crate) fn icon_strip() -> gtk::Widget {
     let filters: [Filter; 4] = [
         (
             "view-grid-symbolic",
-            gettextrs::gettext("All"),
+            gettextrs::gettext("All conversations"),
             gettextrs::gettext("All conversations"),
             |_| true,
         ),
         (
             "system-users-symbolic",
-            gettextrs::gettext("People"),
+            gettextrs::gettext("Direct messages"),
             gettextrs::gettext("Direct messages only"),
             |room| room.name == samples::ROOMS[0].name,
         ),
@@ -244,7 +244,7 @@ pub(crate) fn home() -> gtk::Widget {
         );
     }
     column.append(&chips);
-    column.append(&heading(&gettextrs::gettext("People")));
+    column.append(&heading(&gettextrs::gettext("Direct Messages")));
     column.append(&samples::buddy_list(&samples::ROOMS[..1]));
     column.append(&heading(&gettextrs::gettext("Rooms")));
     column.append(&samples::buddy_list(&samples::ROOMS[2..3]));
@@ -254,7 +254,7 @@ pub(crate) fn home() -> gtk::Widget {
 pub(crate) fn start() -> gtk::Widget {
     open_menu(
         "list-add-symbolic",
-        &gettextrs::gettext("New conversation"),
+        &gettextrs::gettext("New or join"),
         &[
             (
                 "avatar-default-symbolic",

@@ -322,7 +322,7 @@ impl MatrixClientApplication {
                 Ok(room_id) => {
                     crate::dialogs::join_sheet::apply_after_ask(room_id.as_str(), &choices);
                     crate::support::toast::toast_in_active_window(&gettextrs::gettext(
-                        "Join request sent.",
+                        "Request to join sent.",
                     ));
                 }
                 Err(error) => {

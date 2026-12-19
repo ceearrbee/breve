@@ -1,4 +1,4 @@
-//! Saved Messages window (main menu), one row per saved message.
+//! Saved Messages window (name menu), one row per saved message.
 //! The first line shows only when the event cache has it.
 
 use adw::prelude::*;
@@ -16,7 +16,7 @@ pub(crate) fn present(parent: &impl IsA<gtk::Widget>, client: &Client) {
     let saved = super::list();
     if saved.is_empty() {
         group.add(&crate::support::widgets::note_row(&gettextrs::gettext(
-            "No saved messages. Select Save Message in a message's menu.",
+            "No saved messages. Select Add to Saved Messages in a message's menu.",
         )));
     }
     add_page(&window, &group, client, std::rc::Rc::new(saved), 0);

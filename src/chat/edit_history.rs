@@ -93,14 +93,21 @@ fn fill(window: &adw::Dialog, group: &adw::PreferencesGroup, revisions: &[EditRe
     }
 }
 
+// A diff of long, unrelated revisions falls back to a coarser one instead of holding the UI.
+fn diff_config() -> similar::TextDiffConfig {
+    let mut config = similar::TextDiff::configure();
+    config.deadline(std::time::Instant::now() + std::time::Duration::from_millis(200));
+    config
+}
+
 /// What a screen reader says: the added parts, then the removed parts.
 pub(super) fn diff_spoken(before: &str, after: &str) -> String {
-    use similar::{ChangeTag, TextDiff};
+    use similar::ChangeTag;
     let one_line = !before.contains('\n') && !after.contains('\n');
     let diff = if one_line {
-        TextDiff::from_words(before, after)
+        diff_config().diff_words(before, after)
     } else {
-        TextDiff::from_lines(before, after)
+        diff_config().diff_lines(before, after)
     };
     let parts = |tag: ChangeTag| -> Vec<String> {
         diff.iter_all_changes()
@@ -131,7 +138,7 @@ const UNCHANGED_SHOWN: usize = 3;
 /// relying on color. One line compares words, several compare lines, and a long unchanged run is
 /// a count.
 pub(super) fn diff_markup(before: &str, after: &str) -> String {
-    use similar::{ChangeTag, TextDiff};
+    use similar::ChangeTag;
     let one_line = !before.contains('\n') && !after.contains('\n');
     // Each line ends with a newline. A last line without one would otherwise show as a change.
     let ended = |text: &str| {
@@ -143,9 +150,9 @@ pub(super) fn diff_markup(before: &str, after: &str) -> String {
     };
     let (before_lines, after_lines) = (ended(before), ended(after));
     let diff = if one_line {
-        TextDiff::from_words(before, after)
+        diff_config().diff_words(before, after)
     } else {
-        TextDiff::from_lines(before_lines.as_str(), after_lines.as_str())
+        diff_config().diff_lines(before_lines.as_str(), after_lines.as_str())
     };
     let mut out = String::new();
     let mut same: Vec<String> = Vec::new();
@@ -220,6 +227,20 @@ fn subtitle_for(position: usize, revision: &EditRevision) -> String {
 #[cfg(test)]
 mod tests {
     use super::{diff_markup, diff_spoken, subtitle_for, title_for, unchanged_run};
+
+    #[test]
+    fn unrelated_long_edit_diffs_quickly() {
+        let words = |lead: &str| {
+            (0..30_000)
+                .map(|i| format!("{lead}{i}"))
+                .collect::<Vec<_>>()
+                .join(" ")
+        };
+        let (before, after) = (words("a"), words("b"));
+        let start = std::time::Instant::now();
+        diff_markup(&before, &after);
+        assert!(start.elapsed() < std::time::Duration::from_secs(5));
+    }
 
     #[test]
     fn diff_speech_names_changes() {

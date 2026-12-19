@@ -36,7 +36,7 @@ impl Standing {
     pub(crate) fn subtitle(self) -> String {
         match self {
             Self::Off => gettextrs::gettext(
-                "Your homeserver keeps a device that receives message keys while all your devices are signed out. Turning this on requires your recovery key.",
+                "Your homeserver receives message keys for you while all your devices are signed out. Needs your recovery key.",
             ),
             Self::Renewing => {
                 gettextrs::gettext("On. Renewed weekly while the app is running.")
@@ -57,7 +57,7 @@ pub(crate) fn offered(recovery_ready: bool, supported: Option<bool>) -> bool {
 /// `imported` is the number of room keys that rehydrating the earlier device gave.
 pub(crate) fn started_message(imported: usize) -> String {
     if imported == 0 {
-        return gettextrs::gettext("Done. Your homeserver now keeps a device for you.");
+        return gettextrs::gettext("Done. Your homeserver now receives message keys for you.");
     }
     crate::support::i18n::ngettext(
         "Done. Imported {n} key from the previous device.",
@@ -128,7 +128,7 @@ mod tests {
     fn message_counts_keys() {
         assert_eq!(
             started_message(0),
-            "Done. Your homeserver now keeps a device for you."
+            "Done. Your homeserver now receives message keys for you."
         );
         assert_eq!(
             started_message(1),

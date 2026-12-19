@@ -75,20 +75,27 @@ impl RoomTab {
         }
     }
 
-    pub(super) fn name_leave_item(&self, room: &RoomObject) {
+    /// Names Settings and Leave by the kind: room, space or conversation.
+    pub(super) fn name_kind_items(&self, room: &RoomObject) {
         let Some(menu) = self.imp().header_overflow.menu_model() else {
             return;
         };
-        let last = menu.n_items() - 1;
-        let Some(section) = menu
-            .item_link(last, gio::MENU_LINK_SECTION)
-            .and_downcast::<gio::Menu>()
-        else {
-            return;
+        let kind = crate::shell::leave::LeaveKind::of(room);
+        let section = |index: i32| {
+            menu.item_link(index, gio::MENU_LINK_SECTION)
+                .and_downcast::<gio::Menu>()
         };
-        section.remove_all();
-        let label = crate::shell::leave::LeaveKind::of(room).mnemonic_label();
-        section.append(Some(&label), Some("room.leave"));
+        let last = menu.n_items() - 1;
+        if let Some(settings) = section(last - 1) {
+            settings.remove_all();
+            let item = gio::MenuItem::new(Some(&kind.settings_label()), Some("room.settings"));
+            item.set_attribute_value("accel", Some(&"<Alt>Return".to_variant()));
+            settings.append_item(&item);
+        }
+        if let Some(leave) = section(last) {
+            leave.remove_all();
+            leave.append(Some(&kind.mnemonic_label()), Some("room.leave"));
+        }
     }
 }
 

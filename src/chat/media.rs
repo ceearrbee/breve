@@ -416,7 +416,6 @@ pub(crate) use crate::support::media_files::{
 #[derive(Clone, Copy)]
 pub(super) enum AttachKind {
     Media,
-    Document,
     AnyFile,
 }
 
@@ -424,7 +423,6 @@ impl AttachKind {
     pub(super) fn title(self) -> &'static str {
         match self {
             Self::Media => crate::support::i18n::N_("Attach Photo or Video"),
-            Self::Document => crate::support::i18n::N_("Attach Document"),
             Self::AnyFile => crate::support::i18n::N_("Attach File"),
         }
     }
@@ -434,22 +432,6 @@ impl AttachKind {
             Self::Media => crate::support::files::Kinds::new(
                 &gettextrs::gettext("Photos & Videos"),
                 &["image/*", "video/*"],
-            ),
-            Self::Document => crate::support::files::Kinds::new(
-                &gettextrs::gettext("Documents"),
-                &[
-                    "application/pdf",
-                    "application/msword",
-                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                    "application/vnd.oasis.opendocument.text",
-                    "application/vnd.ms-excel",
-                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    "application/vnd.ms-powerpoint",
-                    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-                    "application/rtf",
-                    "application/epub+zip",
-                    "text/*",
-                ],
             ),
             Self::AnyFile => crate::support::files::Kinds::any(),
         }

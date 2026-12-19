@@ -4,6 +4,7 @@ use matrix_sdk::ruma::api::client::room::Visibility;
 use matrix_sdk::ruma::events::room::avatar::ImageInfo;
 use matrix_sdk::ruma::events::room::history_visibility::HistoryVisibility;
 use matrix_sdk::ruma::events::room::join_rules::JoinRule;
+use matrix_sdk::ruma::events::room::member::MembershipState;
 use matrix_sdk::ruma::events::StateEventType;
 use matrix_sdk::ruma::{RoomOrAliasId, RoomVersionId};
 use matrix_sdk::RoomMemberships;
@@ -405,6 +406,27 @@ pub(crate) async fn mark_unread(room: &Room) -> Result<(), RoomSettingsError> {
     Ok(())
 }
 
+// No other joined member could change the settings. A member missing from the store counts.
+pub(crate) async fn last_admin(room: &Room) -> bool {
+    let client = room.client();
+    let (Some(own), Ok(levels)) = (client.user_id(), room.power_levels().await) else {
+        return false;
+    };
+    let admin = |user| levels.user_can_send_state(user, StateEventType::RoomPowerLevels);
+    if !admin(own) {
+        return false;
+    }
+    let creators = room.creators().unwrap_or_default();
+    let others = levels.users.keys().chain(&creators);
+    for user in others.filter(|user| *user != own && admin(user)) {
+        match room.get_member_no_sync(user).await {
+            Ok(Some(member)) if *member.membership() != MembershipState::Join => {}
+            _ => return false,
+        }
+    }
+    true
+}
+
 /// Also declines a pending invitation, which bypasses `Room::leave` (see [`super::forget`]). An
 /// invitation the homeserver no longer holds is dropped from the local store.
 pub(crate) async fn leave_room(room: &Room) -> Result<(), RoomSettingsError> {
@@ -683,7 +705,41 @@ mod sdk_tests {
     use matrix_sdk_test::event_factory::EventFactory;
     use matrix_sdk_test::{async_test, JoinedRoomBuilder};
 
-    use super::{load_room_details, NotifMode};
+    use super::{last_admin, load_room_details, NotifMode};
+
+    async fn levels_room(other: MembershipState) -> bool {
+        let room_id = room_id!("!room:localhost");
+        let other_user = matrix_sdk::ruma::user_id!("@other:localhost");
+        let server = MatrixMockServer::new().await;
+        let client = server.client_builder().build().await;
+        let own = client.user_id().expect("signed in").to_owned();
+        let f = EventFactory::new().room(room_id);
+        let levels = BTreeMap::from([(own.clone(), int!(100)), (other_user.to_owned(), int!(100))]);
+        let room = server
+            .sync_room(
+                &client,
+                JoinedRoomBuilder::new(room_id)
+                    .add_state_event(f.create(&own, RoomVersionId::V11))
+                    .add_state_event(f.power_levels().set_users(levels).sender(&own))
+                    .add_state_event(
+                        f.event(RoomMemberEventContent::new(other))
+                            .sender(other_user)
+                            .state_key(other_user),
+                    ),
+            )
+            .await;
+        last_admin(&room).await
+    }
+
+    #[async_test]
+    async fn test_sole_joined_admin_is_last() {
+        assert!(levels_room(MembershipState::Leave).await);
+    }
+
+    #[async_test]
+    async fn test_second_admin_not_last() {
+        assert!(!levels_room(MembershipState::Join).await);
+    }
 
     #[async_test]
     async fn test_load_gates_editing_by_power() {

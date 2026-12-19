@@ -46,7 +46,7 @@ impl OnboardingSetup {
                         &gettextrs::gettext("View all {count} invites in Requests"),
                         &[("{count}", &invites.len().to_string())],
                     ),
-                    &gettextrs::gettext("Review pending invites and join requests"),
+                    &gettextrs::gettext("Review pending invites and requests to join"),
                     "breve-requests-symbolic",
                     "app.requests",
                 );

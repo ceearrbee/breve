@@ -40,6 +40,14 @@ impl LeaveKind {
         }
     }
 
+    pub(crate) fn settings_label(self) -> String {
+        match self {
+            Self::Room => gettextrs::gettext("_Room Settings"),
+            Self::Space => gettextrs::gettext("_Space Settings"),
+            Self::Direct => gettextrs::gettext("_Conversation Settings"),
+        }
+    }
+
     pub(crate) fn forget_label(self) -> String {
         match self {
             Self::Room => gettextrs::gettext("Forget Room…"),
@@ -202,13 +210,32 @@ pub(crate) fn confirm_then(
         return;
     }
     let weak = parent.upcast_ref::<gtk::Widget>().downgrade();
-    crate::support::widgets::confirm(
-        parent,
-        &question,
-        &consequence,
-        &gettextrs::gettext("Leave"),
-        move || leave_now(sdk_room.clone(), Vec::new(), weak.clone(), left.clone()),
-    );
+    glib::spawn_future_local(async move {
+        let checked = sdk_room.clone();
+        let last = crate::support::runtime::spawn_tokio(async move {
+            crate::matrix::last_admin(&checked).await
+        })
+        .await
+        .unwrap_or(false);
+        let Some(parent) = weak.upgrade() else {
+            return;
+        };
+        let consequence = if last {
+            format!(
+                "{consequence} {}",
+                gettextrs::gettext("Nobody else here can change its settings or invite people.")
+            )
+        } else {
+            consequence
+        };
+        crate::support::widgets::confirm(
+            &parent,
+            &question,
+            &consequence,
+            &gettextrs::gettext("Leave"),
+            move || leave_now(sdk_room, Vec::new(), weak, left),
+        );
+    });
 }
 
 /// Leaves `rooms`, then `room`, and closes the tabs of rooms left. A failure shows near `parent`.
@@ -281,6 +308,7 @@ mod tests {
         ] {
             assert_eq!(kind.report_label(), format!("Report {noun}…"));
             assert_eq!(kind.forget_label(), format!("Forget {noun}…"));
+            assert_eq!(kind.settings_label(), format!("_{noun} Settings"));
             for must_leave in [true, false] {
                 let words = forget_words(kind, must_leave);
                 assert!(words.heading.contains(noun), "{kind:?}: {}", words.heading);

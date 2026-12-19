@@ -68,7 +68,7 @@ fn open_section(facts: MenuFacts) -> gio::Menu {
             None,
         ));
         open.append_item(&item(
-            &gettextrs::gettext("O_pen Another View"),
+            &gettextrs::gettext("Open in New _Tab"),
             "another-view",
             None,
         ));
@@ -131,12 +131,7 @@ pub(super) fn row_menu(facts: MenuFacts, handles: &Handles) -> gio::Menu {
     if copy.n_items() > 0 {
         more.append_submenu(Some(&gettextrs::gettext("_Copy")), &copy);
     }
-    let settings = if facts.kind == LeaveKind::Space {
-        gettextrs::gettext("_Space Settings")
-    } else {
-        gettextrs::gettext("_Room Settings")
-    };
-    let settings = item(&settings, "settings", None);
+    let settings = item(&facts.kind.settings_label(), "settings", None);
     settings.set_attribute_value("accel", Some(&"<Alt>Return".to_variant()));
     more.append_item(&settings);
     menu.append_section(None, &more);

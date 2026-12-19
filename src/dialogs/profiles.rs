@@ -103,7 +103,7 @@ fn subtitle(profile: &Profile, this: bool, default: bool) -> String {
         parts.push(name.to_string());
     }
     if profile.isolated() {
-        parts.push(gettextrs::gettext("Shares nothing"));
+        parts.push(gettextrs::gettext("Separate GIF keys"));
     }
     parts.join(" · ")
 }
@@ -116,9 +116,9 @@ fn new_profile_group(list: &gtk::ListBox, toasts: &adw::ToastOverlay) -> adw::Pr
         .title(gettextrs::gettext("Name"))
         .build();
     let isolated = adw::SwitchRow::builder()
-        .title(gettextrs::gettext("Share Nothing"))
+        .title(gettextrs::gettext("Separate GIF keys"))
         .subtitle(gettextrs::gettext(
-            "Keep this profile's GIF keys separate from other profiles.",
+            "Keep this profile's GIF keys apart from other profiles. You can't change this later.",
         ))
         .build();
     let create = gtk::Button::builder()

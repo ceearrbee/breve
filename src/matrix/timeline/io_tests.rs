@@ -19,7 +19,7 @@ use super::pagination::paginate_to;
 use super::send::{discard_send, is_action_item, retry_send};
 use super::watch_send_errors;
 
-async fn joined(server: &MatrixMockServer) -> Room {
+pub(super) async fn joined(server: &MatrixMockServer) -> Room {
     let client = server.client_builder().build().await;
     server.mock_room_state_encryption().plain().mount().await;
     let room = server
@@ -39,7 +39,7 @@ async fn echoes(timeline: &Timeline) -> Vec<EventTimelineItem> {
         .collect()
 }
 
-async fn wait_for(
+pub(super) async fn wait_for(
     timeline: &Timeline,
     done: impl Fn(&EventSendState) -> bool,
 ) -> Option<EventTimelineItem> {
@@ -210,7 +210,7 @@ async fn test_text_not_action_to_edit() {
     assert!(!is_action_item(&timeline, &echo.identifier()).await);
 }
 
-async fn sends(server: &MatrixMockServer) -> usize {
+pub(super) async fn sends(server: &MatrixMockServer) -> usize {
     server
         .server()
         .received_requests()
@@ -393,6 +393,7 @@ async fn test_refused_report_fails_with_reason() {
             action,
             error,
             reason,
+            ..
         }) => {
             assert_eq!(action, FailedAction::Report);
             assert!(error.contains("M_FORBIDDEN"), "{error}");
@@ -711,7 +712,7 @@ async fn send_picture(room: &Room) {
         .expect("the echo");
 }
 
-async fn went(server: &MatrixMockServer, tenths: u32) -> bool {
+pub(super) async fn went(server: &MatrixMockServer, tenths: u32) -> bool {
     for _ in 0..tenths {
         if sends(server).await > 0 {
             return true;

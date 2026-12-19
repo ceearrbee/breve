@@ -157,10 +157,10 @@ impl Ui {
 
 fn search_bar() -> (gtk::Box, gtk::SearchEntry, adw::ToggleGroup, gtk::DropDown) {
     let entry = gtk::SearchEntry::builder()
-        .placeholder_text(gettextrs::gettext("Search messages"))
+        .placeholder_text(gettextrs::gettext("Search this conversation"))
         .hexpand(true)
         .build();
-    crate::support::widgets::name_control(&entry, &gettextrs::gettext("Search messages"));
+    crate::support::widgets::name_control(&entry, &gettextrs::gettext("Search this conversation"));
     let scope = adw::ToggleGroup::new();
     scope.add(
         adw::Toggle::builder()

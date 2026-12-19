@@ -11,15 +11,15 @@
 
   <title>Your account</title>
 
-  <p>Open your account settings from <gui>Account</gui> in the main menu or by
-  clicking your name at the top of the buddy list. The first three pages in
+  <p>Click your picture at the top of the buddy list, or select <gui>Account</gui>
+  in the menu under your name to access your account settings. The first three pages in
   Settings cover Account, Devices, and Encryption.</p>
 
   <section id="profile">
     <title>Account</title>
     <p>Update your display name, picture, and time zone (<gui>Share my time
     zone</gui>). Breve tells you where it will show before you save.
-    <gui>Your profile in rooms</gui> lists rooms where you use a per-room name
+    <gui>Per-Room Profiles</gui> lists rooms where you use a per-room name
     or picture, with <gui>Use Account Profile</gui> to revert. You can also
     manage <gui>Blocked users</gui> (<gui>Block…</gui> by user ID, or
     <gui>Unblock</gui>) and find <gui>Deactivate Account…</gui> at the bottom.</p>
@@ -72,7 +72,7 @@
     Open</gui> to create it and add its own app launcher (such as <gui>Breve
     (Work)</gui>). Flatpak asks permission first.</p>
 
-    <p>Profiles share GIF API keys unless you choose <gui>Share Nothing</gui>
+    <p>Profiles share GIF API keys unless you choose <gui>Separate GIF keys</gui>
     when creating them (that choice is permanent). You can rename a profile from
     its row (open windows update on restart, and Flatpak keeps the first launcher
     name), or close and delete a profile to sign it out and remove its local
@@ -104,7 +104,7 @@
     <p>Select <gui>Sign Out…</gui> in the main menu and confirm. If your key
     backup is missing any keys from this device, Breve warns you before signing
     out and offers to <gui>Turn On Recovery</gui>, <gui>Verify This
-    Device</gui>, <gui>Wait for the Backup</gui> (if an upload is in progress),
+    Device</gui>, <gui>Wait for the Key Backup</gui> (if an upload is in progress),
     or <gui>Export Keys</gui>.</p>
   </section>
 

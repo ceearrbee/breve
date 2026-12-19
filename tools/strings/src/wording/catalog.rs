@@ -131,11 +131,14 @@ fn placeholders(text: &str) -> BTreeSet<&str> {
 }
 
 // Whether `text` still holds a source word once the set's own words are taken out; the
-// "room" inside "chat room" doesn't count.
+// "room" inside "chat room" or "chat-room" doesn't count.
 fn holds_matrix_word(text: &str, set: &Set) -> bool {
     let mut stripped = text.to_lowercase();
     for &(_, to) in set.words {
-        stripped = stripped.replace(&to.to_lowercase(), " ");
+        let to = to.to_lowercase();
+        stripped = stripped
+            .replace(&to, " ")
+            .replace(&to.replace(' ', "-"), " ");
     }
     rewrite(&stripped, set) != stripped
 }
@@ -197,5 +200,7 @@ mod tests {
         let classic = set("classic").unwrap();
         assert!(!holds_matrix_word("Join a chat room", classic));
         assert!(holds_matrix_word("Join a room", classic));
+        // The draft of "Per-Room" is "Per-Chat-Room".
+        assert!(!holds_matrix_word("Edit Per-Chat-Room Profile…", classic));
     }
 }

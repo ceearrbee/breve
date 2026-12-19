@@ -13,7 +13,11 @@ extend-exclude = [
 [default]
 # A line that ends in this comment holds a misspelling on purpose, as the
 # spell check probe of the AppImage does.
-extend-ignore-re = ["(?Rm)^.*(#|//)\\s*spellchecker:disable-line$"]
+# A mnemonic underscore splits a word in a menu label ("Messa_ges").
+extend-ignore-re = [
+    "(?Rm)^.*(#|//)\\s*spellchecker:disable-line$",
+    "\\b[A-Z][a-z]*_[a-z]+\\b",
+]
 
 [default.extend-words]
 # Matrix/GNOME domain terms that are not typos.

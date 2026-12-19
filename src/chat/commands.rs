@@ -654,6 +654,9 @@ async fn dispatch_room_basic(
             mx::set_room_name(room, name).await.map_err(refused)?;
             Ok(gettextrs::gettext("Room name updated."))
         }
+        A::ConvertToDm(true) if room.active_members_count() > 2 => Err(gettextrs::gettext(
+            "Only a room with two members can be a direct message.",
+        )),
         A::ConvertToDm(is_dm) => {
             mx::set_is_direct(room, is_dm).await.map_err(refused)?;
             Ok(if is_dm {

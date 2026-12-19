@@ -72,6 +72,30 @@ fn held_value_survives_hide() {
     assert!(weak.upgrade().is_none(), "close drops value");
 }
 
+// A hide keeps the window open, so only the close runs the callback, and only once.
+#[test]
+fn close_callback_runs_once_after_close() {
+    skip_without_gtk!();
+    let calls = std::rc::Rc::new(std::cell::Cell::new(0));
+    let window = gtk::Window::new();
+    let seen = calls.clone();
+    on_close(&window, move || seen.set(seen.get() + 1));
+    window.present();
+    crate::test_support::pump();
+    window.set_visible(false);
+    crate::test_support::pump();
+    assert_eq!(calls.get(), 0, "hide is no close");
+    window.present();
+    crate::test_support::pump();
+    window.close();
+    crate::test_support::pump();
+    window.present();
+    crate::test_support::pump();
+    window.close();
+    crate::test_support::pump();
+    assert_eq!(calls.get(), 1);
+}
+
 #[test]
 fn window_hold_released_on_close() {
     skip_without_gtk!();
@@ -437,4 +461,27 @@ fn refocus_spares_claimed_focus() {
     assert!(second.grab_focus());
     refocus(&first);
     assert!(second.is_focus());
+}
+
+#[test]
+fn consent_runs_once_only() {
+    skip_without_gtk!();
+    let runs = std::rc::Rc::new(std::cell::Cell::new(0));
+    let counted = runs.clone();
+    let owned = String::from("moved");
+    let dialog = confirm_dialog(
+        "h",
+        "",
+        "Leave",
+        adw::ResponseAppearance::Destructive,
+        move || {
+            drop(owned);
+            counted.set(counted.get() + 1);
+        },
+    );
+    dialog.emit_by_name::<()>("response", &[&"cancel"]);
+    assert_eq!(runs.get(), 0, "cancel runs nothing");
+    dialog.emit_by_name::<()>("response", &[&"confirm"]);
+    dialog.emit_by_name::<()>("response", &[&"confirm"]);
+    assert_eq!(runs.get(), 1);
 }

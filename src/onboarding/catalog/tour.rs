@@ -167,7 +167,7 @@ fn conversation_chapters() -> Vec<TourPage> {
             TourSection::Conversations,
             examples::panels,
             "panels",
-            gettextrs::gettext("Side panels"),
+            gettextrs::gettext("Side panel"),
             gettextrs::gettext(
                 "Open the side panel from the header bar to browse members, threads, and pinned \
                  messages alongside the chat.",
@@ -233,7 +233,7 @@ fn conversation_chapters() -> Vec<TourPage> {
             TourSection::Conversations,
             examples::find,
             "conversations#find",
-            gettextrs::gettext("Search and history"),
+            gettextrs::gettext("Search and History"),
             gettextrs::gettext(
                 "Search within a conversation or across all rooms, or jump to a specific date. \
                  Cached messages remain searchable offline.",
@@ -323,8 +323,8 @@ fn account_chapters() -> Vec<TourPage> {
             example: examples::help,
             title: gettextrs::gettext("Settings and help"),
             body: gettextrs::gettext(
-                "Open the main menu for your account, Settings, and Help. Use Help to read the \
-                 manual or replay tours and walkthroughs. Press Ctrl+? for keyboard shortcuts.",
+                "Open the main menu for Profiles, Settings, and Help. Use Help to read the manual \
+                 or replay tours. Press Ctrl+? for keyboard shortcuts.",
             ),
             help: "index",
             actions: vec![PageAction {

@@ -289,19 +289,27 @@ impl MembersView {
         for (button, label, takes) in [
             (
                 &imp.select_remove,
-                gettextrs::gettext("Remove"),
+                gettextrs::gettext("Remove ({count})…"),
                 MemberObject::can_kick as fn(&MemberObject) -> bool,
             ),
             (
                 &imp.select_ban,
-                gettextrs::gettext("Ban"),
+                gettextrs::gettext("Ban ({count})…"),
                 MemberObject::can_ban,
             ),
-            (&imp.select_mute, gettextrs::gettext("Mute"), can_mute),
-            (&imp.select_unmute, gettextrs::gettext("Unmute"), can_unmute),
+            (
+                &imp.select_mute,
+                gettextrs::gettext("Mute in Room ({count})…"),
+                can_mute,
+            ),
+            (
+                &imp.select_unmute,
+                gettextrs::gettext("Unmute in Room ({count})"),
+                can_unmute,
+            ),
         ] {
             let count = people.iter().filter(|member| takes(member)).count();
-            button.set_label(&format!("{label} ({count})"));
+            button.set_label(&label.replace("{count}", &count.to_string()));
             let usable = idle && count > 0;
             // An insensitive button drops the focus, and Esc needs it in this view.
             if !usable && button.is_focus() {
@@ -607,13 +615,19 @@ mod tests {
         let view = view();
         view.start_selection(None);
         let imp = view.imp();
-        assert_eq!(label(&imp.select_ban), ("Ban (0)".to_owned(), false));
+        assert_eq!(label(&imp.select_ban), ("Ban (0)…".to_owned(), false));
         press(&view, "@alice:example.org", NONE);
         press(&view, "@carol:example.org", NONE);
         assert_eq!(imp.select_count.label(), "2 selected");
-        assert_eq!(label(&imp.select_remove), ("Remove (2)".to_owned(), true));
-        assert_eq!(label(&imp.select_mute), ("Mute (1)".to_owned(), true));
-        assert_eq!(label(&imp.select_unmute), ("Unmute (1)".to_owned(), true));
+        assert_eq!(label(&imp.select_remove), ("Remove (2)…".to_owned(), true));
+        assert_eq!(
+            label(&imp.select_mute),
+            ("Mute in Room (1)…".to_owned(), true)
+        );
+        assert_eq!(
+            label(&imp.select_unmute),
+            ("Unmute in Room (1)".to_owned(), true)
+        );
     }
 
     #[test]

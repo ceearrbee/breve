@@ -298,3 +298,20 @@ mod min_width_tests {
         assert!(icons < 200);
     }
 }
+
+#[cfg(test)]
+mod tile_tests {
+    use gtk::prelude::*;
+    use gtk::subclass::prelude::*;
+
+    // The @ filter is a filter tile: it shows with the full list too, beside All and Unread.
+    #[test]
+    fn mentions_tile_beside_filters() {
+        skip_without_gtk!();
+        let view = super::RosterView::default();
+        let imp = view.imp();
+        let tile = imp.mentions_filter_button.get();
+        assert!(!tile.is_ancestor(&imp.icon_strip_actions.get()));
+        assert_eq!(tile.parent(), imp.unread_button.parent());
+    }
+}

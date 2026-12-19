@@ -40,7 +40,7 @@ template $MatrixClientWindow: Adw.ApplicationWindow {
             Gtk.MenuButton loading_menu_button {
               icon-name: "open-menu-symbolic";
               menu-model: signed_out_menu;
-              tooltip-text: _("Main menu");
+              tooltip-text: _("Main menu (F10)");
 
               accessibility {
                 label: _("Main menu");
@@ -114,7 +114,7 @@ template $MatrixClientWindow: Adw.ApplicationWindow {
             Gtk.MenuButton restore_menu_button {
               icon-name: "open-menu-symbolic";
               menu-model: signed_out_menu;
-              tooltip-text: _("Main menu");
+              tooltip-text: _("Main menu (F10)");
 
               accessibility {
                 label: _("Main menu");
@@ -150,7 +150,7 @@ template $MatrixClientWindow: Adw.ApplicationWindow {
               }
 
               Gtk.Button restore_keyring_button {
-                label: _("Show Steps");
+                label: _("Set Up a Keyring…");
                 visible: false;
                 action-name: "app.keyring-setup";
 
@@ -173,7 +173,7 @@ template $MatrixClientWindow: Adw.ApplicationWindow {
             Gtk.MenuButton login_menu_button {
               icon-name: "open-menu-symbolic";
               menu-model: signed_out_menu;
-              tooltip-text: _("Main menu");
+              tooltip-text: _("Main menu (F10)");
 
               accessibility {
                 label: _("Main menu");
@@ -215,7 +215,7 @@ template $MatrixClientWindow: Adw.ApplicationWindow {
             Gtk.MenuButton main_menu_button {
               icon-name: "open-menu-symbolic";
               menu-model: primary_menu;
-              tooltip-text: _("Main menu");
+              tooltip-text: _("Main menu (F10)");
 
               accessibility {
                 label: _("Main menu");
@@ -248,25 +248,9 @@ template $MatrixClientWindow: Adw.ApplicationWindow {
 menu primary_menu {
   section {
     item {
-      label: _("A_ccount");
-      action: "app.account";
-    }
-    item {
       label: _("_Profiles…");
       action: "app.new-profile";
       hidden-when: "action-missing";
-    }
-    item {
-      label: _("_Requests");
-      action: "app.requests";
-    }
-    item {
-      label: _("Sa_ved Messages");
-      action: "app.saved";
-    }
-    item {
-      label: _("_Mark All as Read");
-      action: "app.mark-all-read";
     }
   }
   section {

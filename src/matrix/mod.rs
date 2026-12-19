@@ -257,8 +257,8 @@ pub(crate) use room_profiles::{own_room_profiles, watch_own_member, RoomProfile}
 pub(crate) use room_settings::mark_invite_dropped;
 pub(crate) use room_settings::{
     clear_room_alias, discard_room_session, enable_room_encryption, formatted_topic,
-    invite_dropped, join_room, knock_room, leave_room, load_room_details, mark_read, mark_unread,
-    members_line, remove_room_avatar, retention_line, room_notif_mode, room_retention,
+    invite_dropped, join_room, knock_room, last_admin, leave_room, load_room_details, mark_read,
+    mark_unread, members_line, remove_room_avatar, retention_line, room_notif_mode, room_retention,
     set_directory_visibility, set_favourite, set_history_visibility, set_is_direct, set_join_rule,
     set_low_priority, set_room_alias, set_room_avatar, set_room_name, set_room_notif,
     set_room_topic, upgrade_room_version, NotifMode, RoomDetails, RoomSettingsError,

@@ -179,9 +179,9 @@ impl ChatRow {
 
 fn mute_choice(muted: bool) -> (String, UserLevel) {
     if muted {
-        (gettextrs::gettext("_Unmute"), UserLevel::Unmute)
+        (gettextrs::gettext("_Unmute in Room"), UserLevel::Unmute)
     } else {
-        (gettextrs::gettext("M_ute"), UserLevel::Mute)
+        (gettextrs::gettext("M_ute in Room"), UserLevel::Mute)
     }
 }
 
@@ -293,7 +293,7 @@ impl Card {
         top.append(&words);
         let message = gtk::Button::with_mnemonic(&gettextrs::gettext("_Message"));
         let mention = gtk::Button::with_mnemonic(&gettextrs::gettext("M_ention"));
-        let profile = gtk::Button::with_mnemonic(&gettextrs::gettext("_Full Profile"));
+        let profile = gtk::Button::with_mnemonic(&gettextrs::gettext("View _Profile"));
         let mute = gtk::Button::builder()
             .use_underline(true)
             .visible(false)

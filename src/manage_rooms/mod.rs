@@ -34,6 +34,7 @@ struct Parts {
     read_pending: std::cell::Cell<bool>,
     // A Show or Hide write is running, and the buttons stay off until it ends.
     writing: std::cell::Cell<bool>,
+    client: Client,
 }
 
 pub(crate) fn present(parent: &impl IsA<gtk::Window>, client: Client) {
@@ -47,14 +48,14 @@ pub(crate) fn present(parent: &impl IsA<gtk::Window>, client: Client) {
 
 // Handlers hold the parts weakly. The window holds them until it closes.
 fn open(parent: &impl IsA<gtk::Window>, client: Client) -> Rc<Parts> {
-    let parts = Rc::new(build(parent));
-    setup_filter(&parts, &client);
-    load(&parts, client);
+    let parts = Rc::new(build(parent, client));
+    setup_filter(&parts);
+    load(&parts);
     crate::support::widgets::hold_while_open(&parts.window, parts.clone());
     parts
 }
 
-fn build(parent: &impl IsA<gtk::Window>) -> Parts {
+fn build(parent: &impl IsA<gtk::Window>, client: Client) -> Parts {
     let list = gtk::ListBox::builder()
         .selection_mode(gtk::SelectionMode::None)
         .css_classes(["boxed-list"])
@@ -119,10 +120,11 @@ fn build(parent: &impl IsA<gtk::Window>) -> Parts {
         reads: RefCell::default(),
         read_pending: std::cell::Cell::new(false),
         writing: std::cell::Cell::new(false),
+        client,
     }
 }
 
-fn setup_filter(parts: &Rc<Parts>, client: &Client) {
+fn setup_filter(parts: &Rc<Parts>) {
     let weak = Rc::downgrade(parts);
     parts
         .list
@@ -164,11 +166,28 @@ fn setup_filter(parts: &Rc<Parts>, client: &Client) {
         });
     }
     for (button, shown) in [(&parts.show, true), (&parts.hide, false)] {
-        let (weak, client) = (Rc::downgrade(parts), client.clone());
-        button.connect_clicked(move |_| {
-            if let Some(parts) = weak.upgrade() {
-                set_directory(&parts, &client, shown);
+        let weak = Rc::downgrade(parts);
+        button.connect_clicked(move |button| {
+            let Some(parts) = weak.upgrade() else {
+                return;
+            };
+            if !shown {
+                set_directory(&parts, false);
+                return;
             }
+            let words = crate::domain::widen::directory_words(parts.chosen.borrow().len());
+            let weak = Rc::downgrade(&parts);
+            crate::support::widgets::confirm(
+                button,
+                &words.heading,
+                &words.body,
+                &words.verb,
+                move || {
+                    if let Some(parts) = weak.upgrade() {
+                        set_directory(&parts, true);
+                    }
+                },
+            );
         });
     }
     show_count(parts);
@@ -192,12 +211,11 @@ fn row_shown(parts: &Parts, row: &gtk::ListBoxRow) -> bool {
         )
 }
 
-fn load(parts: &Rc<Parts>, client: Client) {
+fn load(parts: &Rc<Parts>) {
     let loading = crate::support::widgets::loading_row();
     parts.list.append(&loading);
-    let weak = Rc::downgrade(parts);
+    let (weak, lookup) = (Rc::downgrade(parts), parts.client.clone());
     glib::spawn_future_local(async move {
-        let lookup = client.clone();
         let rooms = crate::support::runtime::spawn_tokio(async move {
             crate::matrix::managed_rooms(&lookup).await
         })
@@ -218,14 +236,14 @@ fn load(parts: &Rc<Parts>, client: Client) {
             return;
         }
         for room in &rooms {
-            parts.list.append(&room_row(&parts, &client, room));
+            parts.list.append(&room_row(&parts, room));
         }
-        start_reader(&parts, client);
+        start_reader(&parts);
         schedule_read(&Rc::downgrade(&parts));
     });
 }
 
-fn room_row(parts: &Rc<Parts>, client: &Client, room: &ManagedRoom) -> adw::ActionRow {
+fn room_row(parts: &Rc<Parts>, room: &ManagedRoom) -> adw::ActionRow {
     let row = adw::ActionRow::builder()
         .title(&room.name)
         .use_markup(false)
@@ -265,7 +283,7 @@ fn room_row(parts: &Rc<Parts>, client: &Client, room: &ManagedRoom) -> adw::Acti
         parts.tags.borrow_mut().push((room.room_id.clone(), tag));
     }
     row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
-    let (client, id) = (client.clone(), room.room_id.clone());
+    let (client, id) = (parts.client.clone(), room.room_id.clone());
     let window = parts.window.downgrade();
     row.connect_activated(move |_| {
         let (Some(window), Ok(id)) = (window.upgrade(), matrix_sdk::ruma::RoomId::parse(&id))
@@ -307,8 +325,9 @@ fn directory_words(state: Option<bool>) -> String {
     }
 }
 
-fn start_reader(parts: &Rc<Parts>, client: Client) {
+fn start_reader(parts: &Rc<Parts>) {
     use futures_util::StreamExt;
+    let client = parts.client.clone();
     let (ask, asked) = tokio::sync::mpsc::unbounded_channel::<String>();
     let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel::<(String, Option<bool>)>();
     crate::support::runtime::spawn_detached(async move {
@@ -412,12 +431,12 @@ fn show_count(parts: &Parts) {
     parts.hide.set_sensitive(ready);
 }
 
-fn set_directory(parts: &Rc<Parts>, client: &Client, shown: bool) {
+fn set_directory(parts: &Rc<Parts>, shown: bool) {
     let ids: Vec<String> = parts.chosen.borrow().iter().cloned().collect();
     parts.writing.set(true);
     parts.show.set_sensitive(false);
     parts.hide.set_sensitive(false);
-    let (weak, lookup, changed) = (Rc::downgrade(parts), client.clone(), ids.clone());
+    let (weak, lookup, changed) = (Rc::downgrade(parts), parts.client.clone(), ids.clone());
     let asked = ids.len();
     glib::spawn_future_local(async move {
         let failed = crate::support::runtime::spawn_tokio(async move {
@@ -459,7 +478,7 @@ mod tests {
         use adw::prelude::*;
         skip_without_gtk!();
         let parent = gtk::Window::new();
-        let parts = super::build(&parent);
+        let parts = super::build(&parent, crate::test_support::offline_client());
         assert!(crate::support::widgets::toast_overlay_near(&parts.list).is_some());
         parts
             .chosen
@@ -510,12 +529,11 @@ mod tests {
         use adw::prelude::*;
         skip_without_gtk!();
         let parent = gtk::Window::new();
-        let client = crate::test_support::offline_client();
-        let parts = super::open(&parent, client.clone());
+        let parts = super::open(&parent, crate::test_support::offline_client());
         parts.direct.set_active(true);
         let mut direct = room(None, JoinKind::Invite);
         direct.is_direct = true;
-        let row = super::room_row(&parts, &client, &direct);
+        let row = super::room_row(&parts, &direct);
         parts.list.append(&row);
         let check = parts.direct_checks.borrow()[0].clone();
         check.set_active(true);

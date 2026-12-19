@@ -78,7 +78,7 @@
     <p>Toggle <gui>Mute</gui> on their profile's <gui>Moderation</gui> page,
     right-click them in the member list or their name in the conversation, click
     their name and choose <gui>Mute</gui>, choose <gui>Moderate</gui> then
-    <gui>Mute Sender</gui> on a message, or type <cmd>/mute</cmd>. Use
+    <gui>Mute in Room</gui> on a message, or type <cmd>/mute</cmd>. Use
     <gui>Unmute</gui> or <cmd>/unmute</cmd> to restore their ability to speak.</p>
   </section>
 
@@ -133,7 +133,7 @@
   <section id="report">
     <title>Reporting abuse</title>
     <p>Choose <gui>Report…</gui> from a person's profile, a room, or a message's
-    <gui>Moderate</gui> submenu to report content to your homeserver's
+    menu (inside <gui>Moderate</gui> if you can moderate the room) to report content to your homeserver's
     administrators.</p>
   </section>
 

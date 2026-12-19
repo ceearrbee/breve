@@ -36,7 +36,7 @@ impl Preferences {
 
 fn keyring_row() -> (adw::ActionRow, gtk::Button) {
     let button = gtk::Button::builder()
-        .label(gettextrs::gettext("Show Steps"))
+        .label(gettextrs::gettext("Set Up a Keyring…"))
         .valign(gtk::Align::Center)
         .action_name("app.keyring-setup")
         .visible(false)

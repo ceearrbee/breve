@@ -180,7 +180,9 @@ without an unstable flag. Then it moves to the stable form.
 | Sync | MSC4186 simplified sliding sync, through the SDK's `SyncService` | Breve and Element X only use this sync, so the homeserver must support it. |
 | A device that keeps keys while you're away | MSC3814 dehydrated devices | Messages that arrive while none of your devices is running can be decrypted later. |
 | Following threads | MSC4306 behind `org.matrix.msc4306` | Breve asks the homeserver first and only shows Follow if it advertises the flag. |
-| Read only | MSC4095, MSC2346, MSC4284, the `io.element.*` names | Breve reads what other clients send but sends none of it. |
+| Recent emoji | `io.element.recent_emoji` account data | Element keeps the list in this form, so it follows you between the two. |
+| Link previews per room | `org.matrix.room.preview_urls` account data | Element writes this form, and the setting follows you between the two. |
+| Read only | MSC4095, MSC2346, MSC4284, the other `io.element.*` names | Breve reads what other clients send but sends none of it. |
 
 Other features that need an unstable protocol are not on `main`. They
 return when the protocol is in a Matrix release and in a released SDK.

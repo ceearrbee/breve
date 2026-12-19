@@ -64,6 +64,8 @@
       <item><p>Video thumbnails: fetched from your homeserver by default, or from
       the video site (exposing your IP address) if <gui>Fetch video thumbnails
       from the video site</gui> is on.</p></item>
+      <item><p>Video links: <gui>Play</gui> on a link to a video file downloads
+      it from that site (exposing your IP address), up to 100 MB.</p></item>
       <item><p>Clipboard room links: when Join a Room opens, Breve checks if the
       clipboard holds a Matrix room address and looks up only that room. All
       other clipboard text stays local.</p></item>

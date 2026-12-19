@@ -25,6 +25,16 @@ fn hiding(label: &str, action: &str) -> gio::MenuItem {
 
 pub(super) const REACTION_ROW: &str = "reactions";
 
+// A right-click on selected text or a link keeps the label's menu (Copy, Copy Link Address).
+// `GtkLabel` shows the "pointer" cursor only over a link. `current_uri` follows the caret instead.
+pub(super) fn text_menu_wins(label: &gtk::Label) -> bool {
+    label.selection_bounds().is_some()
+        || label
+            .cursor()
+            .and_then(|cursor| cursor.name())
+            .is_some_and(|name| name == "pointer")
+}
+
 fn quick_section(offers: Offers) -> gio::Menu {
     let quick = gio::Menu::new();
     for (shown, label, action, accel) in [
@@ -62,15 +72,26 @@ fn bot_submenu() -> gio::Menu {
     bot
 }
 
-// Only one of Mute Sender and Unmute Sender shows, depending on whether the sender is muted.
+/// The moderation the user can do on this row: mute or unmute its sender, and the bot actions.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Moderation {
+    pub(super) mute: bool,
+    pub(super) bot: bool,
+}
+
+fn report_item() -> gio::MenuItem {
+    keyed(&gettextrs::gettext("Rep_ort…"), "report", None)
+}
+
+// Only one of Mute in Room and Unmute in Room shows, depending on whether the sender is muted.
 fn moderation_submenu(bot: bool) -> gio::Menu {
     let moderate = gio::Menu::new();
-    moderate.append_item(&hiding(&gettextrs::gettext("_Mute Sender"), "mute-sender"));
+    moderate.append_item(&hiding(&gettextrs::gettext("_Mute in Room"), "mute-sender"));
     moderate.append_item(&hiding(
-        &gettextrs::gettext("_Unmute Sender"),
+        &gettextrs::gettext("_Unmute in Room"),
         "unmute-sender",
     ));
-    moderate.append_item(&keyed(&gettextrs::gettext("_Report…"), "report", None));
+    moderate.append_item(&report_item());
     if bot {
         moderate.append_submenu(Some(&gettextrs::gettext("Moderation _Bot")), &bot_submenu());
     }
@@ -78,8 +99,14 @@ fn moderation_submenu(bot: bool) -> gio::Menu {
 }
 
 /// `blueprint` is `row_menu`: a top section plus a last section holding More, which Moderate joins.
-/// `bot` adds the Moderation Bot submenu; `quick` adds reactions, hover actions and Delete.
-pub(super) fn model(blueprint: &gio::Menu, offers: Offers, bot: bool, quick: bool) -> gio::Menu {
+/// Without moderation, Report… stands in for Moderate. `quick` adds reactions, hover actions and
+/// Delete.
+pub(super) fn model(
+    blueprint: &gio::Menu,
+    offers: Offers,
+    moderation: Moderation,
+    quick: bool,
+) -> gio::Menu {
     let menu = gio::Menu::new();
     if quick && offers.react {
         let reactions = gio::Menu::new();
@@ -105,10 +132,14 @@ pub(super) fn model(blueprint: &gio::Menu, offers: Offers, bot: bool, quick: boo
         for at in 0..section.n_items() {
             tail.append_item(&gio::MenuItem::from_model(&section, at));
         }
-        tail.append_submenu(
-            Some(&gettextrs::gettext("M_oderate")),
-            &moderation_submenu(bot),
-        );
+        if moderation.mute || moderation.bot {
+            tail.append_submenu(
+                Some(&gettextrs::gettext("M_oderate")),
+                &moderation_submenu(moderation.bot),
+            );
+        } else {
+            tail.append_item(&report_item());
+        }
         menu.append_section(None, &tail);
     }
     if quick && offers.delete {
@@ -166,11 +197,17 @@ pub(super) fn earlier_model(blueprint: &gio::Menu) -> gio::Menu {
 }
 
 impl ChatRow {
-    fn bot_offered(&self) -> bool {
-        self.imp()
-            .row_actions
-            .get()
-            .is_some_and(|group| BOT_ACTIONS.iter().any(|name| group.is_action_enabled(name)))
+    fn moderation(&self) -> Moderation {
+        let on = |names: &[&str]| {
+            self.imp()
+                .row_actions
+                .get()
+                .is_some_and(|group| names.iter().any(|name| group.is_action_enabled(name)))
+        };
+        Moderation {
+            mute: on(&["mute-sender", "unmute-sender"]),
+            bot: on(&BOT_ACTIONS),
+        }
     }
 
     /// Bot settings and power can change while the row is shown, so each open reads them.
@@ -183,14 +220,15 @@ impl ChatRow {
         if self.is_earlier() {
             return earlier_model(&imp.row_menu);
         }
-        model(&imp.row_menu, imp.offers.get(), self.bot_offered(), quick)
+        model(&imp.row_menu, imp.offers.get(), self.moderation(), quick)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{earlier_model, model, Offers};
+    use super::{earlier_model, model, Moderation, Offers};
     use crate::support::menu_case::rules;
+    use adw::subclass::prelude::*;
     use gtk::gio;
     use gtk::prelude::*;
 
@@ -222,7 +260,7 @@ mod tests {
                 ("_Quote", "row.quote"),
                 ("Copy _Link to Message", "row.copy-link"),
                 ("Mar_k Unread from Here", "row.mark-unread"),
-                ("Save Messa_ge", "row.save"),
+                ("Add to Saved Messa_ges", "row.save"),
                 ("_Remove from Saved Messages", "row.unsave"),
             ]),
         );
@@ -237,7 +275,7 @@ mod tests {
         more.append_section(
             None,
             &section(&[
-                ("_Who Reacted…", "row.who-reacted"),
+                ("_Who Reacted", "row.who-reacted"),
                 ("Ed_it History", "row.edit-history"),
                 ("_Details", "row.details"),
                 ("_View Source", "row.info"),
@@ -259,9 +297,93 @@ mod tests {
         menu: true,
     };
 
+    const MUTE: Moderation = Moderation {
+        mute: true,
+        bot: false,
+    };
+    const BOTH: Moderation = Moderation {
+        mute: true,
+        bot: true,
+    };
+
+    #[test]
+    fn row_menu_beats_text_menu() {
+        skip_without_gtk!();
+        let row = crate::chat::row::ChatRow::default();
+        let secondary = |widget: &gtk::Widget| {
+            widget
+                .observe_controllers()
+                .into_iter()
+                .filter_map(Result::ok)
+                .filter_map(|c| c.downcast::<gtk::GestureClick>().ok())
+                .find(|g| g.button() == gtk::gdk::BUTTON_SECONDARY)
+                .map(|g| g.propagation_phase())
+        };
+        let body = row.imp().body_label.get();
+        assert_eq!(
+            secondary(body.upcast_ref()),
+            Some(gtk::PropagationPhase::Capture)
+        );
+        // The row's own gesture bubbles, so the name, avatar and reactions keep their menus.
+        assert_eq!(
+            secondary(row.upcast_ref()),
+            Some(gtk::PropagationPhase::Bubble)
+        );
+    }
+
+    #[test]
+    fn selected_text_keeps_copy_menu() {
+        skip_without_gtk!();
+        let label = gtk::Label::builder()
+            .label("hello world")
+            .selectable(true)
+            .build();
+        assert!(!super::text_menu_wins(&label));
+        label.select_region(0, 5);
+        assert!(super::text_menu_wins(&label));
+    }
+
+    #[test]
+    fn link_under_pointer_keeps_link_menu() {
+        skip_without_gtk!();
+        let label = gtk::Label::builder()
+            .label("<a href=\"https://example.org\">site</a> after")
+            .use_markup(true)
+            .selectable(true)
+            .build();
+        label.select_region(1, 1);
+        assert!(
+            !super::text_menu_wins(&label),
+            "caret on the link, pointer away"
+        );
+        label.set_cursor_from_name(Some("pointer"));
+        assert!(super::text_menu_wins(&label));
+    }
+
+    #[test]
+    fn report_alone_leaves_moderate() {
+        let none = Moderation {
+            mute: false,
+            bot: false,
+        };
+        let read = rules::sections(&model(&blueprint(), ALL, none, true));
+        assert!(
+            rules::faults(&read).is_empty(),
+            "{:?}",
+            rules::faults(&read)
+        );
+        assert_eq!(rules::plain_labels(&read)[3], ["More", "Report…"]);
+        let bot_only = Moderation {
+            mute: false,
+            bot: true,
+        };
+        let read = rules::sections(&model(&blueprint(), ALL, bot_only, false));
+        assert_eq!(rules::plain_labels(&read)[1], ["More", "Moderate"]);
+    }
+
     #[test]
     fn message_menu_follows_menu_rules() {
-        let read = rules::sections(&model(&blueprint(), ALL, true, true));
+        let read = rules::sections(&model(&blueprint(), ALL, BOTH, true));
         assert!(
             rules::faults(&read).is_empty(),
             "{:?}",
@@ -279,8 +401,8 @@ mod tests {
         assert_eq!(
             rules::plain_labels(moderate),
             [vec![
-                "Mute Sender",
-                "Unmute Sender",
+                "Mute in Room",
+                "Unmute in Room",
                 "Report…",
                 "Moderation Bot"
             ]]
@@ -294,7 +416,7 @@ mod tests {
 
     #[test]
     fn reaction_row_has_six_reactions() {
-        let menu = model(&blueprint(), ALL, false, true);
+        let menu = model(&blueprint(), ALL, MUTE, true);
         let first = menu
             .item_link(0, gio::MENU_LINK_SECTION)
             .expect("a section");
@@ -307,7 +429,7 @@ mod tests {
 
     #[test]
     fn menu_button_omits_hover_actions() {
-        let read = rules::sections(&model(&blueprint(), ALL, false, false));
+        let read = rules::sections(&model(&blueprint(), ALL, MUTE, false));
         let labels = rules::plain_labels(&read);
         assert_eq!(labels[0], ["Copy Text", "Forward…", "Pin", "Unpin"]);
         assert_eq!(labels[1], ["More", "Moderate"]);
@@ -320,7 +442,7 @@ mod tests {
             menu: true,
             ..Offers::default()
         };
-        let read = rules::sections(&model(&blueprint(), only, false, true));
+        let read = rules::sections(&model(&blueprint(), only, MUTE, true));
         assert!(read.iter().all(|section| !section.is_empty()));
         assert_eq!(rules::plain_labels(&read)[0][0], "Copy Text");
         assert!(!read

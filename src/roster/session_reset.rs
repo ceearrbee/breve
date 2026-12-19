@@ -135,7 +135,6 @@ mod tests {
         assert!(!imp.list_loaded.get());
         assert_eq!(imp.counts.knocks_counted.get(), None);
         assert!(!imp.counts.knocks_changed.get());
-        assert_eq!(imp.counts.requests_waiting.get(), 0);
         assert!(!imp.requests_count.is_visible());
         assert!(!imp.mentions_button.has_css_class("has-mentions"));
         assert!(imp.client.borrow().is_none());

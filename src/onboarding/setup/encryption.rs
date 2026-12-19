@@ -81,7 +81,7 @@ impl OnboardingSetup {
                 list.append(&action_row(
                     &gettextrs::gettext("Turn On Recovery"),
                     &gettextrs::gettext(
-                        "Back up your encryption keys on your homeserver with a recovery key.",
+                        "A key backup holds your encrypted history. Your recovery key unlocks it.",
                     ),
                     "app.security",
                 ));

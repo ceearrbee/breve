@@ -247,6 +247,10 @@ impl ChatRow {
             gesture.set_state(gtk::EventSequenceState::Claimed);
         }));
         obj.add_controller(gesture);
+        let imp = obj.imp();
+        for label in [&imp.body_label, &imp.quote_label, &imp.reply_quote_label] {
+            label.add_controller(text_right_click(obj, &label.get()));
+        }
         // Touchscreens have no hover or right button, so a long press shows the bar.
         crate::support::platform::on_long_press(
             obj,
@@ -444,6 +448,28 @@ const ROW_ACTIONS: &[Handler] = &[
     ("enlarge-media", Row::enlarge_media),
     ("add-sticker", Row::add_image_to_stickers),
 ];
+
+// Runs before the selectable label's own menu, which keeps selected text and links.
+fn text_right_click(obj: &super::ChatRow, label: &gtk::Label) -> gtk::GestureClick {
+    let gesture = gtk::GestureClick::new();
+    gesture.set_button(gtk::gdk::BUTTON_SECONDARY);
+    gesture.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let weak_label = label.downgrade();
+    gesture.connect_pressed(weak!(obj, move |gesture, _, x, y| {
+        let Some(label) = weak_label.upgrade() else {
+            return;
+        };
+        if !obj.offers().menu || super::menu::text_menu_wins(&label) {
+            return;
+        }
+        // Pointer coordinates fit in f32.
+        #[expect(clippy::cast_possible_truncation)]
+        let at = label.compute_point(&obj, &gtk::graphene::Point::new(x as f32, y as f32));
+        obj.show_context_menu(at.map(|p| (f64::from(p.x()), f64::from(p.y()))));
+        gesture.set_state(gtk::EventSequenceState::Claimed);
+    }));
+    gesture
+}
 
 fn row_actions(obj: &Row) -> gio::SimpleActionGroup {
     let actions = gio::SimpleActionGroup::new();

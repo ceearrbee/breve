@@ -119,8 +119,13 @@ fn is_joiner(c: char) -> bool {
     c.is_alphanumeric() || matches!(c, '_' | '+' | '/')
 }
 
+// A `_` that opens a word is a mnemonic, as in `_Room Settings`, and doesn't join.
 fn starts_word(text: &str, at: usize) -> bool {
-    !text[..at].chars().next_back().is_some_and(is_joiner)
+    let mut before = text[..at].chars().rev();
+    match before.next() {
+        Some('_') => !before.next().is_some_and(is_joiner),
+        last => !last.is_some_and(is_joiner),
+    }
 }
 
 // The mapped word at the start of `rest`, longest first, with a word end after it.
@@ -223,6 +228,13 @@ mod tests {
         assert_eq!(discord("room_id Ctrl+Space"), "room_id Ctrl+Space");
         assert_eq!(discord("mxc://server/media"), "mxc://server/media");
         assert_eq!(discord("Homeserver"), "Provider");
+    }
+
+    #[test]
+    fn mnemonic_word_rewritten() {
+        assert_eq!(discord("_Room Settings"), "_Channel Settings");
+        assert_eq!(discord("Leave _Space"), "Leave _Server");
+        assert_eq!(discord("user_room"), "user_room");
     }
 
     #[test]

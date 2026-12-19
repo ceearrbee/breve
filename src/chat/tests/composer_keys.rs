@@ -112,3 +112,46 @@ fn alt_enter_accepts_open_completion() {
     assert!(!accepts_completion(M::ALT_MASK | M::SHIFT_MASK));
     assert!(!accepts_completion(M::ALT_MASK | M::CONTROL_MASK));
 }
+
+#[test]
+fn format_tooltip_keys_apply() {
+    use crate::chat::helpers::{formatting_shortcut, Formatting, FORMAT_KEYS};
+    skip_without_gtk!();
+    let expected = [
+        Formatting::Wrap("**", "**"),
+        Formatting::Wrap("*", "*"),
+        Formatting::Wrap("~~", "~~"),
+        Formatting::Code,
+        Formatting::Wrap("<u>", "</u>"),
+        Formatting::Quote,
+    ];
+    assert_eq!(FORMAT_KEYS.len(), expected.len());
+    for (accel, format) in FORMAT_KEYS.into_iter().zip(expected) {
+        let (keyval, mods) = gtk::accelerator_parse(accel).expect("an accelerator");
+        assert_eq!(formatting_shortcut(keyval, mods), Some(format), "{accel}");
+    }
+}
+
+#[test]
+fn format_tooltips_name_keys() {
+    use adw::subclass::prelude::*;
+    use gtk::prelude::*;
+    skip_without_gtk!();
+    let view = crate::chat::ChatView::default();
+    let imp = view.imp();
+    let tip = |button: &gtk::Button| button.tooltip_text().map(String::from);
+    for (button, expected) in [
+        (&imp.format_bold_button, "Bold (Ctrl+B)"),
+        (&imp.format_italic_button, "Italic (Ctrl+I)"),
+        (
+            &imp.format_strikethrough_button,
+            "Strikethrough (Shift+Ctrl+X)",
+        ),
+        (&imp.format_code_button, "Code (Ctrl+E)"),
+        (&imp.format_underline_button, "Underline (Ctrl+U)"),
+        (&imp.format_quote_button, "Quote (Shift+Ctrl+.)"),
+        (&imp.format_spoiler_button, "Spoiler"),
+    ] {
+        assert_eq!(tip(button).as_deref(), Some(expected));
+    }
+}

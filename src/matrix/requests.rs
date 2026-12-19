@@ -188,11 +188,23 @@ pub(crate) async fn accept_knock(room: &Room, user_id: &UserId) -> Result<(), Me
     Ok(())
 }
 
-/// Refuses a knock or takes back an unanswered invite. The spec uses a kick for both, which lets
-/// the user ask again.
-pub(crate) async fn withdraw(room: &Room, user_id: &UserId) -> Result<(), MembersError> {
+/// Refuses a knock or takes back an invite with a kick, as the spec does, so the user can ask
+/// again. `Ok(false)`: it was already answered and nothing was sent.
+pub(crate) async fn withdraw(room: &Room, user_id: &UserId) -> Result<bool, MembersError> {
+    let answered = room
+        .get_member_no_sync(user_id)
+        .await?
+        .is_some_and(|member| {
+            !matches!(
+                member.membership(),
+                MembershipState::Invite | MembershipState::Knock
+            )
+        });
+    if answered {
+        return Ok(false);
+    }
     room.kick_user(user_id, None).await?;
-    Ok(())
+    Ok(true)
 }
 
 // Accepting a knock is an invitation, so this gates the accept button.
@@ -424,5 +436,52 @@ mod sdk_tests {
         // The row still shows so the user knows someone is waiting, but without buttons.
         assert!(!knocks[0].can_decline, "a member can't kick");
         assert_eq!(knocks[0].display_name, "@stranger:localhost");
+    }
+
+    #[async_test]
+    async fn test_joined_invitee_not_kicked() {
+        let room_id = room_id!("!room:localhost");
+        let friend = user_id!("@bob:localhost");
+        let server = MatrixMockServer::new().await;
+        let client = server.client_builder().build().await;
+        let f = EventFactory::new().room(room_id);
+        server
+            .sync_room(
+                &client,
+                JoinedRoomBuilder::new(room_id).add_state_event(
+                    f.event(RoomMemberEventContent::new(MembershipState::Join))
+                        .sender(friend)
+                        .state_key(friend),
+                ),
+            )
+            .await;
+        let room = client.get_room(room_id).expect("the room");
+        server.mock_kick_user().ok().expect(0).mount().await;
+
+        // Nothing is left to take back: no kick, and `false` tells the row nothing was sent.
+        assert!(matches!(super::withdraw(&room, friend).await, Ok(false)));
+    }
+
+    #[async_test]
+    async fn test_pending_invite_kicked() {
+        let room_id = room_id!("!room:localhost");
+        let friend = user_id!("@bob:localhost");
+        let server = MatrixMockServer::new().await;
+        let client = server.client_builder().build().await;
+        let f = EventFactory::new().room(room_id);
+        server
+            .sync_room(
+                &client,
+                JoinedRoomBuilder::new(room_id).add_state_event(
+                    f.event(RoomMemberEventContent::new(MembershipState::Invite))
+                        .sender(friend)
+                        .state_key(friend),
+                ),
+            )
+            .await;
+        let room = client.get_room(room_id).expect("the room");
+        server.mock_kick_user().ok().expect(1).mount().await;
+
+        assert!(matches!(super::withdraw(&room, friend).await, Ok(true)));
     }
 }

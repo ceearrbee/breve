@@ -92,6 +92,16 @@ pub(crate) fn on_destroy(owner: &impl IsA<gtk::Widget>, cleanup: impl FnOnce() +
     });
 }
 
+// Runs `then` once when `window` next closes. A hide doesn't count: it keeps the window realized.
+pub(crate) fn on_close(window: &impl IsA<gtk::Widget>, then: impl FnOnce() + 'static) {
+    let then = std::cell::RefCell::new(Some(then));
+    window.connect_unrealize(move |_| {
+        if let Some(then) = then.borrow_mut().take() {
+            then();
+        }
+    });
+}
+
 /// Keeps `value` alive while `window` is open and drops it on close. For state that the
 /// window's closures reach only through a `Weak`. `unrealize` fires on `close()`, but `destroy`
 /// waits for the last reference, which `value` can hold.
@@ -272,14 +282,14 @@ pub(crate) fn alert(
 }
 
 /// A dialog that asks before `verb`, with Cancel as the default and the close
-/// response (which Escape and Ctrl+W give). `on_yes` runs on consent and on nothing
-/// else. The caller presents it and can add an extra child first.
+/// response (which Escape and Ctrl+W give). `on_yes` runs at most once, on consent
+/// and on nothing else. The caller presents it and can add an extra child first.
 pub(crate) fn confirm_dialog(
     heading: &str,
     body: &str,
     verb: &str,
     appearance: adw::ResponseAppearance,
-    on_yes: impl Fn() + 'static,
+    on_yes: impl FnOnce() + 'static,
 ) -> adw::AlertDialog {
     let cancel = gettextrs::gettext("Cancel");
     let body = (!body.is_empty()).then_some(body);
@@ -290,9 +300,12 @@ pub(crate) fn confirm_dialog(
     );
     dialog.set_response_appearance("confirm", appearance);
     dialog.set_default_response(Some("cancel"));
+    let on_yes = std::cell::Cell::new(Some(on_yes));
     dialog.connect_response(None, move |_, response| {
         if response == "confirm" {
-            on_yes();
+            if let Some(on_yes) = on_yes.take() {
+                on_yes();
+            }
         }
     });
     dialog
@@ -304,7 +317,7 @@ pub(crate) fn confirm(
     heading: &str,
     body: &str,
     verb: &str,
-    on_yes: impl Fn() + 'static,
+    on_yes: impl FnOnce() + 'static,
 ) {
     confirm_dialog(
         heading,
@@ -323,7 +336,7 @@ pub(crate) fn ask(
     heading: &str,
     body: &str,
     verb: &str,
-    on_yes: impl Fn() + 'static,
+    on_yes: impl FnOnce() + 'static,
 ) {
     let dialog = confirm_dialog(
         heading,

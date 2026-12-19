@@ -1,4 +1,4 @@
-//! Context menu of a file: Open in Log, Open in Another App, Save As… and Copy Link to Message.
+//! Context menu of a file: Show in Conversation, Open in Another App, Save As… and Copy Link to Message.
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
@@ -11,7 +11,7 @@ const GROUP: &str = "file";
 
 const ACTIONS: [&str; 4] = ["open-in-log", "open-elsewhere", "save", "copy-link"];
 
-// Open in Log and Copy Link to Message need the event. A file still uploading has none.
+// Show in Conversation and Copy Link to Message need the event. A file still uploading has none.
 fn enables(name: &str, has_event: bool) -> bool {
     match name {
         "open-in-log" | "copy-link" => has_event,
@@ -24,7 +24,7 @@ fn model() -> gio::Menu {
     let menu = gio::Menu::new();
     let log = gio::Menu::new();
     log.append(
-        Some(&gettextrs::gettext("_Open in Log")),
+        Some(&gettextrs::gettext("S_how in Conversation")),
         Some("file.open-in-log"),
     );
     menu.append_section(None, &log);

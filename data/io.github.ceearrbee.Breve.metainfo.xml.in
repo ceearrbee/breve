@@ -105,11 +105,19 @@
 
   <!-- The release notes are not for translation: they are a log. -->
   <releases translate="no">
+    <release version="0.2.3" date="2026-12-18">
+      <description translate="no">
+        <p>Moved account items to profile menu outside of the main menu</p>
+        <ul>
+          <li>Moved account items to profile menu outside of the main menu.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.2" date="2026-12-17">
       <description translate="no">
         <p>Security update, tables in messages, search and pins across room upgrades</p>
         <ul>
-          <li>Security update of the Matrix library that fixes five critical advisories</li>
+          <li>Security update of the Matrix library that fixes two advisories, one of them critical</li>
           <li>Tables, captions and math show in messages</li>
           <li>Search and pins in an upgraded room cover the earlier room</li>
           <li>Remove picture details also cleans HEIC, AVIF and TIFF, and stops DNG, NEF, CR2 and CR3 camera files</li>

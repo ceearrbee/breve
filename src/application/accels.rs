@@ -150,6 +150,30 @@ pub(crate) fn follow_keys(owner: &impl gtk::prelude::IsA<gtk::Widget>, apply: im
     });
 }
 
+// `text (Ctrl+T)` with the first of `keys`, or `text` when the key is off.
+pub(crate) fn keyed_tooltip(text: &str, keys: &[String]) -> String {
+    let first = keys.iter().find_map(gtk::accelerator_parse);
+    match first {
+        Some((keyval, mods)) => format!("{text} ({})", gtk::accelerator_get_label(keyval, mods)),
+        None => text.to_owned(),
+    }
+}
+
+// Keeps `button`'s tooltip as `text` plus the current key of `action`.
+pub(crate) fn show_key_in_tooltip(button: &gtk::Button, text: &'static str, action: &'static str) {
+    use gtk::prelude::WidgetExt;
+    let set = glib::clone!(
+        #[weak]
+        button,
+        move || {
+            let shown = keyed_tooltip(&gettextrs::gettext(text), &current_keys(action));
+            button.set_tooltip_text(Some(&shown));
+        }
+    );
+    set();
+    follow_keys(button, set);
+}
+
 pub(crate) fn show_menu_keys(menu: &gtk::gio::MenuModel) {
     use gtk::gio::prelude::*;
     for at in 0..menu.n_items() {
@@ -218,7 +242,21 @@ fn alt_enter(widget: &gtk::Widget, action: &str) -> glib::Propagation {
 
 #[cfg(test)]
 mod tests {
-    use super::{alt_enter, editable, room_keys, ACCELS, COMPOSER_ALT_ENTER, ROOM_KEYS};
+    use super::{
+        alt_enter, editable, keyed_tooltip, room_keys, ACCELS, COMPOSER_ALT_ENTER, ROOM_KEYS,
+    };
+
+    #[test]
+    fn tooltip_names_first_key() {
+        skip_without_gtk!();
+        let keys = ["<Control>t".to_owned(), "<Alt>t".to_owned()];
+        assert_eq!(keyed_tooltip("All threads", &keys), "All threads (Ctrl+T)");
+        assert_eq!(
+            keyed_tooltip("All threads", &[]),
+            "All threads",
+            "a key turned off"
+        );
+    }
 
     #[test]
     fn alt_enter_sends_only_in_composer() {

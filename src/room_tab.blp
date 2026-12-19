@@ -34,10 +34,10 @@ template $RoomTab: Adw.Bin {
 
           Gtk.Button search_button {
             icon-name: "system-search-symbolic";
-            tooltip-text: _("Search this conversation");
+            tooltip-text: _("Search and history");
 
             accessibility {
-              label: _("Search this conversation");
+              label: _("Search and history");
             }
 
             styles ["action-search"]
@@ -395,6 +395,8 @@ template $RoomTab: Adw.Bin {
           }
 
           content: Adw.ViewStack side_stack {
+            styles ["focus-region"]
+
             Adw.ViewStackPage {
               name: "participants";
               title: _("Members");
@@ -406,7 +408,7 @@ template $RoomTab: Adw.Bin {
             Adw.ViewStackPage {
               name: "thread";
               title: _("Threads");
-              icon-name: "mail-reply-all-symbolic";
+              icon-name: "breve-threads-symbolic";
 
               // Inner stack: the thread list to pick from, then the chosen thread.
               child: Gtk.Stack thread_inner {
@@ -487,7 +489,7 @@ menu room_tools_menu {
 
     // The side panel, at the tab it showed last.
     item {
-      label: _("_Members, Threads, Pins");
+      label: _("Side _Panel");
       action: "room.side-panel";
       accel: "F9";
     }
@@ -508,11 +510,12 @@ menu room_tools_menu {
 
     // A second tab of this room, with a scroll position of its own.
     item {
-      label: _("_Open Another View");
+      label: _("Open in New _Tab");
       action: "room.another-view";
     }
   }
 
+  // `room_tab/header.rs` names this and the next section by the kind: room, space or conversation.
   section {
     item {
       label: _("_Room Settings");
@@ -521,7 +524,6 @@ menu room_tools_menu {
     }
   }
 
-  // `room_tab/header.rs` sets the kind: room, space or conversation.
   section {
     item {
       label: _("_Leave…");

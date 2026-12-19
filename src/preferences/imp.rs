@@ -244,6 +244,8 @@ pub struct Preferences {
     pub media_previews_row: TemplateChild<adw::ComboRow>,
     #[template_child]
     pub invite_avatars_row: TemplateChild<adw::SwitchRow>,
+    #[template_child]
+    pub media_group: TemplateChild<adw::PreferencesGroup>,
     /// Set while the media rows load the account's state, which keeps it from being written back as
     /// a change.
     pub(crate) seeding_media: Cell<bool>,

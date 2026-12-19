@@ -18,17 +18,9 @@ pub(crate) fn label(waiting: u32) -> String {
     )
 }
 
-/// The count follows the name while requests are waiting. The underscore marks the mnemonic.
-pub(crate) fn menu_label(waiting: u32) -> String {
-    match crate::domain::unread::badge(waiting) {
-        Some(count) => gettextrs::gettext("_Requests ({n})").replace("{n}", &count),
-        None => gettextrs::gettext("_Requests"),
-    }
-}
-
 #[cfg(test)]
 mod tests {
-    use super::{label, menu_label, waiting};
+    use super::{label, waiting};
 
     #[test]
     fn invites_and_knocks_sum_saturating() {
@@ -43,13 +35,5 @@ mod tests {
         assert_eq!(label(0), "Requests");
         assert_eq!(label(1), "Requests: 1 request needs an answer");
         assert_eq!(label(4), "Requests: 4 requests need an answer");
-    }
-
-    #[test]
-    fn menu_label_counts_like_badge() {
-        assert_eq!(menu_label(0), "_Requests");
-        assert_eq!(menu_label(1), "_Requests (1)");
-        assert_eq!(menu_label(99), "_Requests (99)");
-        assert_eq!(menu_label(120), "_Requests (99+)");
     }
 }

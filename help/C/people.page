@@ -22,12 +22,12 @@
 
     <p>From a profile, you can <gui>Mention</gui> them, start a <gui>Direct
     Message</gui>, <gui>Verify</gui> them, share their user ID as a link or QR
-    code, or (on your own profile) click <gui>Edit My Room Profile…</gui> to
+    code, or (on your own profile) click <gui>Edit Per-Room Profile…</gui> to
     customize your name and picture for that room.</p>
 
     <p>Clicking a sender's name or picture above a message opens a quick card
     with their user ID (plus a copy button), role, status, local time, and
-    <gui>Message</gui>, <gui>Mention</gui>, and <gui>Full Profile</gui>
+    <gui>Message</gui>, <gui>Mention</gui>, and <gui>View Profile</gui>
     buttons. From the keyboard, focus the name and press <key>Enter</key>, or
     hold <key>Shift</key> and click to mention them right away.</p>
 
@@ -100,10 +100,9 @@
   </section>
 
   <section id="requests">
-    <title>Invites and join requests</title>
-    <p>Open <gui>Requests</gui> from the buddy list header or the main menu to
-    manage incoming invites, incoming join requests for your rooms, outgoing
-    join requests, and invites you've sent. Expand a person's row to copy their
+    <title>Invites and requests to join</title>
+    <p>Open <gui>Requests</gui> from the buddy list to manage incoming invites, incoming requests to join your rooms, outgoing
+    requests to join, and invites you've sent. Expand a person's row to copy their
     user ID or jump to shared rooms.</p>
 
     <p>Matrix calls a request to join a <em>knock</em>. When someone knocks on a

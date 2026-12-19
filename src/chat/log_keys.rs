@@ -54,11 +54,12 @@ pub(super) fn install(list: &gtk::ListView, composer: &impl IsA<gtk::TextView>) 
         composer,
         #[upgrade_or]
         glib::Propagation::Proceed,
-        move |keys, keyval, _, state| {
+        move |keys, keyval, keycode, state| {
             if typing(&list) {
                 return glib::Propagation::Proceed;
             }
-            if let LogKey::Row(key) = route(keyval, state) {
+            let chord = crate::support::keys::chord_key(&list.display(), keyval, keycode, state);
+            if let LogKey::Row(key) = route(chord, state) {
                 let row = list.focus_child().as_ref().and_then(descendant_row);
                 if row.is_some_and(|row| row.press_key(key)) {
                     return glib::Propagation::Stop;

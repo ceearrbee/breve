@@ -62,12 +62,13 @@ fn read_failure(status: Option<u16>) -> &'static str {
     }
 }
 
-pub(crate) async fn supports_extended_profiles(client: &Client) -> bool {
+// `None` when `/versions` failed, so a caller can tell "unknown" from "not supported".
+pub(crate) async fn supports_extended_profiles(client: &Client) -> Option<bool> {
     match client.supported_versions().await {
-        Ok(supported) => takes_profile_fields(&supported),
+        Ok(supported) => Some(takes_profile_fields(&supported)),
         Err(error) => {
             tracing::info!(%error, "failed to read what homeserver supports");
-            false
+            None
         }
     }
 }

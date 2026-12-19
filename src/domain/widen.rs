@@ -95,9 +95,28 @@ pub(crate) fn words(widening: Widening) -> Words {
     }
 }
 
+pub(crate) fn directory_words(rooms: usize) -> Words {
+    Words {
+        heading: crate::support::i18n::ngettext(
+            "Show {n} Room in the Directory?",
+            "Show {n} Rooms in the Directory?",
+            rooms,
+        ),
+        body: gettext(
+            "Anyone can find these rooms in the public room directory on your homeserver.",
+        ),
+        verb: gettext("Show"),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bulk_publish_names_count() {
+        assert_eq!(directory_words(3).heading, "Show 3 Rooms in the Directory?");
+    }
 
     #[test]
     fn join_change_asks_only_opening() {

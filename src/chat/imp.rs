@@ -79,8 +79,6 @@ pub struct ChatView {
     #[template_child]
     pub attach_media_button: TemplateChild<gtk::Button>,
     #[template_child]
-    pub attach_document_button: TemplateChild<gtk::Button>,
-    #[template_child]
     pub attach_file_button: TemplateChild<gtk::Button>,
     #[template_child]
     pub poll_button: TemplateChild<gtk::Button>,
@@ -116,6 +114,8 @@ pub struct ChatView {
     pub composer_placeholder: TemplateChild<gtk::Label>,
     #[template_child]
     pub send_button: TemplateChild<gtk::Button>,
+    #[template_child]
+    pub send_later_button: TemplateChild<gtk::Button>,
     #[template_child]
     pub voice_button: TemplateChild<gtk::Button>,
     #[template_child]
@@ -585,7 +585,6 @@ impl ChatView {
             .connect_clicked(weak!(obj, move |_| obj.dismiss_link_preview()));
         for (button, kind) in [
             (&self.attach_media_button, AttachKind::Media),
-            (&self.attach_document_button, AttachKind::Document),
             (&self.attach_file_button, AttachKind::AnyFile),
         ] {
             button.connect_clicked(weak!(obj, move |_| obj.pick_attachment(kind)));
@@ -618,6 +617,17 @@ impl ChatView {
             .connect_clicked(weak!(obj, move |_| obj.apply_quote()));
         self.format_color_button
             .set_popover(Some(&obj.build_color_popover()));
+        let keyed = [
+            &self.format_bold_button,
+            &self.format_italic_button,
+            &self.format_strikethrough_button,
+            &self.format_code_button,
+            &self.format_underline_button,
+            &self.format_quote_button,
+        ];
+        for (button, accel) in keyed.into_iter().zip(super::helpers::FORMAT_KEYS) {
+            crate::support::keys::add_key_to_tooltip(&**button, accel);
+        }
     }
 
     fn track_preedit(&self, obj: &super::ChatView) {
@@ -656,7 +666,7 @@ impl ChatView {
                         .translate_key(keycode, gtk::gdk::ModifierType::empty(), 0)
                     {
                         Some((Key::period, ..)) if shift => Key::period,
-                        _ => keyval,
+                        _ => crate::support::keys::chord_key(&obj.display(), keyval, keycode, mods),
                     };
                 if let Some(format) = super::helpers::formatting_shortcut(keyval, mods) {
                     obj.apply_formatting_shortcut(format);

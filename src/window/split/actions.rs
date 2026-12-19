@@ -192,26 +192,12 @@ fn menu_action_states(
 }
 
 // The splits form one section, then the pane section follows with the moves and Close Pane last.
-// A move and Close Pane are hidden while their action is disabled.
+// A disabled item stays in view, greyed, so one tab still shows what panes can do.
 fn add_pane_items(menu: &gio::Menu) {
-    let item = |label: String, action: &str, always: bool| {
-        let item = gio::MenuItem::new(Some(&label), Some(action));
-        if !always {
-            item.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
-        }
-        item
-    };
+    let item = |label: String, action: &str| gio::MenuItem::new(Some(&label), Some(action));
     let splits = gio::Menu::new();
-    splits.append_item(&item(
-        gettextrs::gettext("Split _Right"),
-        "tab.split-right",
-        true,
-    ));
-    splits.append_item(&item(
-        gettextrs::gettext("Split _Below"),
-        "tab.split-below",
-        true,
-    ));
+    splits.append_item(&item(gettextrs::gettext("Split _Right"), "tab.split-right"));
+    splits.append_item(&item(gettextrs::gettext("Split _Below"), "tab.split-below"));
     let pane = gio::Menu::new();
     for (label, action) in [
         (gettextrs::gettext("Move to L_eft Pane"), "tab.move-left"),
@@ -220,7 +206,7 @@ fn add_pane_items(menu: &gio::Menu) {
         (gettextrs::gettext("Move to Pane Belo_w"), "tab.move-down"),
         (gettextrs::gettext("Close _Pane"), "tab.close-pane"),
     ] {
-        pane.append_item(&item(label, action, false));
+        pane.append_item(&item(label, action));
     }
     menu.insert_section(1, None, &splits);
     menu.insert_section(2, None, &pane);
@@ -274,7 +260,7 @@ mod tests {
         assert_eq!(
             rules::plain_labels(&read),
             [
-                vec!["Open Another View", "Move to New Window"],
+                vec!["Open in New Tab", "Move to New Window"],
                 vec!["Split Right", "Split Below"],
                 vec![
                     "Move to Left Pane",
@@ -329,24 +315,12 @@ mod tests {
     }
 
     #[test]
-    fn pane_section_needs_two_panes() {
+    fn pane_items_shown_while_disabled() {
         let menu = crate::chat_window::tab_menu_model();
         add_pane_items(&menu);
-        let one = pane_actions(1, 3);
-        let alone = menu_action_states(one, |_| false);
-        assert!(shown(&menu, 2, &alone).is_empty(), "one pane: no section");
-        let two = pane_actions(2, 3);
-        let leftmost = menu_action_states(two, |side| side == Side::Right);
-        assert_eq!(
-            shown(&menu, 2, &leftmost),
-            ["Move to Ri_ght Pane", "Close _Pane"]
-        );
-        let ring = menu_action_states(two, |_| true);
-        assert_eq!(shown(&menu, 2, &ring).len(), 5);
-        for side in [Side::Left, Side::Right, Side::Up, Side::Down] {
-            let states = menu_action_states(two, |only| only == side);
-            assert!(shown(&menu, 2, &states).len() >= 2, "{side:?}");
-        }
+        let alone = menu_action_states(pane_actions(1, 1), |_| false);
+        assert_eq!(shown(&menu, 1, &alone).len(), 2, "splits");
+        assert_eq!(shown(&menu, 2, &alone).len(), 5, "moves and Close Pane");
     }
 
     #[test]

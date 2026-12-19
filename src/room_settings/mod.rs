@@ -376,6 +376,11 @@ impl RoomSettingsWindow {
         imp.leave_row.set_title(&kind.menu_label());
         imp.report_row.set_title(&kind.report_label());
         imp.forget_row.set_title(&kind.forget_label());
+        let title = kind.settings_label().replace('_', "");
+        self.set_title(Some(&title));
+        if let Some(page) = imp.split.sidebar() {
+            page.set_title(&title);
+        }
         self.build_appearance_page(room);
         self.build_moderation_page(room);
         self.show_cue(&room.room_id());

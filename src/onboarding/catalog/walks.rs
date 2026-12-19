@@ -37,7 +37,7 @@ pub(crate) fn walk_summary(id: WalkId) -> String {
              and privacy settings.",
         ),
         WalkId::Requests => gettextrs::gettext(
-            "Explore the four lists in Requests: sent and received invites and join requests.",
+            "Explore the four lists in Requests: sent and received invites and requests to join.",
         ),
     }
 }

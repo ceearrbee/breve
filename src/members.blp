@@ -99,6 +99,7 @@ template $MembersView: Adw.Bin {
         child: Adw.StatusPage {
           icon-name: "dialog-warning-symbolic";
           title: _("Couldn't Load Members");
+          description: _("Check your connection and try again.");
 
           Gtk.Button members_retry {
             label: _("Try Again");
@@ -114,7 +115,7 @@ template $MembersView: Adw.Bin {
 
         child: Adw.StatusPage {
           icon-name: "system-users-symbolic";
-          title: _("No members");
+          title: _("No Members");
         };
       }
 

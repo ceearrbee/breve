@@ -77,7 +77,7 @@ impl RoomTab {
                     let member = sdk_room.get_member_no_sync(&user).await.ok().flatten();
                     let name = member
                         .as_ref()
-                        .and_then(|member| member.display_name().map(ToOwned::to_owned))
+                        .and_then(|member| crate::matrix::shown_name(member.display_name()))
                         .unwrap_or_else(|| user.localpart().to_owned());
                     let avatar = crate::models::member_avatar(&sdk_room, &user).await;
                     shown_users.push(CallParticipant {

@@ -124,13 +124,16 @@ impl PaneHeader {
     /// reach it.
     pub(crate) fn offer_main_menu(&self, menu: &gtk::gio::MenuModel) {
         let label = gettextrs::gettext("Main menu");
+        // Primary, so F10 opens it as the tooltip says.
         let button = gtk::MenuButton::builder()
             .icon_name("open-menu-symbolic")
             .menu_model(menu)
-            .tooltip_text(&label)
+            .primary(true)
+            .tooltip_text(gettextrs::gettext("Main menu (F10)"))
             .css_classes(["flat"])
             .build();
         button.update_property(&[gtk::accessible::Property::Label(&label)]);
+        crate::window::follow_updates(&button);
         self.row.append(&button);
     }
 
@@ -394,25 +397,77 @@ mod tests {
         assert_eq!(chat, main);
     }
 
-    #[test]
-    fn conversation_window_menu_button() {
-        skip_without_gtk!();
-        let app = crate::test_support::test_app();
-        let window = crate::chat_window::ChatWindow::new(&app);
+    fn main_menu_button(window: &crate::chat_window::ChatWindow) -> Option<gtk::MenuButton> {
         let header = window.imp().header.borrow().clone().expect("a bar");
         let mut stack = vec![header.widget().clone().upcast::<gtk::Widget>()];
-        let mut found = false;
         while let Some(current) = stack.pop() {
-            found |= current
+            if let Some(button) = current
                 .downcast_ref::<gtk::MenuButton>()
-                .is_some_and(|button| button.menu_model().is_some());
+                .filter(|button| button.menu_model().is_some() && button.is_primary())
+            {
+                return Some(button.clone());
+            }
             let mut child = current.first_child();
             while let Some(next) = child {
                 child = next.next_sibling();
                 stack.push(next);
             }
         }
-        assert!(found);
+        None
+    }
+
+    #[test]
+    fn conversation_window_menu_button() {
+        skip_without_gtk!();
+        let app = crate::test_support::test_app();
+        let window = crate::chat_window::ChatWindow::new(&app);
+        assert!(main_menu_button(&window).is_some());
+        window.destroy();
+    }
+
+    #[test]
+    fn opened_menu_clears_other_windows() {
+        if !crate::test_support::use_build_schema() {
+            return;
+        }
+        skip_without_gtk!();
+        crate::settings::MAIN_MENU_SEEN.set("");
+        let app = crate::application::MatrixClientApplication::new(
+            "io.github.ceearrbee.Breve.Test",
+            gtk::gio::ApplicationFlags::NON_UNIQUE,
+        );
+        app.set_default();
+        let first = crate::chat_window::ChatWindow::new(&app);
+        let second = crate::chat_window::ChatWindow::new(&app);
+        let other = main_menu_button(&second).expect("a main menu");
+        assert!(other.has_css_class("menu-news"), "first run");
+        main_menu_button(&first)
+            .expect("a main menu")
+            .set_active(true);
+        assert!(
+            !other.has_css_class("menu-news"),
+            "seen in the first window"
+        );
+        first.destroy();
+        second.destroy();
+    }
+
+    #[test]
+    fn conversation_menu_shows_news() {
+        if !crate::test_support::use_build_schema() {
+            return;
+        }
+        skip_without_gtk!();
+        crate::settings::MAIN_MENU_SEEN.set("");
+        let app = crate::test_support::test_app();
+        let window = crate::chat_window::ChatWindow::new(&app);
+        let button = main_menu_button(&window).expect("a main menu");
+        assert!(button.has_css_class("menu-news"), "first run");
+        button.set_active(true);
+        button.set_active(false);
+        assert!(!button.has_css_class("menu-news"), "opened");
+        crate::window::show_update_on(&button, Some("9.9.9"));
+        assert!(button.has_css_class("menu-news"), "an update");
         window.destroy();
     }
 

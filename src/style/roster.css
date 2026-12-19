@@ -84,11 +84,14 @@
   font-weight: 700;
 }
 
-/* The presence control: a quiet pill. */
-/* Flush with the name above it. */
+/* The name and state button, flush with the day line above it. */
 .presence-pill {
   min-height: calc(24px * var(--breve-scale, 1));
   margin: 1px 0;
+}
+
+/* The state line under the name stays quiet. */
+.presence-pill .presence-state {
   font-size: 0.84em;
   color: color-mix(in srgb, currentColor var(--dim-opacity), transparent);
 }

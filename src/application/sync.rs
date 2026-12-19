@@ -83,10 +83,17 @@ impl MatrixClientApplication {
         let mut receiver = crate::matrix::connection::watch(service);
         self.spawn_session_future(weak!(self as app, async move {
             let mut before = Connection::Online;
+            let mut seen = Connection::Online;
             while let Some(update) = receiver.recv().await {
                 let connection = match update {
                     Update::Seen(connection) => {
                         crate::shell::connection::record(connection);
+                        // An expired sliding-sync session (`M_UNKNOWN_POS`) drops the room
+                        // subscriptions in the SDK.
+                        if reconnected(seen, connection) {
+                            app.flush_room_subscriptions();
+                        }
+                        seen = connection;
                         continue;
                     }
                     Update::Banner(connection) => connection,

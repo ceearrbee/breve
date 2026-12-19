@@ -52,7 +52,7 @@
           "//": "`just release-pin` adds the commit of the tag, once the tag is in the public repository.",
           "type": "git",
           "url": "https://github.com/ceearrbee/Breve.git",
-          "tag": "v0.2.2"
+          "tag": "v0.2.3"
         },
         "cargo-sources.json"
       ]

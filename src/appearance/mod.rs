@@ -21,6 +21,7 @@ pub(crate) mod system;
 mod theme;
 mod zoom;
 
+use glib::prelude::ObjectExt as _;
 use providers::{install, Layer};
 
 use crate::settings::Density;
@@ -41,8 +42,8 @@ pub(crate) use theme::{avatar_sizes, metrics, ThemeMetrics};
 pub(crate) use zoom::room_zoom_of;
 pub(crate) use zoom::{
     accumulate_zoom_scroll, apply_text_scale, clamp_room_scale, install_app_zoom,
-    reset_app_text_scale, room_zoom_class, set_room_zoom, text_magnification, zoom_actions,
-    zoom_key, zoom_label, zoomed, ZoomKey, MAX_SCALE, MIN_SCALE, ZOOM_SAVE_AFTER_MS, ZOOM_STEP,
+    reset_app_text_scale, room_zoom_class, set_room_zoom, zoom_actions, zoom_key, zoom_label,
+    zoomed, ZoomKey, MAX_SCALE, MIN_SCALE, ZOOM_SAVE_AFTER_MS, ZOOM_STEP,
 };
 
 fn markup_look() -> crate::models::Look {
@@ -194,11 +195,22 @@ pub(crate) fn system_font_family() -> String {
         .unwrap_or_default()
 }
 
-// Needs `user_enabled`, the desktop's `gtk-enable-animations` and low-performance mode off.
+// Needs `user_enabled`, the desktop's animation and reduced-motion settings, and low-performance
+// mode off.
 fn motion_allowed_with(user_enabled: bool) -> bool {
-    let desktop_allows =
-        gtk::Settings::default().is_none_or(|settings| settings.is_gtk_enable_animations());
+    let desktop_allows = gtk::Settings::default()
+        .is_none_or(|settings| settings.is_gtk_enable_animations() && !reduced_motion(&settings));
     user_enabled && desktop_allows && !crate::support::performance::active()
+}
+
+// GTK 4.22 and later. The crate builds against an older GTK, so the property is read by name.
+const REDUCED_MOTION: &str = "gtk-interface-reduced-motion";
+
+fn reduced_motion(settings: &gtk::Settings) -> bool {
+    settings.find_property(REDUCED_MOTION).is_some_and(|_| {
+        let value = settings.property_value(REDUCED_MOTION);
+        glib::EnumValue::from_value(&value).is_some_and(|(_, value)| value.nick() == "reduce")
+    })
 }
 
 /// Whether motion runs now. Widgets that animate in code check this. The motion sheet covers CSS.
@@ -265,6 +277,11 @@ pub(crate) fn watch_reduced_motion() {
         settings.connect_gtk_enable_animations_notify(|_| {
             apply_motion(crate::settings::MOTION_ENABLED.get());
         });
+        if settings.find_property(REDUCED_MOTION).is_some() {
+            settings.connect_notify_local(Some(REDUCED_MOTION), |_, _| {
+                apply_motion(crate::settings::MOTION_ENABLED.get());
+            });
+        }
     }
 }
 
@@ -274,6 +291,27 @@ pub(crate) fn apply_density(density: Density) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn reduced_motion_stops_motion() {
+        use glib::prelude::ObjectExt as _;
+        skip_without_gtk!();
+        let settings = gtk::Settings::default().expect("a display");
+        let Some(spec) = settings.find_property(super::REDUCED_MOTION) else {
+            return;
+        };
+        let set = |nick| {
+            let value = glib::EnumClass::with_type(spec.value_type())
+                .and_then(|class| class.to_value_by_nick(nick))
+                .expect("a reduced-motion value");
+            settings.set_property_from_value(spec.name(), &value);
+        };
+        settings.set_gtk_enable_animations(true);
+        set("reduce");
+        assert!(!super::motion_allowed_with(true));
+        set("no-preference");
+        assert!(super::motion_allowed_with(true));
+    }
+
     #[test]
     fn gnome_skin_uses_desktop_accent() {
         assert_eq!(super::effective_accent("gnome", "teal"), "auto");

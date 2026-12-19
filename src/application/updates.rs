@@ -1,4 +1,4 @@
-//! Hourly check for a newer published build. It emits `update-available` for each main menu.
+//! Hourly check for a newer published build. It emits [`Signal::Update`] for each main menu.
 //! It lives on the application, as windows come and go.
 
 use super::*;
@@ -44,12 +44,10 @@ impl MatrixClientApplication {
         let action = gio::SimpleAction::new("download-update", None);
         action.connect_activate(weak!(self as app, move |_, _| {
             crate::support::uri::open(&crate::shell::updates::download_url());
+            // Seen before the clear, so the next hourly check doesn't bring the dot back.
+            crate::window::main_menu_seen();
             app.clear_latest_release();
-            for window in app.windows() {
-                if let Some(window) = window.downcast_ref::<crate::window::MatrixClientWindow>() {
-                    window.show_update_in_menu(None);
-                }
-            }
+            super::emit(super::Signal::Update);
         }));
         self.add_action(&action);
     }
@@ -94,7 +92,7 @@ impl MatrixClientApplication {
     fn announce_update(&self, release: &Release) {
         tracing::info!(version = %release.version, "newer version published");
         self.imp().latest_release.replace(Some(release.clone()));
-        self.emit_by_name::<()>(super::UPDATE_AVAILABLE, &[&release.version]);
+        super::emit(super::Signal::Update);
 
         if crate::settings::UPDATE_ANNOUNCED.get() == release.version {
             return;
@@ -133,7 +131,7 @@ impl MatrixClientApplication {
         self.imp().latest_release.borrow().clone()
     }
 
-    // Keeps the menu item from coming back this session once the user follows the link.
+    // Removes the menu item until the next hourly check finds the release again.
     fn clear_latest_release(&self) {
         self.imp().latest_release.replace(None);
     }

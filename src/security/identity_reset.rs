@@ -176,7 +176,12 @@ fn reset_message(result: Result<(), String>) -> String {
         Ok(()) => gettextrs::gettext("Identity reset. Turn on recovery to back up your new keys."),
         Err(error) => {
             tracing::warn!(%error, "identity reset failed");
-            gettextrs::gettext("The reset didn't complete. See the log for details.")
+            let reason = crate::domain::error_text::known_reason(&error)
+                .unwrap_or_else(|| gettextrs::gettext("See the log for details."));
+            format!(
+                "{} {reason}",
+                gettextrs::gettext("The reset didn't complete.")
+            )
         }
     }
 }
@@ -196,6 +201,12 @@ fn reset_apart(result: Result<(), String>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn failed_reset_names_reason() {
+        let text = reset_message(Err("[403 / M_FORBIDDEN] Invalid password".into()));
+        assert!(text.ends_with(&crate::domain::error_text::reason("M_FORBIDDEN")));
+    }
 
     #[test]
     fn reset_offered_when_backup_unopenable() {

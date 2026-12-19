@@ -143,7 +143,14 @@ pub(crate) fn spawn(tx: UnboundedSender<TrayCommand>) {
         let unread = UNREAD.load(std::sync::atomic::Ordering::Relaxed);
         let notes = host_notes();
         // ksni waits for a watcher that starts after Breve.
-        let tray = BreveTray { tx, unread }.assume_sni_available(true);
+        // Flatpak grants no `--own-name` for the item's bus name.
+        #[cfg(unix)]
+        let sandboxed = ashpd::is_sandboxed();
+        #[cfg(not(unix))]
+        let sandboxed = false;
+        let tray = BreveTray { tx, unread }
+            .disable_dbus_name(sandboxed)
+            .assume_sni_available(true);
         match tray.spawn().await {
             Ok(handle) => {
                 note_spawned(notes);

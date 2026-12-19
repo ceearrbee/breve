@@ -15,7 +15,7 @@
   <keyseq><key>Ctrl</key><key>,</key></keyseq>. Changes apply live in a separate
   window across seven pages: General, Appearance, Layout, Notifications,
   Conversations, Privacy and Network, and Advanced. For Account, Devices, and
-  Encryption settings, choose <gui>Account</gui> in the main menu (see
+  Encryption settings, select your picture at the top of the buddy list (see
   <link xref="account"/>).</p>
 
   <media type="image" src="figures/settings.png">
@@ -112,7 +112,7 @@
         always wins.</p>
       </item>
       <item>
-        <title><gui>Autoplay animated media</gui></title>
+        <title><gui>Animated avatars</gui></title>
         <p>Plays animated avatars and room pictures (on by default).
         Reduced motion and low performance mode pause them. See
         <link xref="appearance#moving-pictures">Animated pictures</link>.</p>
@@ -155,7 +155,7 @@
         <p>Aligns your own chat bubbles on the right (on by default).</p>
       </item>
       <item>
-        <title><gui>Name colours</gui></title>
+        <title><gui>Name colors</gui></title>
         <p>Adds a colored ring matching each sender's name color around buddy
         list pictures (off by default).</p>
       </item>
@@ -194,7 +194,7 @@
         <gui>Space</gui>.</p>
       </item>
       <item>
-        <title><gui>Edit Spaces</gui></title>
+        <title><gui>Edit spaces</gui></title>
         <p>Drag spaces on the icon rail, pin favorites, and mute others.</p>
       </item>
       <item>
@@ -216,7 +216,7 @@
         <p>Place conversation tabs at the top bar or bottom under the composer.</p>
       </item>
       <item>
-        <title><gui>Tab Number</gui></title>
+        <title><gui>Tab number</gui></title>
         <p>How many tabs show full titles before shrinking to fit more tabs (0
         keeps full titles).</p>
       </item>
@@ -225,7 +225,7 @@
         <p>Shows room pictures on tabs (on by default).</p>
       </item>
       <item>
-        <title><gui>Tab Search</gui></title>
+        <title><gui>Tab search</gui></title>
         <p>Filter open tabs by typing a name.</p>
       </item>
       <item>

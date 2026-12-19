@@ -21,7 +21,7 @@ fn result_notice(total: usize, failed: usize) -> String {
     )
 }
 
-/// Mark All as Read in the main menu. Asks first, then marks every joined room with unread
+/// Mark All as Read in the sort menu. Asks first, then marks every joined room with unread
 /// messages.
 pub(crate) fn mark_all_read(client: matrix_sdk::Client) {
     let ids = crate::matrix::bulk::unread_room_ids(&client);

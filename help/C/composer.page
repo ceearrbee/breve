@@ -176,8 +176,8 @@
       stopping) to review it.</p></item>
       <item><p>Select <gui>Send the voice message</gui> (or <key>Tab</key> then
       <key>Enter</key>) to send.</p></item>
-      <item><p>Select <gui>Delete the recording</gui> to discard it immediately.
-      Pressing <key>Escape</key> asks <gui>Delete the Recording?</gui> first.</p></item>
+      <item><p>Select <gui>Delete the recording</gui> or press <key>Escape</key> to
+      discard it. Breve asks <gui>Delete the Recording?</gui> first.</p></item>
     </list>
 
     <p>Recordings stop automatically at 15 minutes, and clips under one second
@@ -244,9 +244,8 @@
 
   <section id="later">
     <title>Scheduling a message</title>
-    <p>Right-click or long-press <gui>Send</gui> (or press <key>Tab</key> to it
-    and press <key>Menu</key> / <keyseq><key>Shift</key><key>F10</key></keyseq>)
-    to schedule a message for 30 minutes, 1 hour, 3 hours, or tomorrow at 9:00.
+    <p>Select the arrow beside <gui>Send</gui> (or right-click or long-press
+    <gui>Send</gui>) to schedule a message for 30 minutes, 1 hour, 3 hours, or tomorrow at 9:00.
     Your homeserver delivers it at that time even if Breve is closed. A button
     below the message box lists scheduled messages with <gui>Send Now</gui> and
     <gui>Cancel</gui>. Encrypted rooms can't schedule messages because the

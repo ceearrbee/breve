@@ -333,7 +333,7 @@ impl HomeView {
             }));
         for (heading, name) in [
             (&*imp.requests_heading, gettextrs::gettext("Requests")),
-            (&*imp.dms_heading, gettextrs::gettext("People")),
+            (&*imp.dms_heading, gettextrs::gettext("Direct Messages")),
             (&*imp.rooms_heading, gettextrs::gettext("Rooms")),
         ] {
             heading.update_property(&[gtk::accessible::Property::Label(&name)]);

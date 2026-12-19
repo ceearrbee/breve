@@ -650,7 +650,7 @@ mod tests {
         assert_eq!(topic_to_pango("_Casual_ chat"), "<i>Casual</i> chat");
         assert_eq!(
             topic_to_pango("join [here](https://a.test)"),
-            r#"join <a href="https://a.test">here</a>"#
+            r#"join <a href="https://a.test">here</a> (a.test)"#
         );
     }
 }

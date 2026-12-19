@@ -85,10 +85,10 @@ mod widgets {
         }
         let expected = [
             ("_Search and History", "room.search"),
-            ("_Members, Threads, Pins", "room.side-panel"),
+            ("Side _Panel", "room.side-panel"),
             ("_Files and Widgets", "room.files"),
             ("_Invite People…", "room.invite"),
-            ("_Open Another View", "room.another-view"),
+            ("Open in New _Tab", "room.another-view"),
             ("_Room Settings", "room.settings"),
             ("_Leave Room…", "room.leave"),
         ];

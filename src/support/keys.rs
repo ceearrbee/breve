@@ -1,7 +1,44 @@
-//! Keys shared by more than one surface: the menu key, Ctrl+W and Alt+Return.
+//! Keys shared by more than one surface: the menu key, Ctrl+W, Alt+Return and keys in tooltips.
 
 use gtk::gdk;
 use gtk::prelude::*;
+
+/// Appends the key of `accel` to the tooltip, as GTK names it: "Bold (Ctrl+B)".
+pub(crate) fn add_key_to_tooltip(widget: &impl IsA<gtk::Widget>, accel: &str) {
+    let (Some(text), Some((keyval, mods))) = (widget.tooltip_text(), gtk::accelerator_parse(accel))
+    else {
+        return;
+    };
+    let key = gtk::accelerator_get_label(keyval, mods);
+    widget.set_tooltip_text(Some(&format!("{text} ({key})")));
+}
+
+// With Ctrl on a non-Latin layout, the Latin key at the same position, as GTK accelerators match.
+pub(crate) fn chord_key(
+    display: &gdk::Display,
+    keyval: gdk::Key,
+    keycode: u32,
+    state: gdk::ModifierType,
+) -> gdk::Key {
+    if !state.contains(gdk::ModifierType::CONTROL_MASK) {
+        return keyval;
+    }
+    let layouts = (0..4).filter_map(|group| {
+        display
+            .translate_key(keycode, gdk::ModifierType::empty(), group)
+            .map(|(key, ..)| key)
+    });
+    latin_of(keyval, layouts)
+}
+
+fn latin_of(keyval: gdk::Key, mut layouts: impl Iterator<Item = gdk::Key>) -> gdk::Key {
+    if keyval.to_unicode().is_none_or(|c| c.is_ascii()) {
+        return keyval;
+    }
+    layouts
+        .find(|key| key.to_unicode().is_some_and(|c| c.is_ascii_alphabetic()))
+        .unwrap_or(keyval)
+}
 
 /// Whether `keyval` opens a context menu (Menu or Shift+F10). A chord with Control, Alt,
 /// Super or Meta is a window shortcut.
@@ -76,6 +113,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn cyrillic_key_finds_latin() {
+        let layouts = [gdk::Key::Cyrillic_sha, gdk::Key::i].into_iter();
+        assert_eq!(latin_of(gdk::Key::Cyrillic_sha, layouts), gdk::Key::i);
+    }
+
+    #[test]
+    fn latin_key_kept() {
+        assert_eq!(
+            latin_of(gdk::Key::b, [gdk::Key::a].into_iter()),
+            gdk::Key::b
+        );
+        assert_eq!(
+            latin_of(gdk::Key::Up, [gdk::Key::a].into_iter()),
+            gdk::Key::Up
+        );
+    }
+
+    #[test]
     fn ctrl_w_ignored_with_dialog_open() {
         let ctrl = gdk::ModifierType::CONTROL_MASK;
         assert!(closes_tab(gdk::Key::w, ctrl, false));
@@ -137,5 +192,19 @@ mod tests {
         ));
         assert!(!is_close_tab_key(gdk::Key::q, ctrl));
         assert!(!is_close_tab_key(gdk::Key::w, gdk::ModifierType::empty()));
+    }
+
+    #[test]
+    fn tooltip_gains_key() {
+        skip_without_gtk!();
+        let button = gtk::Button::builder().tooltip_text("Bold").build();
+        add_key_to_tooltip(&button, "<Control>b");
+        assert_eq!(button.tooltip_text().as_deref(), Some("Bold (Ctrl+B)"));
+        let quote = gtk::Button::builder().tooltip_text("Quote").build();
+        add_key_to_tooltip(&quote, "<Control><Shift>period");
+        assert_eq!(
+            quote.tooltip_text().as_deref(),
+            Some("Quote (Shift+Ctrl+.)")
+        );
     }
 }

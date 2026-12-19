@@ -28,11 +28,11 @@
     <terms>
       <item>
         <title><keyseq><key>Ctrl</key><key>K</key></keyseq></title>
-        <p>Quick switcher: jump to a conversation or search all messages.</p>
+        <p>Open <gui>Switch Conversation</gui> to jump to a conversation or search all rooms.</p>
       </item>
       <item>
         <title><keyseq><key>Ctrl</key><key>L</key></keyseq></title>
-        <p>Focus the buddy list search box.</p>
+        <p>Go to <gui>Search Chats</gui> in the buddy list.</p>
       </item>
       <item>
         <title><keyseq><key>Ctrl</key><key>Shift</key><key>J</key></keyseq></title>
@@ -114,7 +114,7 @@
       </item>
       <item>
         <title><keyseq><key>Ctrl</key><key>Shift</key><key>F</key></keyseq></title>
-        <p>Search messages across all rooms.</p>
+        <p>Open <gui>Search All Rooms</gui>.</p>
       </item>
       <item>
         <title><keyseq><key>Alt</key><key>M</key></keyseq></title>

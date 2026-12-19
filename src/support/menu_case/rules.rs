@@ -322,17 +322,28 @@ mod tests {
         assert_eq!(
             plain_labels(&menu),
             [
-                vec![
-                    "Account",
-                    "Profiles…",
-                    "Requests",
-                    "Saved Messages",
-                    "Mark All as Read"
-                ],
+                vec!["Profiles…"],
                 vec!["Settings", "Keyboard Shortcuts", "Help"],
                 vec!["Report a Problem…", "About Breve"],
                 vec!["Sign Out…", "Quit"],
             ]
+        );
+    }
+
+    #[test]
+    fn name_menu_lists_account_items() {
+        let menu = blueprint_menu("roster.blp", "identity_menu");
+        assert!(faults(&menu).is_empty(), "{:?}", faults(&menu));
+        assert_eq!(plain_labels(&menu), [vec!["Account", "Saved Messages"]]);
+    }
+
+    #[test]
+    fn sort_menu_holds_mark_all_read() {
+        let menu = blueprint_menu("roster.blp", "sort_menu");
+        assert!(faults(&menu).is_empty(), "{:?}", faults(&menu));
+        assert_eq!(
+            plain_labels(&menu),
+            [vec!["Activity", "Name"], vec!["Mark All as Read"]]
         );
     }
 
@@ -359,7 +370,7 @@ mod tests {
             plain_labels(&menu),
             [
                 vec!["New Direct Message…", "New Room…", "New Space…"],
-                vec!["Join a Room…", "Manage Your Rooms…"],
+                vec!["Switch Conversation…", "Join a Room…", "Manage Your Rooms…"],
             ]
         );
         assert!(menu

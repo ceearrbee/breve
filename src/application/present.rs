@@ -12,7 +12,7 @@ pub(super) fn present_preferences(
     parent: &MatrixClientWindow,
     client: Option<Client>,
     page: Option<&str>,
-) {
+) -> crate::preferences::Preferences {
     use crate::support::one_window;
     let raised = one_window::raise::<crate::preferences::Preferences>("settings");
     let dialog = if let Some(dialog) = raised {
@@ -45,11 +45,16 @@ pub(super) fn present_preferences(
     if let Some(page) = page {
         dialog.show_page(page);
     }
+    dialog
 }
 
 /// Opens Settings at an account page: `account`, `devices` or `encryption`.
-pub(super) fn present_account(parent: &MatrixClientWindow, client: Client, page: &str) {
-    present_preferences(parent, Some(client), Some(page));
+pub(super) fn present_account(
+    parent: &MatrixClientWindow,
+    client: Client,
+    page: &str,
+) -> crate::preferences::Preferences {
+    present_preferences(parent, Some(client), Some(page))
 }
 
 /// Accepts an incoming SAS verification request and shows it over `window`. The window may be

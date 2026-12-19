@@ -219,7 +219,7 @@ impl RoomDirectoryDialog {
                         data.busy = false;
                         data.knocked = true;
                     });
-                    dialog.toast(&gettextrs::gettext("Join request sent."));
+                    dialog.toast(&gettextrs::gettext("Request to join sent."));
                     dialog.rerender(super::details::Section::after(super::details::Cause::Join));
                 }
                 Err(error) => {

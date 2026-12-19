@@ -203,7 +203,7 @@ pub(super) fn menu_model() -> gio::Menu {
     let menu = gio::Menu::new();
     let open = gio::Menu::new();
     open.append(
-        Some(&gettextrs::gettext("_Open in Log")),
+        Some(&gettextrs::gettext("S_how in Conversation")),
         Some("result.open"),
     );
     menu.append_section(None, &open);

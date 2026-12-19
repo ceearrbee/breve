@@ -19,6 +19,7 @@ src/account_settings/room_profiles.rs
 src/account_settings/sessions.rs
 src/appearance/background.rs
 src/appearance/sheets.rs
+src/application/accels.rs
 src/application/actions.rs
 src/application/crash.rs
 src/application/invite.rs

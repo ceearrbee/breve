@@ -34,21 +34,6 @@ pub(crate) enum SortMode {
 }
 
 impl SortMode {
-    /// There is no unread-count sort. The icon strip's Unread filter covers it.
-    pub(crate) fn from_position(position: u32) -> Self {
-        match position {
-            1 => Self::Name,
-            _ => Self::Activity,
-        }
-    }
-
-    pub(crate) fn position(self) -> u32 {
-        match self {
-            Self::Activity => 0,
-            Self::Name => 1,
-        }
-    }
-
     pub(crate) fn as_key(self) -> &'static str {
         match self {
             Self::Activity => "activity",

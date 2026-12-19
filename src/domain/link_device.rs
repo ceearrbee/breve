@@ -15,7 +15,7 @@ from_panicked!(Failure, |_| Self::Other);
 pub(crate) fn words(failure: Failure) -> String {
     match failure {
         Failure::NoRecovery => gettextrs::gettext(
-            "This device doesn't have all your account keys. Verify this device or enable recovery, then try again.",
+            "This device doesn't have all your account keys. Verify this device or turn on recovery, then try again.",
         ),
         Failure::WrongCode => gettextrs::gettext(
             "The numbers didn't match. Start over and enter the code shown on the new device.",

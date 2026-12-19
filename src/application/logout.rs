@@ -7,6 +7,11 @@ use crate::domain::sign_out::{Remedy, Risk};
 // Longest wait for the key backup upload before the sign-out dialog asks again.
 const UPLOAD_WAIT: std::time::Duration = std::time::Duration::from_secs(120);
 
+thread_local! {
+    // Set while a closed Settings window owes the sign-out question.
+    static REASK: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 pub(super) fn logout_copy(risk: Risk) -> (String, String, String) {
     let lose = || gettextrs::gettext("Sign Out and Lose Your Encrypted Messages?");
     let anyway = || gettextrs::gettext("Sign Out Anyway");
@@ -40,7 +45,7 @@ pub(super) fn logout_copy(risk: Risk) -> (String, String, String) {
             anyway(),
         ),
         Risk::Unknown => (
-            gettextrs::gettext("Sign Out Without a Known Backup?"),
+            gettextrs::gettext("Sign Out Without a Known Key Backup?"),
             gettextrs::gettext(
                 "Can't confirm whether your key backup has all your keys. Signing out now may lose access to encrypted messages. Export your keys to a file first to keep them.",
             ),
@@ -51,7 +56,7 @@ pub(super) fn logout_copy(risk: Risk) -> (String, String, String) {
 
 fn remedy_response(remedy: Remedy) -> (&'static str, String) {
     match remedy {
-        Remedy::WaitForUpload => ("wait", gettextrs::gettext("Wait for the Backup")),
+        Remedy::WaitForUpload => ("wait", gettextrs::gettext("Wait for the Key Backup")),
         Remedy::Recovery => ("recovery", gettextrs::gettext("Turn On Recovery")),
         Remedy::Verify => ("verify", gettextrs::gettext("Verify This Device")),
         Remedy::ExportKeys => ("export", gettextrs::gettext("Export Keys")),
@@ -133,7 +138,7 @@ impl MatrixClientApplication {
                 window,
                 move |_, response| match response {
                     "logout" => app.activate_action("logout", None),
-                    "recovery" | "verify" | "export" => app.activate_action("security", None),
+                    "recovery" | "verify" | "export" => app.remedy_then_ask(&window),
                     "wait" => app.wait_for_backup_then_ask(&window),
                     _ => {}
                 }
@@ -142,13 +147,36 @@ impl MatrixClientApplication {
         dialog.present(Some(window));
     }
 
+    // Settings at Encryption holds every remedy. The question comes back when it closes,
+    // with the risk read again.
+    fn remedy_then_ask(&self, window: &MatrixClientWindow) {
+        let Some(client) = self.imp().session.borrow().clone() else {
+            return;
+        };
+        let session = crate::matrix::current_session_generation();
+        let settings = super::present::present_account(window, client, "encryption");
+        // A second remedy while Settings is still open reuses the first question.
+        if !REASK.with(|armed| !armed.replace(true)) {
+            return;
+        }
+        let (app, window) = (self.downgrade(), window.downgrade());
+        crate::support::widgets::on_close(&settings, move || {
+            REASK.with(|armed| armed.set(false));
+            // Another account signed in meanwhile: this question was for the old one.
+            let same = crate::matrix::current_session_generation() == session;
+            if let (true, Some(app), Some(window)) = (same, app.upgrade(), window.upgrade()) {
+                app.ask_logout(&window);
+            }
+        });
+    }
+
     fn wait_for_backup_then_ask(&self, window: &MatrixClientWindow) {
         let Some(client) = self.imp().session.borrow().clone() else {
             return;
         };
         crate::support::widgets::toast_near(
             window,
-            &gettextrs::gettext("Sending your keys to the backup…"),
+            &gettextrs::gettext("Sending your keys to the key backup…"),
         );
         crate::support::widgets::on_tokio_ok(
             window,

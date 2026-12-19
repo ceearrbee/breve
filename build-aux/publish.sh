@@ -33,7 +33,7 @@ check() {
     fi
 }
 check "$dir"
-assets=("$dir"Breve.flatpak "$dir"Breve.AppImage "$dir"update.txt "$dir"SHA256SUMS)
+assets=("$dir"Breve.flatpak "$dir"Breve.AppImage "$dir"update.txt "$dir"SHA256SUMS "$dir"INSTALL.txt)
 [[ -f "${dir}SHA256SUMS.asc" ]] && assets+=("${dir}SHA256SUMS.asc")
 if [[ -d "$arm" ]]; then
     check "$arm"

@@ -92,6 +92,19 @@
   -gtk-icon-size: 1.1em;
 }
 
+/* Send and its Send Later arrow: the same height, linked corners from libadwaita. */
+.composer-box > .linked > button {
+  min-width: 2.2em;
+  min-height: 2.2em;
+  padding: 0;
+  -gtk-icon-size: 1.1em;
+}
+
+.composer-box > .linked > button:not(:first-child) {
+  min-width: 1.4em;
+  -gtk-icon-size: 0.8em;
+}
+
 /* The recording bar takes the place of the box, at the height of its buttons. */
 .voice-bar {
   min-height: 2.2em;
@@ -164,6 +177,7 @@ popover.completion-popover button:hover:not(.completion-selected) {
 
 /* Composer buttons: a spring on hover and on press. */
 .composer-box > button,
+.composer-box > .linked > button,
 .composer-box > menubutton > button {
   transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -173,6 +187,7 @@ popover.completion-popover button:hover:not(.completion-selected) {
 }
 
 .composer-box > button:active,
+.composer-box > .linked > button:active,
 .composer-box > menubutton > button:active {
   transform: scale(0.92);
 }

@@ -101,7 +101,7 @@ mod imp {
             klass.install_action("win.show-home", None, |window, _, _| {
                 let home_layout = crate::settings::layout_toggles().home_surface;
                 match super::home_page::home_missing_notice(home_layout) {
-                    Some(notice) => window.toast(&notice),
+                    Some(notice) => window.imp().session_toasts.add_toast(notice),
                     None => window.select_home(),
                 }
             });
@@ -152,7 +152,7 @@ mod imp {
             self.obj().route_switch_keys();
             self.obj().offer_the_icon_dock();
             self.obj().follow_sides();
-            self.obj().setup_update_menu();
+            update_menu::follow_updates(&self.main_menu_button);
             // The chip sits in the bar over the whole session and shows with a collapsed buddy list
             // too.
             let chip = crate::shell::connection::chip();
@@ -181,12 +181,14 @@ mod collapse;
 mod dock;
 mod home_page;
 pub(crate) mod panes;
-mod requests_menu;
 mod sides;
 mod slow_start;
 mod space_page;
 mod split;
 mod update_menu;
+#[cfg(test)]
+pub(crate) use update_menu::show_update_on;
+pub(crate) use update_menu::{follow_updates, main_menu_seen, main_menu_toured};
 
 glib::wrapper! {
     pub struct MatrixClientWindow(ObjectSubclass<imp::MatrixClientWindow>)

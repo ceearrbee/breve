@@ -188,11 +188,20 @@ pub(crate) enum FailedAction {
     Discard,
 }
 
-// The error text names a code, never a message body.
 fn report_status<T, E: Into<super::send::Failure>>(
     status_tx: &UnboundedSender<TimelineStatus>,
     action: FailedAction,
     result: Result<T, E>,
+) {
+    report_unsent(status_tx, action, result, None);
+}
+
+// The error text names a code, never a message body.
+fn report_unsent<T, E: Into<super::send::Failure>>(
+    status_tx: &UnboundedSender<TimelineStatus>,
+    action: FailedAction,
+    result: Result<T, E>,
+    unsent: Option<String>,
 ) {
     if let Err(error) = result {
         let super::send::Failure { text, reason } = error.into();
@@ -201,7 +210,24 @@ fn report_status<T, E: Into<super::send::Failure>>(
             action,
             error: text,
             reason,
+            unsent,
         });
+    }
+}
+
+// The composer text of a message, as typed.
+fn unsent_text(command: &TimelineCommand) -> Option<String> {
+    match command {
+        TimelineCommand::Send(text)
+        | TimelineCommand::Reply(_, ReplyBody::Markdown(text) | ReplyBody::Plain(text), _) => {
+            // A sent "/x" was typed as "//x", which the composer reads as text.
+            let escape = if text.starts_with('/') { "/" } else { "" };
+            Some(format!("{escape}{text}"))
+        }
+        TimelineCommand::Emote(text) | TimelineCommand::Reply(_, ReplyBody::Emote(text), _) => {
+            Some(format!("/me {text}"))
+        }
+        _ => None,
     }
 }
 
@@ -322,6 +348,7 @@ async fn handle_send(
     command: TimelineCommand,
     status_tx: &UnboundedSender<TimelineStatus>,
 ) -> Option<TimelineCommand> {
+    let unsent = unsent_text(&command);
     let (action, result) = match command {
         TimelineCommand::Send(body) => {
             // Markdown (with plain fallback) + MSC3952 mentions.
@@ -397,7 +424,7 @@ async fn handle_send(
         ),
         other => return Some(other),
     };
-    report_status(status_tx, action, result);
+    report_unsent(status_tx, action, result, unsent);
     None
 }
 
@@ -600,6 +627,12 @@ async fn report(
 #[cfg(test)]
 mod tests {
     use matrix_sdk::ruma::api::client::receipt::create_receipt::v3::ReceiptType;
+
+    #[test]
+    fn returned_slash_text_stays_text() {
+        let send = super::TimelineCommand::Send("/x".to_owned());
+        assert_eq!(super::unsent_text(&send).as_deref(), Some("//x"));
+    }
 
     use super::read_receipt;
 

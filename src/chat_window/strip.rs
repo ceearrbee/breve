@@ -131,7 +131,7 @@ pub(crate) fn tab_menu_model() -> gio::Menu {
     let menu = gio::Menu::new();
     let moves = gio::Menu::new();
     moves.append(
-        Some(&gettextrs::gettext("_Open Another View")),
+        Some(&gettextrs::gettext("Open in New _Tab")),
         Some("tab.another-view"),
     );
     moves.append(
@@ -177,7 +177,7 @@ mod tests {
         assert_eq!(
             rules::plain_labels(&read),
             [
-                vec!["Open Another View", "Move to New Window"],
+                vec!["Open in New Tab", "Move to New Window"],
                 vec!["Close Tab", "Close Other Tabs"],
             ]
         );

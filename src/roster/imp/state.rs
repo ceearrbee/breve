@@ -5,7 +5,6 @@ use std::cell::RefCell;
 /// Counts on the requests button and in the window title.
 #[derive(Default)]
 pub(crate) struct Counts {
-    pub(crate) requests_waiting: std::cell::Cell<u32>,
     pub(crate) unread_rooms: std::cell::Cell<u32>,
     pub(crate) requests_recount: std::cell::OnceCell<Box<dyn Fn()>>,
     /// Answerable knocks from the last store read, so an invite change reads no room.

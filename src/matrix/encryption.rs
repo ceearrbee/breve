@@ -60,7 +60,10 @@ impl EncryptionError {
     }
 
     pub(crate) fn message(&self) -> String {
-        failure_message(self.kind)
+        let known = (self.kind == EncryptionFailure::Other)
+            .then(|| crate::domain::error_text::known_reason(&self.detail))
+            .flatten();
+        known.unwrap_or_else(|| failure_message(self.kind))
     }
 }
 
@@ -587,6 +590,15 @@ mod tests {
         let error = EncryptionError::import(file);
         assert!(!error.message().contains("headers"));
         assert!(error.to_string().contains("headers"));
+    }
+
+    #[test]
+    fn refused_action_names_reason() {
+        let refused = EncryptionError::new("[403 / M_FORBIDDEN] Invalid password");
+        assert_eq!(
+            refused.message(),
+            crate::domain::error_text::reason("M_FORBIDDEN")
+        );
     }
 
     #[test]

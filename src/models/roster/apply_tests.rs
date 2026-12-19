@@ -144,3 +144,32 @@ fn clear_forgets_space_parents() {
     roster.clear();
     assert_eq!(roster.parent_of("!a:localhost"), None);
 }
+
+#[test]
+#[ignore = "a timing probe; run it by name with --run-ignored only"]
+fn reset_of_2000_rooms_timed() {
+    skip_without_gtk!();
+    let runtime = tokio::runtime::Runtime::new().expect("a runtime");
+    let rooms: Vec<matrix_sdk::Room> = runtime.block_on(async {
+        let server = MatrixMockServer::new().await;
+        let client = server.client_builder().build().await;
+        server
+            .mock_sync()
+            .ok_and_run(&client, |builder| {
+                for at in 0..2000 {
+                    let id = matrix_sdk::ruma::OwnedRoomId::try_from(format!("!r{at}:localhost"))
+                        .expect("a room ID");
+                    builder.add_joined_room(matrix_sdk_test::JoinedRoomBuilder::new(&id));
+                }
+            })
+            .await;
+        client.joined_rooms()
+    });
+    let _guard = runtime.enter();
+    let roster = Roster::new();
+    let start = std::time::Instant::now();
+    roster.apply(vec![VectorDiff::Reset {
+        values: Vector::from(rooms),
+    }]);
+    eprintln!("RESET 2000 rooms: {:?}", start.elapsed());
+}

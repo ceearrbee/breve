@@ -37,8 +37,8 @@
     that is already open focuses its existing tab (threads opened in their own
     tab stay separate from the room's main tab).</p>
 
-    <p>To read two parts of the same room side by side, choose <gui>Open Another
-    View</gui> from a tab's menu, the room menu, or the buddy list row menu.
+    <p>To read two parts of the same room side by side, choose <gui>Open in New
+    Tab</gui> from a tab's menu, the room menu, or the buddy list row menu.
     The second tab keeps its own scroll position, and Breve restores open views
     on restart.</p>
 
@@ -78,10 +78,10 @@
   <section id="header">
     <title>The top of a conversation</title>
     <p>The bar at the top of a conversation shows its name and picture alongside
-    three buttons: <gui>Search this conversation</gui>, <gui>Side panel</gui>
+    three buttons: <gui>Search and history</gui>, <gui>Side panel</gui>
     (for members, threads, and pins), and the <gui>Room menu</gui>
     (<gui>Search and History</gui>, the side panel, <gui>Files and
-    Widgets</gui>, <gui>Invite People…</gui>, <gui>Open Another View</gui>,
+    Widgets</gui>, <gui>Invite People…</gui>, <gui>Open in New Tab</gui>,
     <gui>Room Settings</gui>, and <gui>Leave…</gui>, see
     <link xref="panels#menu"/>).</p>
 
@@ -97,7 +97,7 @@
     <list>
       <item><p>Reactions add an emoji under the message. Hover over a reaction
       to see who sent it, or right-click it (or choose <gui>More</gui>, then
-      <gui>Who Reacted…</gui>) to see everyone who reacted. Moderators can
+      <gui>Who Reacted</gui>) to see everyone who reacted. Moderators can
       remove other people's reactions there.</p></item>
       <item><p>Replies quote the original message above yours, while threads
       keep follow-ups separate from the main timeline (see
@@ -107,16 +107,17 @@
       <gui>Edit</gui>, <gui>Copy Text</gui>, <gui>Forward…</gui>,
       <gui>Pin</gui>, and <gui>Delete…</gui>.</p></item>
       <item><p><gui>More</gui> holds <gui>Quote</gui>, <gui>Copy Link to
-      Message</gui>, <gui>Mark Unread from Here</gui>, <gui>Save Message</gui>,
+      Message</gui>, <gui>Mark Unread from Here</gui>, <gui>Add to Saved Messages</gui>,
       <gui>Save As…</gui>, <gui>Open in Another App</gui>, <gui>Add to
-      Stickers</gui>, <gui>Who Reacted…</gui>, <gui>Edit History</gui>,
+      Stickers</gui>, <gui>Who Reacted</gui>, <gui>Edit History</gui>,
       <gui>Details</gui>, and <gui>View Source</gui> (when enabled under
       <gui>Developer</gui> on the <gui>Advanced</gui> page of
       <gui>Settings</gui>). File and picture messages show the actions that
       fit them.</p></item>
-      <item><p><gui>Moderate</gui> holds <gui>Mute Sender</gui>,
+      <item><p><gui>Moderate</gui> holds <gui>Mute in Room</gui>,
       <gui>Report…</gui>, and <gui>Moderation Bot</gui> if configured (see
-      <link xref="moderation"/>).</p></item>
+      <link xref="moderation"/>). If you can't moderate the room,
+      <gui>Report…</gui> takes the place of <gui>Moderate</gui>.</p></item>
       <item><p><gui>Forward…</gui> lets you forward a message to one or more
       conversations (excluding spaces and replaced rooms). Duplicate names show
       their address or user ID underneath. Search, check the rooms you want, and
@@ -143,8 +144,8 @@
     page.</p>
 
     <p>To bookmark a message, choose <gui>More</gui>, then <gui>Save
-    Message</gui>. <gui>Saved Messages</gui> in the main menu keeps your 500
-    most recent bookmarks (dropping the oldest when full) in your account data
+    Message</gui>. Select <gui>Saved Messages</gui> in the menu under your name
+    to see them. It keeps your 500 most recent bookmarks (dropping the oldest when full) in your account data
     without storing message text. Click any entry to jump to it. To reread from
     a specific point, choose <gui>More</gui>, then <gui>Mark Unread from
     Here</gui>, which marks the room unread and places the new-messages line
@@ -153,9 +154,8 @@
 
   <section id="find">
     <title>Search and History</title>
-    <p>Click <gui>Search this conversation</gui> or press
-    <keyseq><key>Ctrl</key><key>F</key></keyseq> to open <gui>Search and
-    History</gui> (also in the room menu):</p>
+    <p>Click <gui>Search and history</gui> in the bar or <gui>Search and History</gui>
+    in the room menu, or press <keyseq><key>Ctrl</key><key>F</key></keyseq>:</p>
 
     <list>
       <item><p><gui>All history</gui> searches through your homeserver, or browses
@@ -178,7 +178,7 @@
     through matches, or jump back with <link xref="panels#return"/>.</p>
 
     <p>To search across every conversation at once, click <gui>Search
-    messages</gui> in the buddy list or press
+    all rooms</gui> in the buddy list or press
     <keyseq><key>Ctrl</key><key>Shift</key><key>F</key></keyseq>.</p>
   </section>
 

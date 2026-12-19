@@ -73,3 +73,20 @@ fn release_build_passes_locked() {
     let args = std::fs::read_to_string(bin.path().join("cargo.args")).expect("the arguments");
     assert!(args.lines().any(|arg| arg == "--locked"), "{args}");
 }
+
+#[test]
+fn install_page_names_key_fingerprint() {
+    let Ok(out) = std::process::Command::new("gpg")
+        .args(["--show-keys", "--with-colons", "site/breve.asc"])
+        .output()
+    else {
+        eprintln!("SKIPPED: no gpg");
+        return;
+    };
+    let colons = String::from_utf8(out.stdout).expect("UTF-8");
+    let fingerprint = colons
+        .lines()
+        .find_map(|line| line.split(':').nth(9).filter(|_| line.starts_with("fp")))
+        .expect("a fingerprint");
+    assert!(read("site/install.html").contains(&format!("<code>{fingerprint}</code>")));
+}

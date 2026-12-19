@@ -4,16 +4,16 @@
 # Strings exempt from ASD-STE100 checks. Edits from the string editor become canonical.
 Matrix Instant Messenger
 Breve is a GTK Matrix Instant Messenger inspired by classic instant messengers.
-Tab Number
-Name colours
+Tab number
+Name colors
 Application font
 Emoji font
 Enable, or disable animations
-Colour names and their display picture in the buddy list
-Edit Spaces
+Color names and their display picture in the buddy list
+Edit spaces
 Enabling the ability to drag, or pin spaces on the sidebar
 Number of tabs before collapsing, zero disables collapsing
-Tab Search
+Tab search
 Type a tab to find it
 Message appearance: compact rows, rows with a color for each person, chat bubbles, or one line for each message
 Startup and Quitting
@@ -21,7 +21,7 @@ Startup and Quitting
 Default application zoom
 Autoplay animated media
 Autoplay animated media. Reduced motion, or low performance mode automatically disables.
-Follow your system theme, or select a specific colour
+Follow your system theme, or select a specific color
 Group conversation by type (direct message, room), space, or none
 Improves performance by simplifying Breve's skin, disabling motion and minimising media and history
 Search public rooms
@@ -69,3 +69,4 @@ The Flatpak is the preferred way to run Breve.
 Profiles
 Saving changes
 Banning in progress
+Search Chats

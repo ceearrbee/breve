@@ -250,7 +250,7 @@ pub(crate) fn mute_group(
     let dialog = crate::support::widgets::confirm_dialog(
         &heading,
         &body,
-        &gettextrs::gettext("Mute"),
+        &gettextrs::gettext("Mute in Room"),
         adw::ResponseAppearance::Destructive,
         move || {
             let after = after.clone();

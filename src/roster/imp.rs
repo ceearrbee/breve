@@ -46,6 +46,8 @@ pub struct RosterView {
     #[template_child]
     pub presence_button: TemplateChild<gtk::MenuButton>,
     #[template_child]
+    pub identity_menu: TemplateChild<gtk::gio::MenuModel>,
+    #[template_child]
     pub presence_label: TemplateChild<gtk::Label>,
     #[template_child]
     pub status_box: TemplateChild<gtk::Box>,
@@ -59,6 +61,8 @@ pub struct RosterView {
     pub recovery_note: TemplateChild<crate::support::notice::Notice>,
     #[template_child]
     pub mentions_button: TemplateChild<gtk::Button>,
+    #[template_child]
+    pub threads_button: TemplateChild<gtk::Button>,
     #[template_child]
     pub compose_button: TemplateChild<gtk::MenuButton>,
     #[template_child]
@@ -81,6 +85,10 @@ pub struct RosterView {
     pub icon_strip_actions: TemplateChild<gtk::Box>,
     #[template_child]
     pub icon_strip_identity_avatar: TemplateChild<adw::Avatar>,
+    #[template_child]
+    pub icon_strip_identity_button: TemplateChild<gtk::MenuButton>,
+    #[template_child]
+    pub sort_menu: TemplateChild<gtk::gio::MenuModel>,
     #[template_child]
     pub sidebar_toggle: TemplateChild<gtk::ToggleButton>,
     #[template_child]
@@ -119,7 +127,7 @@ pub struct RosterView {
     pub last_scroll_us: std::cell::Cell<i64>,
     pub refresh_empty: RefCell<Option<std::rc::Rc<dyn Fn()>>>,
     #[template_child]
-    pub sort_dropdown: TemplateChild<gtk::DropDown>,
+    pub sort_button: TemplateChild<gtk::MenuButton>,
     #[template_child]
     pub space_details_button: TemplateChild<gtk::Button>,
     #[template_child]
@@ -201,9 +209,19 @@ impl ObjectImpl for RosterView {
         self.obj().connect_rail_keys();
         self.connect_search();
         self.connect_identity_recovery_sort();
+        let keyed = crate::application::accels::show_key_in_tooltip;
+        keyed(
+            &self.threads_button,
+            crate::support::i18n::N_("All threads"),
+            "app.all-threads",
+        );
+        keyed(
+            &self.mentions_button,
+            crate::support::i18n::N_("Recent mentions"),
+            "app.mentions",
+        );
         self.connect_row_metrics_watch();
         self.obj().watch_scrolls();
-        self.obj().watch_header_room();
         self.obj().mount_checklist();
         self.finish(roster);
     }
@@ -600,17 +618,6 @@ impl RosterView {
     fn connect_identity_recovery_sort(&self) {
         let obj = self.obj();
 
-        let identity_click = gtk::GestureClick::new();
-        identity_click.connect_released(weak!(obj, move |_, _, _, _| {
-            crate::logging::warn_err(
-                "app.account action not found",
-                obj.activate_action("app.account", None),
-            );
-        }));
-        // Click goes on the name only. The header is a window handle. A window drag must not open
-        // the account.
-        self.identity_name.add_controller(identity_click);
-
         obj.setup_self_card();
 
         // Unlock asks for the recovery key. Create and reset open Security.
@@ -626,24 +633,53 @@ impl RosterView {
                 }
             }));
 
-        // `set_selected` emits `selected-notify`, which applies the saved sort order.
-        self.sort_dropdown
-            .connect_selected_notify(weak!(obj, move |dropdown| {
-                let mode = SortMode::from_position(dropdown.selected());
-                crate::settings::set_roster_sort(mode);
-                if let Some(roster) = obj.imp().roster.get() {
-                    roster.set_sort_mode(mode);
-                }
-                obj.imp().refresh_recency_active(mode);
-            }));
-        self.sort_dropdown
-            .set_selected(crate::settings::roster_sort().position());
+        // The sort menu's radio items share one string state.
+        let saved = crate::settings::roster_sort();
+        let sort = gtk::gio::SimpleAction::new_stateful(
+            "sort",
+            Some(glib::VariantTy::STRING),
+            &saved.as_key().to_variant(),
+        );
+        sort.connect_activate(weak!(obj, move |action, target| {
+            let Some(name) = target.and_then(glib::Variant::get::<String>) else {
+                return;
+            };
+            // The active item re-sorts nothing.
+            if action.state().and_then(|state| state.get::<String>()) == Some(name.clone()) {
+                return;
+            }
+            action.set_state(&name.to_variant());
+            obj.imp().apply_sort(SortMode::from_key(&name));
+        }));
+        let group = gtk::gio::SimpleActionGroup::new();
+        group.add_action(&sort);
+        obj.insert_action_group("roster", Some(&group));
+    }
+
+    fn apply_sort(&self, mode: SortMode) {
+        crate::settings::set_roster_sort(mode);
+        if let Some(roster) = self.roster.get() {
+            roster.set_sort_mode(mode);
+        }
+        self.refresh_recency_active(mode);
+        let label = if mode == SortMode::Activity {
+            gettextrs::gettext("Activity")
+        } else {
+            gettextrs::gettext("Name")
+        };
+        self.sort_button.set_label(&label);
+        self.sort_button
+            .update_property(&[gtk::accessible::Property::Label(
+                &gettextrs::gettext("Sort order: {order}").replace("{order}", &label),
+            )]);
     }
 
     #[expect(clippy::expect_used, reason = "build invariant")]
     fn finish(&self, roster: Roster) {
         let obj = self.obj();
         self.roster.set(roster).expect("roster is set once");
+        // Here, as the saved order needs the model.
+        self.apply_sort(crate::settings::roster_sort());
         // Coalesced. The recompute is O(spaces x rooms), and sliding sync emits
         // `items_changed` once per room diff.
         if let Some(roster) = self.roster.get() {

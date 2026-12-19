@@ -133,7 +133,11 @@ pub(super) fn menu_model() -> gio::Menu {
     menu.append_section(
         None,
         &section(&[
-            item(&gettextrs::gettext("_Open in Log"), "open", Some("Return")),
+            item(
+                &gettextrs::gettext("S_how in Conversation"),
+                "open",
+                Some("Return"),
+            ),
             thread,
         ]),
     );

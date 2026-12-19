@@ -35,10 +35,12 @@ pub(crate) enum Signal {
     Clock,
     /// The desktop changed between light and dark, or changed its contrast.
     Look,
+    /// The update check found a release, or its download opened. See [`latest_release`].
+    Update,
 }
 
 impl Signal {
-    pub(super) const ALL: [Self; 13] = [
+    pub(super) const ALL: [Self; 14] = [
         Self::Profile,
         Self::Contacts,
         Self::Identities,
@@ -52,6 +54,7 @@ impl Signal {
         Self::Connection,
         Self::Clock,
         Self::Look,
+        Self::Update,
     ];
 
     pub(super) const fn name(self) -> &'static str {
@@ -69,11 +72,10 @@ impl Signal {
             Self::Connection => "connection-changed",
             Self::Clock => "clock-changed",
             Self::Look => "look-changed",
+            Self::Update => "update-changed",
         }
     }
 }
-
-pub(super) const UPDATE_AVAILABLE: &str = "update-available";
 
 pub(crate) fn emit(signal: Signal) {
     if let Some(app) = instance() {
@@ -99,17 +101,6 @@ pub(crate) fn publish_unread_total(total: u32) {
 
 pub(crate) fn listen(owner: &impl IsA<gtk::Widget>, signal: Signal, callback: impl Fn() + 'static) {
     listen_to(owner, signal.name(), move |_| callback());
-}
-
-pub(crate) fn update_listener_for(
-    owner: &impl IsA<gtk::Widget>,
-    callback: impl Fn(String) + 'static,
-) {
-    listen_to(owner, UPDATE_AVAILABLE, move |values| {
-        if let Some(version) = values.get(1).and_then(|value| value.get::<String>().ok()) {
-            callback(version);
-        }
-    });
 }
 
 // The application outlives every window, so the handler disconnects when `owner` is destroyed.
@@ -168,6 +159,5 @@ mod tests {
         let names: std::collections::HashSet<_> =
             Signal::ALL.iter().map(|signal| signal.name()).collect();
         assert_eq!(names.len(), Signal::ALL.len());
-        assert!(!names.contains(UPDATE_AVAILABLE));
     }
 }

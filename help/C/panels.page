@@ -31,7 +31,7 @@
         the name to copy the room name, address, ID, or invite link.</p>
       </item>
       <item>
-        <title><gui>Search this conversation</gui></title>
+        <title><gui>Search and history</gui></title>
         <p>Opens <gui>Search and History</gui>. See
         <link xref="conversations#find"/>.</p>
       </item>
@@ -55,11 +55,11 @@
     <list>
       <item><p><gui>Search and History</gui> to search messages, browse cached
       history, or jump to a date.</p></item>
-      <item><p><gui>Members, Threads, Pins</gui> to toggle the side panel.</p></item>
+      <item><p><gui>Side Panel</gui> to show or hide the side panel.</p></item>
       <item><p><gui>Files and Widgets</gui> to browse shared files, links, and
       room widgets.</p></item>
       <item><p><gui>Invite People…</gui> to invite someone to the room.</p></item>
-      <item><p><gui>Open Another View</gui> to open a second tab for the same
+      <item><p><gui>Open in New Tab</gui> to open a second tab for the same
       room.</p></item>
       <item><p><gui>Room Settings</gui> (or
       <keyseq><key>Alt</key><key>Enter</key></keyseq>) to configure the room.</p></item>
@@ -79,7 +79,7 @@
 
     <p>Use the dropdowns under the search field to sort (<gui>By Role</gui>,
     <gui>By Name</gui>, or <gui>Newest First</gui>) or filter between joined,
-    invited, banned, and departed members. Pending join requests appear in a
+    invited, banned, and departed members. Pending requests to join appear in a
     banner at the top with each requester's reason.</p>
 
     <p>Click any member to open their profile, where moderators can mute,

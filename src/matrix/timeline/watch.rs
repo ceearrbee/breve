@@ -187,6 +187,11 @@ async fn follow_sends(
             Err(broadcast::error::RecvError::Closed) => break,
         }
     }
+    // The view closed during a pause. Nothing else restarts the room's queue.
+    if let Some(at) = resume_at {
+        tokio::time::sleep_until(tokio::time::Instant::from_std(at)).await;
+        queue.set_enabled(true);
+    }
 }
 
 pub(crate) async fn resume_sending(client: matrix_sdk::Client) {

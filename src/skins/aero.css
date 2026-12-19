@@ -391,6 +391,12 @@ searchbar button:disabled,
   border-radius: 50%;
 }
 
+/* The Send Later arrow beside the orb: a narrow tab. */
+.composer button.suggested-action.send-later {
+  min-width: 1.4em;
+  border-radius: 9px;
+}
+
 /* Buttons that the base sheet draws as its own shape keep that shape. */
 button.color-swatch,
 button.gif-star,

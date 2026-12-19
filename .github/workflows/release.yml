@@ -83,6 +83,9 @@ jobs:
           APPIMAGE_ARCH=${{ matrix.arch }} APPIMAGE_NICE=0 BREVE_BAKE_GIF_KEYS=1 \
             build-aux/appimage/container.sh
 
+      - name: Start the AppImage on Ubuntu 24.04 and 22.04
+        run: build-aux/appimage/smoke.sh "_appimage/Breve-${{ matrix.arch }}.AppImage"
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: appimage-${{ matrix.arch }}

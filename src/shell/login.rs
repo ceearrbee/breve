@@ -247,8 +247,17 @@ impl LoginView {
         );
     }
 
-    pub(crate) fn show_methods(&self, methods: crate::matrix::SignInMethods) {
+    pub(crate) fn show_methods(&self, mut methods: crate::matrix::SignInMethods) {
         let imp = self.imp();
+        let no_sync = gettextrs::gettext(
+            "This homeserver doesn't support sliding sync, which Breve needs. Use another homeserver, or ask its admin to update it.",
+        );
+        if !methods.sync {
+            (methods.password, methods.browser, methods.register) = (false, false, false);
+            self.show_error(&no_sync);
+        } else if imp.error_label.label() == no_sync {
+            self.hide_error();
+        }
         imp.account_group.set_visible(methods.password);
         imp.login_button.set_visible(methods.password);
         imp.forgot_button.set_visible(methods.password);
@@ -591,8 +600,11 @@ pub(crate) fn failure_message(kind: crate::matrix::FailureKind) -> String {
             "Couldn't find a homeserver at this address. Check that the address is correct.",
         ),
         K::Network => gettextrs::gettext(
-            "Couldn't connect to the homeserver. Check your network connection.",
+            "Couldn't reach the homeserver. Check the address and your network connection.",
         ),
+        K::ServerDown => {
+            gettextrs::gettext("The homeserver isn't answering. Try again later.")
+        }
         K::RateLimited => gettextrs::gettext(
             "The homeserver received too many attempts. Wait a minute, then try again.",
         ),
@@ -611,12 +623,16 @@ pub(crate) fn failure_message(kind: crate::matrix::FailureKind) -> String {
         K::Cancelled => gettextrs::gettext("You stopped the browser sign-in."),
         K::NoBrowser => gettextrs::gettext("Couldn't open the sign-in page in a browser."),
         K::SavedSessionPresent => {
-            gettextrs::gettext("This device already has a saved session and it wasn't deleted.")
+            gettextrs::gettext(
+                "This device already has a saved session. To replace it, sign in again and select Delete and Sign In.",
+            )
         }
         K::Proxy => gettextrs::gettext(
             "Invalid proxy setting. Check Proxy in Settings, Privacy and Network.",
         ),
-        K::Other => gettextrs::gettext("The sign-in failed. The log has the details."),
+        K::Other => gettextrs::gettext(
+            "The sign-in failed. Try again. If it fails again, the log in Settings, Advanced has the details.",
+        ),
     }
 }
 

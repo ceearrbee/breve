@@ -95,8 +95,8 @@ pub(crate) async fn permissions(room: &Room) -> Option<Permissions> {
     let mut names = HashMap::new();
     for user in owners.iter().chain(levels.users.keys()) {
         if let Ok(Some(member)) = room.get_member_no_sync(user).await {
-            if let Some(name) = member.display_name() {
-                names.insert(user.clone(), name.to_owned());
+            if let Some(name) = crate::matrix::shown_name(member.display_name()) {
+                names.insert(user.clone(), name);
             }
         }
     }

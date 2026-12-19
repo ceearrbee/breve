@@ -52,10 +52,10 @@ template $RoomSettingsWindow: Adw.Window {
             [end]
             Gtk.Button walk_button {
               icon-name: "dialog-question-symbolic";
-              tooltip-text: _("Show me around");
+              tooltip-text: _("Walkthrough of this window");
 
               accessibility {
-                label: _("Window guide");
+                label: _("Walkthrough of this window");
               }
             }
           }
@@ -204,9 +204,8 @@ template $RoomSettingsWindow: Adw.Window {
             title: _("Spaces");
           }
 
-          // A space only: its place in the buddy list (the room tags).
+          // The room's place in the buddy list (the room tags).
           Adw.PreferencesGroup place_group {
-            visible: false;
             title: _("Place in the buddy list");
 
             Adw.SwitchRow favourite_row {

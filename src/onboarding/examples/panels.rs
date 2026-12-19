@@ -20,7 +20,7 @@ fn panel_list() -> Vec<Panel> {
             build: members,
         },
         Panel {
-            icon: "mail-reply-all-symbolic",
+            icon: "breve-threads-symbolic",
             name: gettextrs::gettext("Threads"),
             build: threads,
         },

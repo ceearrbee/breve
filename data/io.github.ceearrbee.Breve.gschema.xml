@@ -235,6 +235,11 @@
         An empty value means a new installation, which shows no list.
       </description>
     </key>
+    <key name="main-menu-seen" type="s">
+      <default>""</default>
+      <summary>Main menu items</summary>
+      <description>Main menu items and their state.</description>
+    </key>
     <key name="platform-notice-seen" type="s">
       <default>""</default>
       <summary>Platform notice dismissed</summary>

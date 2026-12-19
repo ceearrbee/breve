@@ -31,12 +31,13 @@ pub(crate) enum Depth {
     Full,
 }
 
-pub(crate) const QUICK_STEPS: [CoachStep; 5] = [
+pub(crate) const QUICK_STEPS: [CoachStep; 6] = [
     CoachStep::BuddyList,
     CoachStep::NewConversation,
     CoachStep::SearchField,
     CoachStep::IdentityHeader,
     CoachStep::RecoveryKey,
+    CoachStep::MainMenu,
 ];
 
 pub(crate) const HOME_STEPS: [CoachStep; 3] = [
@@ -53,14 +54,15 @@ pub(crate) const CONVERSATION_STEPS: [CoachStep; 5] = [
     CoachStep::ExpressionButton,
 ];
 
-/// Every coach mark in full-tour order: buddy list, then Home and a conversation, then the main
-/// menu. The quick start comes first and a full tour starts the same way.
+/// Every coach mark in full-tour order: the quick start, then the rest of the buddy list, Home and
+/// a conversation.
 pub(crate) const ALL_STEPS: [CoachStep; 17] = [
     CoachStep::BuddyList,
     CoachStep::NewConversation,
     CoachStep::SearchField,
     CoachStep::IdentityHeader,
     CoachStep::RecoveryKey,
+    CoachStep::MainMenu,
     CoachStep::IconStrip,
     CoachStep::SortOrder,
     CoachStep::Presence,
@@ -72,7 +74,6 @@ pub(crate) const ALL_STEPS: [CoachStep; 17] = [
     CoachStep::RoomMenu,
     CoachStep::Composer,
     CoachStep::ExpressionButton,
-    CoachStep::MainMenu,
 ];
 
 /// Tour chapters in order, one per part of Breve. Each has a catalog page after the overview.
@@ -353,9 +354,12 @@ mod tests {
         ui.list_collapsed = true;
         assert_eq!(
             eligible_steps(&ui, Depth::Full, false),
-            vec![CoachStep::IconStrip, CoachStep::MainMenu]
+            vec![CoachStep::MainMenu, CoachStep::IconStrip]
         );
-        assert!(eligible_steps(&ui, Depth::Quick, false).is_empty());
+        assert_eq!(
+            eligible_steps(&ui, Depth::Quick, false),
+            vec![CoachStep::MainMenu]
+        );
     }
 
     #[test]
@@ -384,17 +388,20 @@ mod tests {
 
     // The recovery key adds no page: where recovery is on, it has nothing to teach.
     #[test]
-    fn quick_unseen_opens_three_pages() {
+    fn quick_unseen_opens_four_pages() {
         assert_eq!(
             pages_left(Depth::Quick, &[]),
-            vec!["buddy-list", "start", "account"]
+            vec!["buddy-list", "start", "account", "help"]
         );
     }
 
     #[test]
     fn skipped_recovery_adds_no_page() {
-        let shown = &QUICK_STEPS[..4];
-        assert!(pages_left(Depth::Quick, shown).is_empty());
+        let shown: Vec<_> = QUICK_STEPS
+            .into_iter()
+            .filter(|step| *step != CoachStep::RecoveryKey)
+            .collect();
+        assert!(pages_left(Depth::Quick, &shown).is_empty());
     }
 
     #[test]

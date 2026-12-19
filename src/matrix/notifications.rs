@@ -293,8 +293,9 @@ async fn resolve(
     // Read the push actions again on the decrypted event: an encrypted event's actions can't see
     // `m.mentions`.
     let resolved = resolve_message(room, event, parsed).await;
-    if let Resolution::Other(raw) = &resolved {
-        if !still_notifies(room, raw).await {
+    let decrypted = is_encrypted(parsed);
+    if let Resolution::Message(_, raw) | Resolution::Other(raw) = &resolved {
+        if decrypted && !still_notifies(room, raw).await {
             return None;
         }
     }
@@ -555,10 +556,7 @@ async fn resolve_message(
         return Resolution::Message(message, event.clone());
     }
     // Only an encrypted event is worth decrypting. Any other non-message never yields a body.
-    if !matches!(
-        parsed,
-        AnySyncTimelineEvent::MessageLike(AnySyncMessageLikeEvent::RoomEncrypted(_))
-    ) {
+    if !is_encrypted(parsed) {
         return Resolution::Missing;
     }
     let wait = KEY_WAITS.try_acquire().ok();
@@ -892,6 +890,13 @@ fn message_markup(message: &Message) -> String {
 
 pub(crate) mod layout;
 mod naming;
+
+fn is_encrypted(parsed: &AnySyncTimelineEvent) -> bool {
+    matches!(
+        parsed,
+        AnySyncTimelineEvent::MessageLike(AnySyncMessageLikeEvent::RoomEncrypted(_))
+    )
+}
 
 #[cfg(test)]
 mod tests;

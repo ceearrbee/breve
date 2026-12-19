@@ -484,7 +484,7 @@ fn title(step: Step) -> String {
         Step::Layout => N_("Layout"),
         Step::Appearance => N_("Appearance"),
         Step::Encryption => N_("Encryption"),
-        Step::Tour => N_("Tour"),
+        Step::Tour => N_("Overview"),
         Step::Features => N_("Features"),
         Step::Conversation => N_("Start a Conversation"),
     })

@@ -7,7 +7,7 @@ pub(crate) fn tip_title(id: TipId) -> String {
         TipId::EncryptedRoom => gettextrs::gettext("Encrypted room"),
         TipId::WidgetsPanel => gettextrs::gettext("Widgets"),
         TipId::InviteArrived => gettextrs::gettext("New invite"),
-        TipId::KnockArrived => gettextrs::gettext("Join request"),
+        TipId::KnockArrived => gettextrs::gettext("Request to join"),
         TipId::SendFailed => gettextrs::gettext("Message failed to send"),
         TipId::LongRoom => gettextrs::gettext("Jump to a date"),
         TipId::ModeratorPowers => gettextrs::gettext("Moderation tools"),
@@ -45,7 +45,7 @@ pub(crate) fn tip_copy(id: TipId) -> (String, Option<String>) {
         ),
         TipId::InviteArrived => (
             gettextrs::gettext(
-                "Join or decline this invitation here, or review all invitations and join requests \
+                "Join or decline this invite here, or review all invites and requests to join \
                  in Requests.",
             ),
             Some(gettextrs::gettext("Open Requests")),

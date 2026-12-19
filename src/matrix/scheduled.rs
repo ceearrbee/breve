@@ -47,6 +47,19 @@ async fn advertised(client: &Client) -> Option<bool> {
     )
 }
 
+// Only an explicit "no flag" marks the homeserver. An unanswered `/versions` doesn't.
+async fn advertised_or_noted(client: &Client) -> bool {
+    let flag = advertised(client).await;
+    if flag == Some(false) {
+        support::record(
+            client.homeserver().as_str(),
+            Endpoint::DelayedEvents,
+            Verdict::NotServed,
+        );
+    }
+    flag == Some(true)
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Refusal {
     /// Delayed content is stored unencrypted.
@@ -74,17 +87,7 @@ pub(crate) async fn send_later(room: &Room, body: String, delay: Duration) -> Re
             "a scheduled message in a room that is not plain",
         ));
     }
-    let client = room.client();
-    let flag = advertised(&client).await;
-    // Only an explicit "no flag" means no delayed events, and an unanswered `/versions` does not.
-    if flag == Some(false) {
-        support::record(
-            client.homeserver().as_str(),
-            Endpoint::DelayedEvents,
-            Verdict::NotServed,
-        );
-    }
-    if flag != Some(true) {
+    if !advertised_or_noted(&room.client()).await {
         return Err(Failure::text(
             "the homeserver does not advertise delayed events",
         ));
@@ -112,7 +115,7 @@ pub(crate) async fn list(room: &Room) -> Result<Vec<Scheduled>, Failure> {
     let client = room.client();
     let homeserver = client.homeserver().to_string();
     if support::not_served(&homeserver, Endpoint::DelayedEvents)
-        || advertised(&client).await != Some(true)
+        || !advertised_or_noted(&client).await
     {
         return Ok(Vec::new());
     }
@@ -255,6 +258,20 @@ mod tests {
                 .await
                 .is_err()
         );
+        assert_eq!(refusal(&room), Some(Refusal::NotServed));
+    }
+
+    #[matrix_sdk_test::async_test]
+    async fn test_list_without_flag_marks_not_served() {
+        use matrix_sdk::test_utils::mocks::MatrixMockServer;
+        let server = MatrixMockServer::new().await;
+        let room = crate::test_support::mock_plain_room(
+            &server,
+            matrix_sdk::ruma::room_id!("!plain:localhost"),
+        )
+        .await;
+        assert_eq!(super::advertised(&room.client()).await, Some(false));
+        assert!(list(&room).await.expect("a list").is_empty());
         assert_eq!(refusal(&room), Some(Refusal::NotServed));
     }
 }

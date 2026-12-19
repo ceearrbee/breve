@@ -47,8 +47,8 @@ pub(crate) use timeline::{
     cached_preview_image, fetch_preview_data, first_http_url, is_showing_bar, next_selection,
     remember_preview_image, room_event_look, row_visible, send_failure_line,
     send_status_affordance, set_image_box_source, upload_fraction, upload_label, video_site_label,
-    BatchShape, ItemKind, PollData, PreviewData, RoomEventChoices, TimelineItemObject, TimelineLog,
-    Trust, TypedMessage, VoiceShape,
+    BatchShape, ItemKind, PollData, PreviewData, RoomEventChoices, SendStatus, TimelineItemObject,
+    TimelineLog, Trust, TypedMessage, VoiceShape,
 };
 #[cfg(test)]
-pub(crate) use timeline::{PollAnswer, SendFailure, SendStatus, DEFAULT_IMAGE_BOX};
+pub(crate) use timeline::{PollAnswer, SendFailure, DEFAULT_IMAGE_BOX};

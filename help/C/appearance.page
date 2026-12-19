@@ -85,8 +85,8 @@
     <title>Animated pictures</title>
     <p>Animated GIF or WebP avatars and room pictures play in the buddy list,
     member list, timeline, and profiles, unless your desktop has reduced motion
-    enabled, low performance mode is active, or <gui>Autoplay animated
-    media</gui> is turned off on the Appearance page. Off-screen and oversized
+    enabled, low performance mode is active, or <gui>Animated
+    avatars</gui> is turned off on the Appearance page. Off-screen and oversized
     animations stay paused on their first frame.</p>
   </section>
 

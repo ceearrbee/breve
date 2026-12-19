@@ -35,10 +35,10 @@ template $Preferences: Adw.Window {
             [end]
             Gtk.Button walk_button {
               icon-name: "dialog-question-symbolic";
-              tooltip-text: _("Show me around");
+              tooltip-text: _("Walkthrough of this window");
 
               accessibility {
-                label: _("Window guide");
+                label: _("Walkthrough of this window");
               }
             }
           }
@@ -219,6 +219,21 @@ template $Preferences: Adw.Window {
                 };
               }
 
+              Adw.ComboRow color_scheme_row {
+                title: _("Color scheme");
+                model: Gtk.StringList {
+                  strings [_("Follow system"), _("Light"), _("Dark")]
+                };
+              }
+
+              Adw.ComboRow accent_row {
+                title: _("Accent color");
+                subtitle: _("Follow your system theme, or select a specific color");
+                model: Gtk.StringList {
+                  strings [_("Follow system"), _("Blue"), _("Teal"), _("Green"), _("Orange"), _("Pink"), _("Purple")]
+                };
+              }
+
               Adw.ComboRow wording_row {
                 title: _("Words");
                 subtitle: _("The words for rooms, spaces, direct messages and homeservers");
@@ -226,14 +241,10 @@ template $Preferences: Adw.Window {
                   strings [_("Matrix"), _("Discord"), _("Slack"), _("Classic messenger")]
                 };
               }
+            }
 
-              Adw.ComboRow accent_row {
-                title: _("Accent color");
-                subtitle: _("Follow your system theme, or select a specific colour");
-                model: Gtk.StringList {
-                  strings [_("Follow system"), _("Blue"), _("Teal"), _("Green"), _("Orange"), _("Pink"), _("Purple")]
-                };
-              }
+            Adw.PreferencesGroup {
+              title: _("Text");
 
               Adw.ActionRow font_family_row {
                 title: _("Font");
@@ -251,9 +262,7 @@ template $Preferences: Adw.Window {
                     label: _("Use the system font");
                   }
 
-                  styles [
-                    "flat",
-                  ]
+                  styles ["flat"]
                 }
 
                 [suffix]
@@ -289,9 +298,7 @@ template $Preferences: Adw.Window {
                     label: _("Use the system emoji font");
                   }
 
-                  styles [
-                    "flat",
-                  ]
+                  styles ["flat"]
                 }
 
                 [suffix]
@@ -310,34 +317,6 @@ template $Preferences: Adw.Window {
                 }
               }
 
-              Adw.SwitchRow motion_row {
-                title: _("Interface motion");
-                subtitle: _("Enable, or disable animations");
-              }
-
-              Adw.SwitchRow animate_avatars_row {
-                title: _("Autoplay animated media");
-                subtitle: _("Autoplay animated media. Reduced motion, or low performance mode automatically disables.");
-              }
-
-              // The subtitle is set in code: the effect, the state and the reason.
-              Adw.ComboRow performance_row {
-                title: _("Low performance mode");
-                model: Gtk.StringList {
-                  strings [_("Automatic"), _("On"), _("Off")]
-                };
-              }
-            }
-
-            Adw.PreferencesGroup {
-              title: _("Size and style");
-
-              Adw.ComboRow color_scheme_row {
-                title: _("Color scheme");
-                model: Gtk.StringList {
-                  strings [_("Follow system"), _("Light"), _("Dark")]
-                };
-              }
               Adw.SpinRow text_scale_row {
                 title: _("Interface size");
                 subtitle: _("Default application zoom");
@@ -362,30 +341,10 @@ template $Preferences: Adw.Window {
                   styles ["flat"]
                 }
               }
+            }
 
-              Adw.ComboRow density_row {
-                title: _("Density");
-                subtitle: _("The space between messages");
-                model: Gtk.StringList {
-                  strings [_("Dense"), _("Compact"), _("Comfortable")]
-                };
-              }
-
-              Adw.ComboRow avatar_size_row {
-                title: _("Display pictures");
-                subtitle: _("The size of profile and room pictures");
-                model: Gtk.StringList {
-                  strings [_("Small"), _("Medium"), _("Large")]
-                };
-              }
-
-              Adw.ComboRow line_width_row {
-                title: _("Line width");
-                subtitle: _("How wide a message line can be before it wraps");
-                model: Gtk.StringList {
-                  strings [_("Comfortable (66 characters)"), _("Wide (90 characters)"), _("Full window")]
-                };
-              }
+            Adw.PreferencesGroup {
+              title: _("Messages");
 
               Adw.ComboRow message_style_row {
                 title: _("Message style");
@@ -400,9 +359,55 @@ template $Preferences: Adw.Window {
                 subtitle: _("Applies to bubble style only");
               }
 
+              Adw.ComboRow density_row {
+                title: _("Density");
+                subtitle: _("The space between messages");
+                model: Gtk.StringList {
+                  strings [_("Dense"), _("Compact"), _("Comfortable")]
+                };
+              }
+
+              Adw.ComboRow line_width_row {
+                title: _("Line width");
+                subtitle: _("How wide a message line can be before it wraps");
+                model: Gtk.StringList {
+                  strings [_("Comfortable (66 characters)"), _("Wide (90 characters)"), _("Full window")]
+                };
+              }
+
+              Adw.ComboRow avatar_size_row {
+                title: _("Display pictures");
+                subtitle: _("The size of profile and room pictures");
+                model: Gtk.StringList {
+                  strings [_("Small"), _("Medium"), _("Large")]
+                };
+              }
+
               Adw.SwitchRow roster_identity_colour_row {
-                title: _("Name colours");
-                subtitle: _("Colour names and their display picture in the buddy list");
+                title: _("Name colors");
+                subtitle: _("Color names and their display picture in the buddy list");
+              }
+            }
+
+            Adw.PreferencesGroup {
+              title: _("Motion");
+
+              Adw.SwitchRow motion_row {
+                title: _("Interface motion");
+                subtitle: _("Enable, or disable animations");
+              }
+
+              Adw.SwitchRow animate_avatars_row {
+                title: _("Animated avatars");
+                subtitle: _("Reduced motion and low performance mode turn this off.");
+              }
+
+              // The subtitle is set in code: the effect, the state and the reason.
+              Adw.ComboRow performance_row {
+                title: _("Low performance mode");
+                model: Gtk.StringList {
+                  strings [_("Automatic"), _("On"), _("Off")]
+                };
               }
             }
           };
@@ -430,8 +435,8 @@ template $Preferences: Adw.Window {
               }
 
               Adw.SwitchRow spaces_reorder_row {
-                title: _("Edit Spaces");
-                subtitle: _("Enabling the ability to drag, or pin spaces on the sidebar");
+                title: _("Edit spaces");
+                subtitle: _("Drag and pin spaces in the sidebar");
               }
 
               Adw.SwitchRow roster_on_right_row {
@@ -459,7 +464,7 @@ template $Preferences: Adw.Window {
               }
 
               Adw.SpinRow tab_tiny_after_row {
-                title: _("Tab Number");
+                title: _("Tab number");
                 subtitle: _("Number of tabs before collapsing, zero disables collapsing");
                 adjustment: Gtk.Adjustment {
                   lower: 0;
@@ -473,7 +478,7 @@ template $Preferences: Adw.Window {
               }
 
               Adw.SwitchRow tab_filter_row {
-                title: _("Tab Search");
+                title: _("Tab search");
                 subtitle: _("Type a tab to find it");
               }
 
@@ -771,11 +776,6 @@ template $Preferences: Adw.Window {
                 subtitle: _("Let others see that you're typing. Breve sends none while you're hidden.");
               }
 
-              Adw.SwitchRow sync_settings_row {
-                title: _("Sync settings");
-                subtitle: _("Sync appearance and behavior settings across your devices. Privacy settings are never synced.");
-              }
-
               Adw.SwitchRow image_metadata_row {
                 title: _("Remove picture details");
                 subtitle: _("Strip location, camera, and timestamp metadata from JPEG, PNG, WebP, HEIC, AVIF, and TIFF pictures before sending");
@@ -786,23 +786,23 @@ template $Preferences: Adw.Window {
                 subtitle: _("React with stickers, GIFs, or images. Sent unencrypted; other apps may show a link.");
               }
 
-              // The two rows below show after the settings of the account are known.
+            }
+
+            // Shown once the media settings of the account are known.
+            Adw.PreferencesGroup media_group {
+              visible: false;
+              title: _("What you see");
+
               Adw.ComboRow media_previews_row {
-                visible: false;
                 title: _("Show media");
                 subtitle: _("When to show other people's media automatically. Synced with your account.");
 
                 model: Gtk.StringList {
-                  strings [
-                    _("Always"),
-                    _("In private rooms"),
-                    _("Never"),
-                  ]
+                  strings [_("Always"), _("In private rooms"), _("Never")]
                 };
               }
 
               Adw.SwitchRow invite_avatars_row {
-                visible: false;
                 title: _("Show pictures of invites");
                 subtitle: _("Show pictures for rooms you're invited to before joining. Synced with your account.");
               }
@@ -824,6 +824,11 @@ template $Preferences: Adw.Window {
               Adw.SwitchRow no_well_known_row {
                 title: _("Look up your domain's .well-known settings");
                 subtitle: _("Discover map and call servers configured on your user ID's domain");
+              }
+
+              Adw.SwitchRow sync_settings_row {
+                title: _("Sync settings");
+                subtitle: _("Sync appearance and behavior settings across your devices. Privacy settings are never synced.");
               }
             }
 

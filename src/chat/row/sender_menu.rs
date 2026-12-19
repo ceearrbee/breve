@@ -72,19 +72,19 @@ fn model(offer: Offer) -> gio::Menu {
     menu.append_section(
         None,
         &section(&[
-            (true, gettextrs::gettext("_Profile"), "profile"),
+            (true, gettextrs::gettext("View _Profile"), "profile"),
             (offer.mention, gettextrs::gettext("Me_ntion"), "mention"),
         ]),
     );
     let moderate = section(&[
         (
             offer.muted == Some(false),
-            gettextrs::gettext("_Mute"),
+            gettextrs::gettext("_Mute in Room"),
             "mute",
         ),
         (
             offer.muted == Some(true),
-            gettextrs::gettext("_Unmute"),
+            gettextrs::gettext("_Unmute in Room"),
             "unmute",
         ),
         (offer.kick, gettextrs::gettext("_Remove from Room…"), "kick"),
@@ -265,12 +265,12 @@ mod tests {
         assert_eq!(
             labels(offer),
             [
-                vec!["Profile", "Mention"],
-                vec!["Mute", "Remove from Room…", "Ban…"]
+                vec!["View Profile", "Mention"],
+                vec!["Mute in Room", "Remove from Room…", "Ban…"]
             ]
         );
         let offer = Offer::of(true, false, Some(&power(-1)), BOB, Some(Membership::Join));
-        assert_eq!(labels(offer)[1][0], "Unmute");
+        assert_eq!(labels(offer)[1][0], "Unmute in Room");
     }
 
     #[test]
@@ -283,7 +283,7 @@ mod tests {
                 BOB,
                 Some(Membership::Join),
             );
-            assert_eq!(labels(offer), [vec!["Profile", "Mention"]], "{level}");
+            assert_eq!(labels(offer), [vec!["View Profile", "Mention"]], "{level}");
         }
     }
 
@@ -296,22 +296,22 @@ mod tests {
             "@me:example.org",
             Some(Membership::Join),
         );
-        assert_eq!(labels(offer), [vec!["Profile", "Mention"]]);
+        assert_eq!(labels(offer), [vec!["View Profile", "Mention"]]);
     }
 
     #[test]
     fn earlier_room_hides_powers() {
         let offer = Offer::of(true, true, Some(&power(0)), BOB, Some(Membership::Join));
-        assert_eq!(labels(offer), [vec!["Profile", "Mention"]]);
+        assert_eq!(labels(offer), [vec!["View Profile", "Mention"]]);
         let offer = Offer::of(false, false, Some(&power(0)), BOB, Some(Membership::Join));
-        assert_eq!(labels(offer), [vec!["Profile"]], "left room");
+        assert_eq!(labels(offer), [vec!["View Profile"]], "left room");
     }
 
     #[test]
     fn menu_follows_membership() {
         let offer = |membership| labels(Offer::of(true, false, Some(&power(0)), BOB, membership));
-        assert_eq!(offer(Some(Membership::Leave))[1], ["Mute", "Ban…"]);
-        assert_eq!(offer(Some(Membership::Ban))[1], ["Mute"]);
+        assert_eq!(offer(Some(Membership::Leave))[1], ["Mute in Room", "Ban…"]);
+        assert_eq!(offer(Some(Membership::Ban))[1], ["Mute in Room"]);
         assert_eq!(offer(Some(Membership::Invite))[1].len(), 3);
         assert_eq!(offer(None)[1].len(), 3, "not loaded");
     }

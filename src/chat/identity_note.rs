@@ -43,7 +43,7 @@ impl ChatView {
             note.set_icon_name(Some("security-medium-symbolic"));
             note.set_title(&change.title());
             note.set_button_label(Some(&change.button()));
-            note.set_link_label(Some(&gettextrs::gettext("Open Profile")));
+            note.set_link_label(Some(&gettextrs::gettext("View Profile")));
         }
         note.set_revealed(first.is_some());
     }
@@ -82,7 +82,7 @@ impl ChatView {
             Some(&change.consequence()),
             &[
                 ("cancel", &gettextrs::gettext("Cancel")),
-                ("profile", &gettextrs::gettext("Open Profile")),
+                ("profile", &gettextrs::gettext("View Profile")),
                 ("accept", &change.button()),
             ],
         );

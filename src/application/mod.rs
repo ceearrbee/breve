@@ -127,11 +127,6 @@ mod imp {
                 super::Signal::ALL
                     .iter()
                     .map(|signal| glib::subclass::Signal::builder(signal.name()).build())
-                    .chain(std::iter::once(
-                        glib::subclass::Signal::builder(super::UPDATE_AVAILABLE)
-                            .param_types([String::static_type()])
-                            .build(),
-                    ))
                     .collect()
             })
         }

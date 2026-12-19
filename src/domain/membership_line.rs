@@ -90,10 +90,10 @@ fn plain(transition: Transition) -> String {
         T::InviteAccepted => gettextrs::gettext("{name} accepted the invite"),
         T::InviteDeclined => gettextrs::gettext("{name} declined the invite"),
         T::InviteCanceled => gettextrs::gettext("{name}'s invite was canceled"),
-        T::Knocked => gettextrs::gettext("{name} knocked"),
-        T::KnockAccepted => gettextrs::gettext("{name}'s knock was accepted"),
-        T::KnockWithdrawn => gettextrs::gettext("{name} canceled their knock"),
-        T::KnockDeclined => gettextrs::gettext("{name}'s knock was declined"),
+        T::Knocked => gettextrs::gettext("{name} asked to join"),
+        T::KnockAccepted => gettextrs::gettext("{name}'s request to join was accepted"),
+        T::KnockWithdrawn => gettextrs::gettext("{name} canceled their request to join"),
+        T::KnockDeclined => gettextrs::gettext("{name}'s request to join was declined"),
     }
 }
 
@@ -106,8 +106,8 @@ fn by_actor(transition: Transition) -> Option<String> {
         T::Unbanned => gettextrs::gettext("{actor} unbanned {name}"),
         T::Invited => gettextrs::gettext("{actor} invited {name}"),
         T::InviteCanceled => gettextrs::gettext("{actor} canceled {name}'s invite"),
-        T::KnockAccepted => gettextrs::gettext("{actor} accepted {name}'s knock"),
-        T::KnockDeclined => gettextrs::gettext("{actor} declined {name}'s knock"),
+        T::KnockAccepted => gettextrs::gettext("{actor} accepted {name}'s request to join"),
+        T::KnockDeclined => gettextrs::gettext("{actor} declined {name}'s request to join"),
         _ => return None,
     })
 }
@@ -231,7 +231,7 @@ mod tests {
         );
         assert_eq!(
             sentence(Transition::KnockWithdrawn, "Ana", Some("Bob"), Some("oops")),
-            "Ana canceled their knock. Reason: oops"
+            "Ana canceled their request to join. Reason: oops"
         );
     }
 

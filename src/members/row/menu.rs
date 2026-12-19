@@ -66,7 +66,7 @@ fn roles(default_level: i64, own_level: i64) -> Vec<(String, i64)> {
 fn member_section(facts: MemberMenuFacts) -> gio::Menu {
     let person = gio::Menu::new();
     let profile = gio::MenuItem::new(
-        Some(&gettextrs::gettext("_Profile")),
+        Some(&gettextrs::gettext("View _Profile")),
         Some(&action("profile")),
     );
     profile.set_attribute_value("accel", Some(&"Return".to_variant()));
@@ -173,7 +173,10 @@ pub(super) fn member_menu(facts: MemberMenuFacts) -> gio::Menu {
             Some(&gettextrs::gettext("_Role")),
             &role_submenu(facts.default_level, facts.own_level),
         );
-        power.append(Some(&gettextrs::gettext("_Mute")), Some(&action("mute")));
+        power.append(
+            Some(&gettextrs::gettext("_Mute in Room")),
+            Some(&action("mute")),
+        );
         menu.append_section(None, &power);
     }
 
@@ -347,13 +350,13 @@ mod tests {
             rules::plain_labels(&read),
             [
                 vec![
-                    "Profile",
+                    "View Profile",
                     "Verify…",
                     "Copy User ID",
                     "Invite to a Room…",
                     "Select"
                 ],
-                vec!["Role", "Mute"],
+                vec!["Role", "Mute in Room"],
                 vec!["Remove from Room…", "Ban…", "Moderation Bot"],
                 vec!["Link Another Account…", "Keep These Accounts Apart"],
             ]

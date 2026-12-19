@@ -496,8 +496,8 @@ button.notice-link {
   background-color: @warning_bg_color;
 }
 
-/* The main menu button while a newer version waits: a dot of the accent at its top end. */
-menubutton.update-waiting > button {
+/* The main menu button while it holds something unseen: a dot of the accent at its top end. */
+menubutton.menu-news > button {
   background-image: radial-gradient(circle at 80% 22%, @accent_bg_color 3px, transparent 3.5px);
 }
 

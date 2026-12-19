@@ -31,11 +31,11 @@ pub(crate) fn build(title: &str) -> SidebarWindow {
     sidebar_scroller.set_child(Some(&sidebar_list));
     let walk_button = gtk::Button::builder()
         .icon_name("dialog-question-symbolic")
-        .tooltip_text(gettextrs::gettext("Show me around"))
+        .tooltip_text(gettextrs::gettext("Walkthrough of this window"))
         .visible(false)
         .build();
     walk_button.update_property(&[gtk::accessible::Property::Label(&gettextrs::gettext(
-        "Show me around this window",
+        "Walkthrough of this window",
     ))]);
     let sidebar_header = adw::HeaderBar::new();
     sidebar_header.pack_end(&walk_button);

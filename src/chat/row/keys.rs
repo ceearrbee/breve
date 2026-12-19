@@ -46,8 +46,8 @@ pub(crate) fn row_key(keyval: gdk::Key, state: gdk::ModifierType) -> Option<RowK
         return Some(RowKey::Menu);
     }
     match keyval {
-        Key::r if !shift => Some(RowKey::Reply),
-        Key::e if !shift => Some(RowKey::Edit),
+        Key::r | Key::R if !shift => Some(RowKey::Reply),
+        Key::e | Key::E if !shift => Some(RowKey::Edit),
         // Plus needs Shift on most layouts.
         Key::plus | Key::KP_Add => Some(RowKey::React),
         Key::Delete | Key::KP_Delete if !shift => Some(RowKey::Delete),
@@ -134,6 +134,13 @@ mod tests {
         assert_eq!(row_key(Key::e, M::empty()), Some(RowKey::Edit));
         assert_eq!(row_key(Key::Delete, M::empty()), Some(RowKey::Delete));
         assert_eq!(row_key(Key::KP_Delete, M::empty()), Some(RowKey::Delete));
+    }
+
+    #[test]
+    fn caps_lock_letter_still_acts() {
+        assert_eq!(row_key(Key::R, M::LOCK_MASK), Some(RowKey::Reply));
+        assert_eq!(row_key(Key::E, M::LOCK_MASK), Some(RowKey::Edit));
+        assert_eq!(row_key(Key::R, M::SHIFT_MASK), None);
     }
 
     #[test]

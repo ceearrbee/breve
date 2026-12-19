@@ -73,10 +73,10 @@
     <p>To replay any walkthrough later, open <gui>Help</gui> in the main menu,
     which lands on <gui>Learn Breve</gui>. From there you can launch the
     walkthrough for the buddy list (pointing out four parts of the window),
-    start the full tour through the buddy list, Home, and a conversation, or
+    start the <gui>Guided Tour</gui> through the buddy list, Home, and a conversation, or
     bring back the tips and first steps card. Settings, Room Settings, and
     Requests also have a question mark button at the top of the sidebar
-    (<gui>Show me around</gui>) to replay their walkthrough.</p>
+    (<gui>Walkthrough of this window</gui>) to replay their walkthrough.</p>
   </section>
 
   <section id="parts">
@@ -122,10 +122,7 @@
         <p>The three-line menu button sits at the top of the buddy list when a
         conversation is open beside it, or at the top right of the window (and
         at the right end of a separate conversation window's header bar).</p>
-        <p>It has four sections: account actions
-        (<gui>Account</gui>, <gui>Profiles…</gui>,
-        <gui>Requests</gui>, <gui>Saved Messages</gui>, <gui>Mark All as
-        Read</gui>), app options (<gui>Settings</gui>, <gui>Keyboard
+        <p>It has four sections: <gui>Profiles…</gui>, app options (<gui>Settings</gui>, <gui>Keyboard
         Shortcuts</gui>, <gui>Help</gui>), <gui>Report a Problem…</gui> and
         <gui>About Breve</gui>, then <gui>Sign Out…</gui> and <gui>Quit</gui>.
         To start the tour, open <gui>Learn Breve</gui> in Help.</p>

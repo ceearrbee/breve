@@ -157,10 +157,7 @@ impl AccountPages {
             row.add_suffix(&verify);
         }
         let delete = gtk::Button::from_icon_name("system-log-out-symbolic");
-        crate::support::widgets::name_control(
-            &delete,
-            &gettextrs::gettext("Sign out of this device"),
-        );
+        crate::support::widgets::name_control(&delete, &gettextrs::gettext("Sign out"));
         delete.set_valign(gtk::Align::Center);
         delete.add_css_class("flat");
         let name = title;
@@ -247,7 +244,7 @@ impl AccountPages {
     // Some homeservers need no password, so without this prompt one click signs the device out.
     fn confirm_sign_out(&self, device_id: &str, name: &str) {
         let dialog = adw::AlertDialog::builder()
-            .heading(gettextrs::gettext("Sign Out of This Device?"))
+            .heading(sign_out_heading(name))
             .body(sign_out_body(name))
             .build();
         dialog.add_response("cancel", &gettextrs::gettext("Cancel"));
@@ -255,16 +252,17 @@ impl AccountPages {
         dialog.set_response_appearance("sign-out", adw::ResponseAppearance::Destructive);
         dialog.set_default_response(Some("cancel"));
         dialog.set_close_response("cancel");
-        let device_id = device_id.to_owned();
+        let (device_id, name) = (device_id.to_owned(), name.to_owned());
         dialog.connect_response(
             Some("sign-out"),
-            weak!(self as window, move |_, _| window.sign_out(&device_id)),
+            weak!(self as window, move |_, _| window
+                .sign_out(&device_id, &name)),
         );
         crate::support::dialog::close_on_ctrl_w(&dialog);
         dialog.present(Some(self));
     }
 
-    fn sign_out(&self, device_id: &str) {
+    fn sign_out(&self, device_id: &str, name: &str) {
         let Some(client) = self.client() else {
             return;
         };
@@ -286,6 +284,8 @@ impl AccountPages {
             glib::clone!(
                 #[to_owned]
                 device_id,
+                #[to_owned]
+                name,
                 move |window, result| {
                     window.release_device(&device_id);
                     let Ok(result) = result else {
@@ -293,7 +293,7 @@ impl AccountPages {
                     };
                     match result {
                     Ok(Confirm::Done) => window.refresh_sessions(),
-                    Ok(Confirm::Password { session }) => window.ask_password(&device_id, session),
+                    Ok(Confirm::Password { session }) => window.ask_password(&device_id, &name, session),
                     Ok(Confirm::Browser { session, url }) => {
                         crate::support::uri::open_server_page_from(window, &url);
                         window.ask_browser_done(&device_id, session);
@@ -311,11 +311,11 @@ impl AccountPages {
         );
     }
 
-    fn ask_password(&self, device_id: &str, session: Option<String>) {
+    fn ask_password(&self, device_id: &str, name: &str, session: Option<String>) {
         let id = device_id.to_owned();
         let window = self.downgrade();
         crate::support::password_dialog::password_dialog(
-            &gettextrs::gettext("Sign Out of This Device?"),
+            &sign_out_heading(name),
             &gettextrs::gettext("Enter your account password to confirm."),
             &gettextrs::gettext("Sign Out"),
             adw::ResponseAppearance::Destructive,
@@ -448,6 +448,10 @@ fn rename_ready(current: &str, typed: &str) -> bool {
     !typed.is_empty() && typed != current.trim()
 }
 
+fn sign_out_heading(name: &str) -> String {
+    gettextrs::gettext("Sign Out of “{device}”?").replace("{device}", name)
+}
+
 fn sign_out_body(name: &str) -> String {
     gettextrs::gettext(
         "“{device}” will be signed out. Messages that only that device can decrypt can't be read again.",
@@ -457,7 +461,9 @@ fn sign_out_body(name: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{rename_ready, session_subtitle, sign_out_body, verify_other_label};
+    use super::{
+        rename_ready, session_subtitle, sign_out_body, sign_out_heading, verify_other_label,
+    };
     use crate::account_settings::AccountPages;
     use adw::prelude::*;
     use adw::subclass::prelude::*;
@@ -514,6 +520,7 @@ mod tests {
     #[test]
     fn confirmation_names_device() {
         assert!(sign_out_body("Old laptop").contains("“Old laptop”"));
+        assert_eq!(sign_out_heading("Old laptop"), "Sign Out of “Old laptop”?");
     }
 
     #[test]

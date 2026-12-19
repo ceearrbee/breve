@@ -36,7 +36,7 @@ impl Preferences {
         self.seed_media_rows();
     }
 
-    // Rows stay hidden until a read answers.
+    // The group stays hidden until a read answers.
     fn seed_media_rows(&self) {
         let Some(config) = crate::matrix::media_preview::current() else {
             return;
@@ -46,8 +46,7 @@ impl Preferences {
         imp.media_previews_row.set_selected(config.media.index());
         imp.invite_avatars_row.set_active(config.invite_avatars);
         imp.seeding_media.set(false);
-        imp.media_previews_row.set_visible(true);
-        imp.invite_avatars_row.set_visible(true);
+        imp.media_group.set_visible(true);
     }
 
     // A success updates every window, and a failure restores the rows.

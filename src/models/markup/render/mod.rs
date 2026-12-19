@@ -515,8 +515,30 @@ fn render_anchor(node: &NodeRef, ctx: &Render, out: &mut String) {
             }
             None => write_link(out, &href, &inner),
         },
-        _ => write_link(out, &href, &inner),
+        _ => {
+            write_link(out, &href, &inner);
+            if let Some(host) = hidden_host(&href, &inner) {
+                out.push_str(" (");
+                out.push_str(&glib::markup_escape_text(&host));
+                out.push(')');
+            }
+        }
     }
+}
+
+// The host of a web link whose text doesn't name it. `url` gives a non-ASCII host as punycode.
+fn hidden_host(href: &str, inner: &str) -> Option<String> {
+    let Ok(url) = url::Url::parse(href) else {
+        return None;
+    };
+    let host = url.host_str()?;
+    let web = matches!(url.scheme(), "http" | "https") && host != "matrix.to";
+    let bare = host.strip_prefix("www.").unwrap_or(host);
+    let text = inner.to_lowercase();
+    let named = text
+        .split(|c: char| !(c.is_alphanumeric() || c == '.' || c == '-'))
+        .any(|word| word == bare || word.ends_with(&format!(".{bare}")));
+    (web && !named).then(|| host.to_owned())
 }
 
 /// The spec list plus `matrix`. The `ruma-html` 0.9 sanitizer can let another scheme through when

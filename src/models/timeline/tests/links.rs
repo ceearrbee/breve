@@ -27,7 +27,7 @@ async fn test_formatted_caption_renders_links() {
     .await;
     assert_eq!(
         first_message(&items).rendered_markup(),
-        r#"the <a href="https://lake.example">lake</a>"#
+        r#"the <a href="https://lake.example">lake</a> (lake.example)"#
     );
 }
 

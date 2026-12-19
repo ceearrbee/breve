@@ -154,7 +154,7 @@ fn emphasis_maps_to_pango_tags() {
 fn links_are_preserved_and_escaped() {
     assert_eq!(
         html_to_pango(r#"<a href="https://a.test/?x=1&y=2">site</a>"#),
-        r#"<a href="https://a.test/?x=1&amp;y=2">site</a>"#
+        r#"<a href="https://a.test/?x=1&amp;y=2">site</a> (a.test)"#
     );
 }
 
@@ -170,7 +170,7 @@ fn bare_address_becomes_link() {
 fn no_autolinks_in_links_code() {
     assert_eq!(
         html_to_pango(r#"<a href="https://a.test">see www.example.org</a>"#),
-        r#"<a href="https://a.test">see www.example.org</a>"#
+        r#"<a href="https://a.test">see www.example.org</a> (a.test)"#
     );
     assert_eq!(
         html_to_pango("<code>https://a.test</code>"),
@@ -206,15 +206,21 @@ fn mention_renders_name_chip() {
         assert!(label.starts_with("carol</span>"), "{out}");
     }
     // A `matrix.to` path on another host is an ordinary link, not a chip.
-    for spoof in [
-        "https://evil.example/matrix.to/#/@bob:example.org",
-        "https://matrix.to.evil.example/#/@bob:example.org",
-        "http://matrix.to/#/@bob:example.org",
+    for (spoof, host) in [
+        (
+            "https://evil.example/matrix.to/#/@bob:example.org",
+            " (evil.example)",
+        ),
+        (
+            "https://matrix.to.evil.example/#/@bob:example.org",
+            " (matrix.to.evil.example)",
+        ),
+        ("http://matrix.to/#/@bob:example.org", ""),
     ] {
         let html = format!(r#"<a href="{spoof}">Bob</a>"#);
         assert_eq!(
             html_to_pango(&html),
-            format!(r#"<a href="{spoof}">Bob</a>"#),
+            format!(r#"<a href="{spoof}">Bob</a>{host}"#),
             "{spoof}"
         );
     }
@@ -437,7 +443,7 @@ fn foreign_scheme_link_is_text() {
     );
     assert_eq!(
         html_to_pango(r#"<a href="https://example.org/">e</a>"#),
-        r#"<a href="https://example.org/">e</a>"#
+        r#"<a href="https://example.org/">e</a> (example.org)"#
     );
 }
 
@@ -524,4 +530,34 @@ fn inner_markup_block_unhighlighted() {
         html_to_pango("<pre><code class=\"language-rust\">fn <b>main</b>() {}</code></pre>");
     assert!(!markup.contains("<span foreground"), "{markup}");
     assert!(markup.contains("<b>main</b>"), "{markup}");
+}
+
+#[test]
+fn link_text_hiding_host_names_it() {
+    assert_eq!(
+        html_to_pango(r#"<a href="https://evil.example/">https://github.com/breve</a>"#),
+        r#"<a href="https://evil.example/">https://github.com/breve</a> (evil.example)"#
+    );
+}
+
+#[test]
+fn non_ascii_host_shown_punycode() {
+    assert_eq!(
+        html_to_pango(r#"<a href="https://bücher.example/">shop</a>"#),
+        r#"<a href="https://bücher.example/">shop</a> (xn--bcher-kva.example)"#
+    );
+}
+
+#[test]
+fn host_inside_longer_name_shown() {
+    assert_eq!(
+        html_to_pango(r#"<a href="https://bay.com/">ebay.com</a>"#),
+        r#"<a href="https://bay.com/">ebay.com</a> (bay.com)"#
+    );
+}
+
+#[test]
+fn link_text_naming_host_unchanged() {
+    let html = r#"<a href="https://example.org/a">example.org/a</a>"#;
+    assert_eq!(html_to_pango(html), html);
 }

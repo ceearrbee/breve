@@ -85,7 +85,7 @@ impl SecurityPage {
         let dialog = crate::support::widgets::confirm_dialog(
             &gettextrs::gettext("Receive Messages While Signed Out?"),
             &gettextrs::gettext(
-                "Uses your recovery key once without storing it so your homeserver can hold an offline device for incoming keys.",
+                "Breve uses your recovery key once and doesn't store it. Your homeserver then receives message keys for you while you're signed out.",
             ),
             &gettextrs::gettext("Turn On"),
             adw::ResponseAppearance::Suggested,

@@ -5,11 +5,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Changelog
 
+## 0.2.3 (2026-12-18)
+
+Moved account items to profile menu outside of the main menu
+
+- Moved account items to profile menu outside of the main menu.
+
 ## 0.2.2 (2026-12-17)
 
 Security update, tables in messages, search and pins across room upgrades
 
-- Security update of the Matrix library that fixes five critical advisories
+- Security update of the Matrix library that fixes two advisories, one of them critical
 - Tables, captions and math show in messages
 - Search and pins in an upgraded room cover the earlier room
 - Remove picture details also cleans HEIC, AVIF and TIFF, and stops DNG, NEF, CR2 and CR3 camera files
